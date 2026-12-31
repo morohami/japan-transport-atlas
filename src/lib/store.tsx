@@ -1,0 +1,74 @@
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { modes } from '../data/modes';
+import { nodeById } from '../data/nodes';
+import { routeById } from '../data/routes';
+import { landmarkById } from '../data/landmarks';
+import { postById } from '../data/posts';
+import type { EraId, ScaleId, TransportMode } from '../types/atlas';
+import { boxOf, type Box } from './geo';
+import type { Go } from './links';
+import { eraEnd, eraOfYear } from './net';
+export type Tab = 'index' | 'map' | 'cor' | 'terr' | 'sta' | 'speed' | 'tree' | 'chron' | 'src';
+/** それぞれの画面で、いま開いている項目 */
+export interface Picks { cor: string; terr: string; trip: string; pair: string }
+/** mark=関所・橋など、post=宿場、shin=新幹線の駅、line=色分けした路線、han=藩のエリア */
+export type SelType = 'node' | 'route' | 'mark' | 'post' | 'shin' | 'line' | 'han' | 'sta' | 'nr';
+export type Selection = { type: SelType; id: string } | null;
+export type LayerKey = 'terrain' | 'gsi' | 'stations' | 'marks' | 'lines' | 'han';
+export interface State { tab: Tab; era: EraId; /** 明治からあとの、地図に出す年 */ year: number; grow: number; scale: ScaleId; modes: ReadonlySet<TransportMode>; terrain: boolean; gsi: boolean; stations: boolean; marks: boolean; lines: boolean; han: boolean; /** 一点へ飛んだときの表示範囲 */ focus: Box | null; sel: Selection; /** 選んだ道筋。解除するか、別の道筋を選ぶまで、時代や範囲を変えても残る */ highlight: readonly string[]; highlightLabel: string; /** 「表示範囲を戻す」で戻る先 */ cam: 'scale' | 'hl'; /** 増えると、範囲に合わせて寄る */ fit: number; /** 増えると、倍率は変えずに、選んだ所が見える位置へずらす */ hop: number; treeSel: string | null; pick: Picks; dictSource: string | null }
+type Action =
+  | { t: 'tab'; tab: Tab } | { t: 'pick'; key: keyof Picks; id: string; tab?: Tab } | { t: 'era'; era: EraId } | { t: 'year'; year: number; /** 0でなければ、その年の線をこの時間で延ばす */ ms?: number } | { t: 'scale'; scale: ScaleId } | { t: 'mode'; mode: TransportMode } | { t: 'modesAll'; on: boolean }
+  | { t: 'toggle'; key: LayerKey } | { t: 'select'; sel: Selection } | { t: 'clearHighlight' } | { t: 'tree'; id: string | null }
+  | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] };
+const all = () => new Set(modes.map((m) => m.id));
+const init: State = { tab: 'map', era: 1, year: 1945, grow: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null };
+/** 地図を見ているあいだは倍率を変えない。ほかの画面から来たときだけ、その場所へ寄る */
+const near = (s: State, scale: ScaleId) => (s.tab === 'map' ? { hop: s.hop + 1 } : { scale, fit: s.fit + 1 });
+function reducer(s: State, a: Action): State {
+  switch (a.t) {
+    case 'tab': return { ...s, tab: a.tab };
+    case 'pick': return { ...s, tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
+    /* 時代や年を動かしても、開いている説明は閉じない */
+    case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, era: eraOfYear(a.year) as EraId };
+    case 'era': return { ...s, era: a.era, year: eraEnd[a.era] ?? s.year, grow: 0, focus: a.era === s.era ? s.focus : null };
+    case 'scale': return { ...s, scale: a.scale, cam: 'scale', focus: null, fit: s.fit + 1 };
+    case 'mode': { const m = new Set(s.modes); if (m.has(a.mode)) m.delete(a.mode); else m.add(a.mode); return { ...s, modes: m }; }
+    case 'modesAll': return { ...s, modes: a.on ? all() : new Set() };
+    case 'toggle': return { ...s, [a.key]: !s[a.key] };
+    case 'select': return { ...s, sel: a.sel, focus: null };
+    case 'zoomTo': return { ...s, sel: a.sel, focus: a.box, ...(a.sel?.type === 'line' || a.sel?.type === 'nr' ? { fit: s.fit + 1 } : near(s, s.scale)) };
+    case 'clearHighlight': return { ...s, highlight: [], highlightLabel: '' };
+    case 'tree': return { ...s, treeSel: a.id };
+    case 'source': return { ...s, tab: 'src', dictSource: a.id };
+    case 'jump': {
+      const rs = a.routeIds.map((id) => routeById.get(id)!); const era = a.era ?? (Math.max(...rs.map((r) => r.eraId)) as EraId);
+      /* 地図の中で押したときは、時代も出すものも変えない。選んだ路線は、設定にかかわらず描く */
+      if (s.tab === 'map' && rs.length === 1) { const [x0, y0, x1, y1] = boxOf(rs[0].coordinates); return { ...s, sel: { type: 'route', id: rs[0].id }, focus: [x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1], hop: s.hop + 1 }; }
+      if (s.tab === 'map') return { ...s, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };
+      return { ...s, tab: 'map', era, year: eraEnd[era] ?? s.year, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: rs.length === 1 ? { type: 'route', id: rs[0].id } : null, fit: s.fit + 1 };
+    }
+    case 'jumpNode': { const n = nodeById.get(a.id)!; const era = Math.max(s.era, n.from) as EraId; return { ...s, tab: 'map', era, year: era === s.era ? s.year : eraEnd[era] ?? s.year, sel: { type: 'node', id: a.id }, ...(s.tab === 'map' ? {} : { highlight: [], highlightLabel: '' }), focus: null, ...near(s, n.region === 'kanto' ? 'kanto' : 'national') }; }
+    case 'jumpMark': { const l = landmarkById.get(a.id)!, r = l.near ? 0.06 : 0.55; return { ...s, tab: 'map', era: l.eraId, year: eraEnd[l.eraId] ?? s.year, ...(l.kind === 'umaya' ? { stations: true } : { marks: true }), sel: { type: 'mark', id: a.id }, highlight: [], highlightLabel: '', focus: [l.at[0] - r, l.at[1] - r * 0.8, l.at[0] + r, l.at[1] + r * 0.8], ...near(s, l.near ? 'kanto' : 'national') }; }
+    case 'jumpPost': { const p = postById.get(a.id)!; return { ...s, tab: 'map', era: 2, stations: true, modes: new Set(s.modes).add('edo_road'), sel: { type: 'post', id: a.id }, highlight: [], highlightLabel: '', focus: [p.at[0] - 0.4, p.at[1] - 0.32, p.at[0] + 0.4, p.at[1] + 0.32], ...near(s, s.scale) }; }
+    case 'jumpNr': { const ok = s.era >= 3 && s.year >= a.y, [x0, y0, x1, y1] = a.box, p = Math.max(0.03, (x1 - x0) * 0.1), q = Math.max(0.03, (y1 - y0) * 0.1); return { ...s, tab: 'map', ...(ok ? {} : { era: 6 as EraId, year: eraEnd[6] }), modes: new Set(s.modes).add('national_road'), sel: { type: 'nr', id: a.id }, highlight: [], highlightLabel: '', focus: [x0 - p, y0 - q, x1 + p, y1 + q], fit: s.fit + 1 }; }
+    case 'place': return { ...s, tab: 'map', sel: null, highlight: [], highlightLabel: '', focus: [a.at[0] - 0.5, a.at[1] - 0.4, a.at[0] + 0.5, a.at[1] + 0.4], fit: s.fit + 1 };
+    case 'go': switch (a.go.k) { case 'route': return reducer(s, { t: 'jump', routeIds: [a.go.id], label: routeById.get(a.go.id)!.name }); case 'terr': return reducer(s, { t: 'pick', key: 'terr', id: a.go.id, tab: 'terr' }); case 'mark': return reducer(s, { t: 'jumpMark', id: a.go.id }); case 'post': return reducer(s, { t: 'jumpPost', id: a.go.id }); case 'node': return reducer(s, { t: 'jumpNode', id: a.go.id }); case 'tree': return { ...s, tab: 'tree', treeSel: a.go.id }; }
+    // eslint-disable-next-line no-fallthrough
+    case 'show': return { ...s, modes: new Set(s.modes).add(a.era === 2 ? 'edo_road' : a.on === 'lines' ? 'conventional' : 'shinkansen'), tab: 'map', era: a.era, year: eraEnd[a.era] ?? s.year, scale: a.scale, [a.on]: true, sel: null, focus: null, highlight: [], highlightLabel: '', fit: s.fit + 1 };
+  }
+}
+/** いま見ている所。変わったら、戻る先として前の画面を覚える */
+const where = (s: State) => s.tab + '|' + (s.tab === 'map' ? (s.sel ? s.sel.type + s.sel.id : s.highlightLabel) : s.tab === 'tree' ? s.treeSel ?? '' : s.tab === 'cor' ? s.pick.cor : s.tab === 'terr' ? s.pick.terr : s.tab === 'sta' ? s.pick.trip : s.tab === 'speed' ? s.pick.pair : '');
+const tabName: Record<Tab, string> = { index: '目次', map: '地図', cor: '道筋', terr: '地形', sta: '宿場', speed: '速さ', tree: '技術と制度', chron: '年表', src: '出典' };
+interface Past { s: State; name: string; scroll: [string, number][] }
+const box = '.drawer-body,.tree-detail,.case-card,.page,.dict,.ix,.jn,.lab-body';
+/** 戻るボタンに書く名前。開いている項目の見出しを使う */
+const heading = (s: State) => document.querySelector('main .case-k, main .drawer h2, main .tree-detail h2, main .case-card h2, main .cor article h2, main .jn h3')?.textContent?.trim() || tabName[s.tab];
+const Ctx = createContext<{ s: State; d: (a: Action) => void; back: () => void; past: string | null } | null>(null);
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [v, set] = useState<{ s: State; past: Past[] }>({ s: init, past: [] }); const cur = useRef(v);
+  const d = useCallback((a: Action) => { const { s, past } = cur.current; const n = reducer(s, a); const w = where(n); const closing = n.tab === s.tab && w.endsWith('|'); const from = where(s); const keep = w !== from && !closing && !(n.tab === s.tab && from.endsWith('|') && a.t !== 'go'); const last = past.at(-1);
+    cur.current = { s: n, past: keep && !(last && where(last.s) === from) ? [...past.slice(-39), { s, name: heading(s), scroll: [...document.querySelectorAll(box)].filter((e) => e.scrollTop > 0).map((e) => [e.className.split(' ')[0], e.scrollTop]) }] : past }; set(cur.current); }, []);
+  const back = useCallback(() => { const { past } = cur.current; const p = past.at(-1); if (!p) return; const c = cur.current.s, same = c.scale === p.s.scale && c.highlight === p.s.highlight; cur.current = { s: { ...p.s, fit: same ? c.fit : c.fit + 1, hop: c.hop + 1 }, past: past.slice(0, -1) }; set(cur.current); const put = () => p.scroll.forEach(([c, y]) => document.querySelector('.' + c)?.scrollTo(0, y)); requestAnimationFrame(() => requestAnimationFrame(put)); setTimeout(put, 160); }, []);
+  const c = useMemo(() => ({ s: v.s, d, back, past: v.past.at(-1)?.name ?? null }), [v, d, back]); return <Ctx.Provider value={c}>{children}</Ctx.Provider>; }
+export function useStore() { const v = useContext(Ctx); if (!v) throw new Error('StoreProvider がない'); return v; }

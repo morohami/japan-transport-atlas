@@ -1,0 +1,38 @@
+// docs/spec.md（仕様書＝正本）から本文・数値を機械的に取り出し、src/data/generated.ts を作る。手で写さない。
+import fs from 'node:fs';
+const md=fs.readFileSync('docs/spec.md','utf8').replace(/\r/g,''); const L=md.split('\n');
+const ids=s=>[...new Set([...s.matchAll(/SRC-\d+[a-z]?/g)].map(m=>m[0]))];
+const clean=s=>s.replace(/\s*`?\[\s*SRC-[^\]]*\]`?/g,'').replace(/`/g,'').trim();
+const sec=(re,end=/^#{2,4} |^### /)=>{const i=L.findIndex(l=>re.test(l));if(i<0)throw Error('not found '+re);let j=i+1;while(j<L.length&&!end.test(L[j]))j++;return L.slice(i,j)};
+const table=ls=>{const r=ls.filter(l=>/^\|/.test(l)).map(l=>l.slice(1,-1).split(' | ').map(c=>c.replace(/^\s*\|?\s*|\s*\|?\s*$/g,'').trim()));return r.filter((_,i)=>i!==1&&i!==0)};
+// 列区切り " | " が確実なので split はこれで足りる。列数を検査する
+const T=(re,n,end)=>{const r=table(sec(re,end));r.forEach(x=>{if(x.length!==n)throw Error(`${re} cols ${x.length}!=${n}: ${x[0]}`)});return r};
+const sources=T(/^## 第6部/,5).map(([id,title,publisher,url,d])=>{const u=[...url.matchAll(/https?:\/\/[^\s）)]+/g)].map(m=>m[0]);return{id:ids(id)[0],title:clean(title),publisher,url:u[0],...(u[1]?{pdfUrl:u[1]}:{}),...(d!=='—'?{publishedOrUpdated:d}:{}),verifiedDate:'2026-12-28'}});
+const KEYS=['lineage','whyHere','problemSolved','flowChange','landPriceCity'];
+const pre=s=>[...s.matchAll(/`(\w+)`/g)].map(m=>m[1]);
+const tech=T(/^### 3\.1/,7).map(([tier,id,name,p,over,ex,src])=>({id:pre(id)[0],tier:+tier,name:clean(name).replace(/\*\*/g,''),prerequisites:pre(p),overcameTerrain:clean(over),example:clean(ex),sourceIds:ids(src)}));
+const civ=T(/^### 3\.2/,7).map(([tier,id,name,y,p,w,src])=>({id:pre(id)[0],tier:+tier,name:clean(name).replace(/\*\*/g,''),year:clean(y),prerequisites:pre(p),whatItEnabled:clean(w),sourceIds:ids(src)}));
+const corr=T(/^### 3\.4/,6).map(([n,a,e,m,p,t])=>({no:+n.match(/\d+/)[0],name:n.replace(/\*\*|\d+\. /g,''),ancient:clean(a),edo:clean(e),meiji:clean(m),modern:clean(p),terrain:clean(t)}));
+const NX=/^#### |^### |^---/;
+const facts=[];const add=(era,mode,rows,f)=>rows.forEach((r,i)=>{const o=f(r);facts.push({id:`f${era}-${facts.length}`,eraId:era,mode:Array.isArray(mode)?mode[i]:mode,...o})});
+const c4=([a,b,c,s])=>({name:clean(a).replace(/\*\*/g,''),fact:clean(b),effect:clean(c),sourceIds:ids(s)});
+add(1,'ancient_road',T(/^### Turn 1/,4),c4);
+add(2,'edo_road',T(/^#### 2\.1/,7,NX),([a,b,c,d,e,f,g])=>({name:a.replace(/\*\*/g,''),fact:`整備・伝馬制開始：${b}<br>宿場：${c}<br>総延長：${d}<br>常備人馬：${e}<br>参勤交代大名数（文政期）：${f}`,effect:clean(g),sourceIds:ids('SRC-02 '+g)}));
+add(2,'river_boat',T(/^#### 2\.2/,4,NX),c4); add(2,'sea_route',T(/^#### 2\.3/,4,NX),c4);
+add(3,['national_road','conventional','conventional'],T(/^### Turn 3/,4),c4);
+add(4,['shinkansen','expressway','national_road','national_road'],T(/^### Turn 4/,4),c4);
+add(5,['expressway','conventional','expressway','expressway'],T(/^### Turn 5/,4),c4);
+add(6,['shinkansen','expressway','expressway','sea_route','air'],T(/^### Turn 6/,4),c4);
+const times=T(/^#### A\./,5,NX).map(([a,b,c,d,s])=>({era:clean(a).replace(/\*\*/g,''),cause:clean(b),examples:clean(c),breakthrough:clean(d),sourceIds:ids(s)}));
+const N=s=>{const m=s.replace(/\*\*|,/g,'').match(/[\d.]+/);return m?+m[0]:null};
+const rings=T(/^### 5\.1/,5).map(([name,no,pl,op,r])=>({name,no,plannedKm:N(pl),openKm:N(op),rate:N(r)}));
+const air=T(/^### 5\.2/,6).map(([k,name,p,sf,pp,yo])=>({rank:+k,name,pax:N(p),seat:N(sf),prev:N(pp),yoy:N(yo)}));
+const tx=T(/^### 5\.3/,4).map(([y,u,i,n])=>({year:y.replace(/\*\*/g,''),users:N(u),index:N(i)}));
+const shin=T(/^### 5\.4/,5).map(([y,t,v,m,n])=>{const q=m.match(/(\d+)時間(\d+)分/);return{year:N(y),topic:clean(t),speed:N(v),minutes:+q[1]*60+ +q[2],note:clean(n),sourceIds:ids('SRC-06 SRC-05 '+t+n)}});
+const port=T(/^### 5\.5/,4).map(([a,b,c,d])=>({name:clean(a).replace('うち ',''),teu:N(b),yoy:c,note:clean(d)}));
+const land=T(/^### 5\.6/,3).map(([a,b,s])=>({name:clean(a),fact:clean(b),sourceIds:ids(s)}));
+const J=x=>JSON.stringify(x,null,1);
+const w=(f,s)=>fs.writeFileSync('src/data/'+f,'// 自動生成: scripts/gen-data.mjs（正本は docs/spec.md）。直接編集しない\n'+s);
+w('sources.ts',`import type { SourceRef } from '../types/atlas';\nconst raw = ${J(sources)} as const;\nexport type SourceId = (typeof raw)[number]['id'];\nexport const sources: readonly SourceRef[] = raw;\nexport const sourceById = new Map<string, SourceRef>(sources.map((s) => [s.id, s]));\n`);
+w('generated.ts',`import type { SourceId } from './sources';\ntype S = { sourceIds: SourceId[] };\nexport const techRaw: ({ id: string; tier: number; name: string; prerequisites: string[]; overcameTerrain: string; example: string } & S)[] = ${J(tech)};\nexport const civicRaw: ({ id: string; tier: number; name: string; year: string; prerequisites: string[]; whatItEnabled: string } & S)[] = ${J(civ)};\nexport const corridorRaw = ${J(corr)};\nexport const facts: ({ id: string; eraId: number; mode: string; name: string; fact: string; effect: string } & S)[] = ${J(facts)};\nexport const eraBottlenecks: ({ era: string; cause: string; examples: string; breakthrough: string } & S)[] = ${J(times)};\n`);
+console.log({sources:sources.length,tech:tech.length,civ:civ.length,corr:corr.length,facts:facts.length,rings,air:air.at(-1),tx:tx.at(-1),shin:shin.map(s=>s.minutes),port:port[0],land:land.length});

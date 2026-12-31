@@ -1,0 +1,6 @@
+/* 調べた通過点（points-*.json）を road-points.json にまとめる。使い方: node scripts/data-build/road-merge.mjs <points.json> ... */
+import { readFileSync, writeFileSync } from 'node:fs'; const F = 'scripts/data-build/road-points.json'; const o = JSON.parse(readFileSync(F)); const skip = /^edo-(biwa|konpira)|-fix$/;
+for (const f of process.argv.slice(2)) for (const [id, v] of Object.entries(JSON.parse(readFileSync(f)))) { if (/-fix$/.test(id)) { for (const q of v.points) { const p = o[id.slice(0, -4)].points.find((x) => q.n.startsWith(x.n.replace(/駅$/, ''))); if (!p) throw Error(q.n); p.at = q.at; p.c = q.c; p.src = q.src; } continue; } if (skip.test(id)) continue; o[id] = { points: v.points.filter((p) => p.at).map(({ n, place, at, c, src, sea, note }) => ({ n, place, at, c, src, ...(note ? { note } : {}), ...(sea || /ここから船/.test(n) ? { sea: true } : {}) })), ...(v.notes ? { notes: v.notes } : {}) }; console.log(id, o[id].points.length); }
+writeFileSync(F, JSON.stringify(o, null, 1));
+/* 浜名湖の口は、1498年の地震で切れるまで陸続きで、浜名川に橋がかかっていた。いまの標高では渡れないので、海ぎわに点を足す */
+{ const p = o['anc-tokaido']?.points, i = p?.findIndex((q) => /^猪鼻/.test(q.n)); if (p && i >= 0 && !p.some((q) => q.n === '浜名橋')) { p.splice(i + 1, 0, { n: '浜名橋', at: [137.566, 34.686], c: '推定', src: '湖西市新居町橋本のあたり', sea: true }, { n: '舞阪の浜', at: [137.609, 34.683], c: '推定' }); writeFileSync(F, JSON.stringify(o, null, 1)); } }

@@ -1,0 +1,21 @@
+/** 「技術と制度」のカードに書く一文。技術は何をどう越えたか、制度はだれが何を決めたか */
+export const treeSay: Record<string, string> = {
+  tech_ekisei: '山で隔てられた国々を、馬を替えながら急いで結んだ',
+  tech_river_eng: 'あふれる川を付けかえ、堤を築いて、船の道にした',
+  tech_kitamae: '陸では運びきれない荷を、日本海まわりの船で運んだ',
+  tech_rail_narrow: '歩きと舟より速く走り、峠はトンネルで抜けた',
+  tech_shinkansen: '踏切と急な曲線をなくし、専用の線路で速く走らせた',
+  tech_expressway: '町なかの狭い道と信号の渋滞を、広い道で避けた',
+  tech_subsea_bridge: '津軽・明石の海峡と東京湾を、トンネルと橋で渡った',
+  tech_shield_deep: '土地を買えない都心で、車を通したまま地下を掘った',
+  tech_container_jet: '大きな船は深い岸壁に着け、遠い都市は空で結んだ',
+  civ_ritsuryo: '朝廷が全国の官道を定め、駅に馬を備えさせた',
+  civ_bakufu: '幕府が宿場に人馬を備えさせ、関所で出入りを調べた',
+  civ_meiji_road: '国道・県道・里道に分け、国道は日本橋を起点にした',
+  civ_rail_law: '幹線は国がまとめ、私鉄は沿線の町も一緒に開いた',
+  civ_shinkansen_law: '新幹線を、国の計画として全国へ延ばせるようにした',
+  civ_jnr_reform: '大きな借金を抱えた国鉄を、地域ごとのJRに分けた',
+  civ_deep_act: 'ふだん使われない深い地下に、道路や鉄道を通せるようにした',
+  civ_nexco: '高速道路の建設と管理を、民間の会社に移した',
+  civ_strategic_port: '地方の港の荷を、京浜港と阪神港に集めることにした',
+};

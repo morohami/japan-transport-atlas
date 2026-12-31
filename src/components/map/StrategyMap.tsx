@@ -1,0 +1,97 @@
+import { Castle, Landmark as LandmarkIcon, Layers, Lock, Map as MapIcon, Mountain, Palette, TrainFront, X } from 'lucide-react';
+import { sourceById } from '../../data/sources';
+import type { ZoomTransform } from 'd3-zoom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { modes } from '../../data/modes';
+import { nodes } from '../../data/nodes';
+import { routeById, routes } from '../../data/routes';
+import { boxOf, scaleBoxes, toXY } from '../../lib/geo';
+import { useStore } from '../../lib/store';
+import type { LngLat, Route, ScaleId, TransportMode } from '../../types/atlas';
+import { EraSlider } from '../layout/EraSlider';
+import { AtlasMap, type MapNode, type MapRoute } from './AtlasMap';
+import { colorData, hanShapes, lineOpen, railData, type RailData } from '../../lib/lazyData';
+import { staOpen, isOpen, isPast, nearest, netData, YEAR1 } from '../../lib/net';
+import { byName } from '../../lib/stations';
+import type { SelType } from '../../lib/store';
+import { Drawer } from './Drawer';
+import { ColorLines, LineDone, NetGrow, NetLines, NetStations } from './NetLayer';
+import { NRoadLines, NRoadMarks } from './NRoadLayer';
+import { nroadAt, nroadData } from '../../lib/nroads';
+import { GrewBox } from './YearBar';
+import { HanLabels, HanLayer, MarkLayer, PostLayer, RailLayer, ShinLayer, useLazy } from './Overlays';
+const scales: [ScaleId, string][] = [['national', '全国'], ['kanto', '首都圏'], ['chukyo', '中京'], ['kansai', '関西']];
+const src = (id: string) => sourceById.get(id)!.url;
+export function useMobile() { const q = '(max-width: 767px)'; const [m, set] = useState(() => matchMedia(q).matches); useEffect(() => { const l = matchMedia(q); const f = () => set(l.matches); l.addEventListener('change', f); return () => l.removeEventListener('change', f); }, []); return m; }
+/** その範囲に駅がある会社だけの、色の一覧 */
+function LineLegend({ data, box, selected, onPick, mobile }: { data: RailData; box: readonly number[]; selected?: string; onPick: (id: string) => void; mobile: boolean }) {
+  const [open, set] = useState(!mobile && innerWidth >= 1280); const by = useMemo(() => { const m = new Map<string, RailData['lines']>(); for (const l of data.lines) if (l.center[0] > box[0] && l.center[0] < box[2] && l.center[1] > box[1] - 0.2 && l.center[1] < box[3] + 0.2) m.set(l.company, [...(m.get(l.company) ?? []), l]); return [...m]; }, [data, box]);
+  return <section className={`linelegend${open ? '' : ' shut'}`} aria-label="路線の色"><button className="layers-h" aria-expanded={open} onClick={() => set(!open)}><Palette size={15} />路線の色</button>{open && <div className="ll-body">{by.map(([c, ls]) => <div key={c}><h3>{c}</h3><ul>{ls.map((l) => <li key={l.id}><button aria-pressed={l.id === selected} onClick={() => { onPick(l.id); if (mobile) set(false); }}><i style={{ background: l.color ?? '#b9c4c9' }} />{l.name.replace(/（伊勢崎線.*$/, '')}</button></li>)}</ul></div>)}</div>}</section>;
+}
+/** 地図で駅を押せる倍率 */
+const DOTS = 6;
+/** 都市圏の路線と、路線ごとの色を出す倍率 */
+const CITY = 4;
+const metros: readonly ScaleId[] = ['kanto', 'chukyo', 'kansai']; const metroXY = metros.map((id) => { const [a, b, c, e] = scaleBoxes[id], [x0, y0] = toXY([a, e]), [x1, y1] = toXY([c, b]); return [x0, y0, x1, y1]; });
+/** 路線ごとの色のデータがある範囲か。ここだけ、色つきの線に差し替える */
+const inMetro = (x: number, y: number) => metroXY.some((q) => x > q[0] && x < q[2] && y > q[1] && y < q[3]);
+const metroAt = ([x, y]: LngLat) => metros.find((id) => { const [a, b, c, e] = scaleBoxes[id]; return x > a - 0.25 && x < c + 0.25 && y > b - 0.25 && y < e + 0.25; });
+/** 道筋の線から近い町だけを残す（地図の単位。3.5＝およそ8km） */
+const along = (ids: readonly string[]) => { const ls = ids.map((id) => routeById.get(id)!.coordinates.map(toXY)); return (x: number, y: number) => ls.some((l) => l.some(([bx, by], i) => { if (!i) return Math.hypot(bx - x, by - y) < 3.5; const [ax, ay] = l[i - 1], dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + u * dx - x, ay + u * dy - y) < 3.5; })); };
+const camera: { key: string; t: ZoomTransform | null } = { key: '', t: null };
+export function StrategyMap() {
+  const { s, d } = useStore(); const mobile = useMobile(); const [open, setOpen] = useState(() => !matchMedia('(max-width: 767px)').matches);
+  /* 画面が低いと二つの小窓が重なるので、片方だけを開く */ const [grew, setGrew] = useState(() => !mobile && innerHeight >= 900); const low = mobile || innerHeight < 900; const openGrew = (v: boolean) => { setGrew(v); if (v && low) setOpen(false); }, openLayers = (v: boolean) => { setOpen(v); if (v && low) setGrew(false); };
+  const hl = s.highlight; const [zone, setZone] = useState<ScaleId | 'city' | null>(null);
+  /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const onArea = useCallback((k: number, at: LngLat) => setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'), []); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
+  const selRoute = s.sel?.type === 'route' ? s.sel.id : undefined;
+  const shown = useMemo<MapRoute[]>(() => {
+    const open = (r: Route) => isOpen(r, s.era, s.year);
+    /* 道筋を選んでいるあいだは、その道筋だけ。まだ開いていない線は細く */ if (hl.length) return routes.filter((r) => hl.includes(r.id) || r.id === selRoute).map((r) => ({ route: r, state: open(r) || isPast(r, s.era, s.year) ? 'hl' : 'next' }));
+    return routes.filter((r) => r.id === selRoute || (open(r) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost' }));
+  }, [s.era, s.year, s.modes, hl, city, selRoute]);
+  const selNode = s.sel?.type === 'node' ? s.sel.id : undefined;
+  const shownNodes = useMemo<MapNode[]>(() => { const near = hl.length ? along(hl) : null; return nodes.filter((n) => !near || n.id === selNode || near(...toXY(n.coordinates))).map((n) => ({ node: n, locked: n.from > s.era })); }, [s.era, hl, selNode]);
+  const unlocked = useMemo(() => new Set(routes.filter((r) => r.eraId <= s.era).map((r) => r.mode)), [s.era]);
+  const canLines = s.era >= 3, latest = s.year === YEAR1; const showLines = canLines && city && !hl.length && s.lines && s.modes.has('conventional'); const showHan = s.era === 2 && s.han;
+  const rail = useLazy(showLines, railData), han = useLazy(showHan, hanShapes); const pick = useCallback((type: SelType) => (id: string) => d({ t: 'select', sel: { type, id } }), [d]);
+  const pickPost = useMemo(() => pick('post'), [pick]), pickShin = useMemo(() => pick('shin'), [pick]), pickMark = useMemo(() => pick('mark'), [pick]), pickLine = useMemo(() => pick('line'), [pick]), pickHan = useMemo(() => pick('han'), [pick]);
+  const zoomLine = (id: string) => { const l = rail.data?.lines.find((x) => x.id === id); if (l) { const [a, b, c, e] = l.box, px = Math.max(0.01, (c - a) * 0.08), py = Math.max(0.01, (e - b) * 0.08); d({ t: 'zoomTo', sel: { type: 'line', id }, box: [a - px, b - py, c + px, e + py] }); } };
+  const netOn = s.era >= 3 && !hl.length; const net = useLazy(s.era >= 3, netData); const past = useLazy(showLines && !latest, colorData); const colored = showLines && !!rail.data && latest, old = showLines && !latest ? past.data : null;
+  /** 凡例に出す路線。その年に走っているものだけ */ const legend = useMemo(() => (latest ? rail.data : past.data && rail.data ? { ...rail.data, lines: past.data.lines.filter((c) => lineOpen(c, s.year)).map((c) => c.line) } : null), [latest, rail.data, past.data, s.year]);
+  /* 明治からあとに使う鉄道網は大きいので、最初の画面が出たあとに読んでおく */ useEffect(() => { const t = setTimeout(() => { netData().catch(() => {}); }, 1500); return () => clearTimeout(t); }, []);
+  /** 国道は1952年から。この番号の仕組みができた年 */ const nrWant = netOn && s.year >= 1952 && s.modes.has('national_road'); const nr = useLazy(nrWant || s.sel?.type === 'nr', nroadData); const nrOn = nrWant && !!nr.data;
+  const pickStation = useCallback((x: number, y: number, r: number, k: number) => { if (!net.data || !netOn || !s.stations || k < DOTS) return false; const m = colored && rail.data ? rail.data.lines.flatMap((l) => l.pts).map((p) => ({ p, d: Math.hypot(p.x - x, p.y - y) })).filter((o) => o.d < r).sort((a, b) => a.d - b.d)[0] : undefined; const q = (m && byName(net.data, m.p.name, m.p.x, m.p.y)) ?? nearest(net.data, x, y, r, (p) => staOpen(p, s.year) && (k >= 22 || !p.tram)); if (!q) return false; d({ t: 'select', sel: { type: 'sta', id: String(q.id) } }); return true; }, [net.data, netOn, s.stations, s.year, d, colored, rail.data]);
+  const pickPoint = useCallback((x: number, y: number, r: number, k: number, on?: Element | null) => { const tag = on?.closest<SVGElement>('[data-nr]')?.dataset.nr; if (tag) { d({ t: 'select', sel: { type: 'nr', id: tag } }); return true; } if (pickStation(x, y, r, k)) return true; const q = nrOn && nr.data ? nroadAt(nr.data, x, y, r * 0.8, k, s.year) : undefined; if (!q) return false; d({ t: 'select', sel: { type: 'nr', id: String(q.n) } }); return true; }, [pickStation, nrOn, nr.data, s.year, d]);
+  const selOf = (t: SelType) => (s.sel?.type === t ? s.sel.id : undefined); const hideIds = useMemo(() => new Set(showLines && rail.data ? rail.data.lines.map((l) => l.routeId).filter(Boolean) : []), [showLines, rail.data]);
+  const drawn = useMemo(() => shown.filter((r) => r.route.id === s.sel?.id || (!hideIds.has(r.route.id) && !(nrOn && /^nr-\d$/.test(r.route.id)))), [shown, hideIds, s.sel, nrOn]);
+  const growing = netOn && s.grow > 0 && !!net.data;
+  const markWhy = s.era <= 3 ? '' : '古代・江戸・明治で使える';
+  const home = hl.length && s.cam === 'hl' ? boxOf(hl.flatMap((id) => routeById.get(id)!.coordinates)) : scaleBoxes[s.scale], f = s.focus;
+  const drawer = !!s.sel; const inset = mobile ? { top: hl.length ? (s.era >= 3 ? 236 : 130) : 110, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 310 : 130) : 200) : 0, bottom: hl.length ? 60 : 10 };
+  return <div className={`stage${showHan ? " show-han" : ""}`}>
+    <AtlasMap label="日本の交通網の地図" routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={s.year} grow={growing} own={old?.own} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.era} onNode={(id) => d({ t: 'select', sel: { type: 'node', id } })} onRoute={(id) => d({ t: 'select', sel: { type: 'route', id } })} onBackground={() => d({ t: 'select', sel: null })}>
+      {colored && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
+      {!hl.length && (selOf('post') || (s.stations && s.era === 2 && s.modes.has('edo_road'))) && <PostLayer only={!(s.stations && s.era === 2 && s.modes.has('edo_road'))} selected={selOf('post')} onPick={pickPost} />}{growing && net.data && <NetGrow key={s.year} net={net.data} year={s.year} ms={s.grow} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} stations={s.stations} />}{netOn && net.data && s.stations && <NetStations net={net.data} year={s.year} grow={growing} hideIn={colored ? inMetro : undefined} selected={selOf('sta')} />}{!hl.length && s.stations && s.era >= 4 && s.modes.has('shinkansen') && <ShinLayer year={s.year} selected={selOf('shin')} onPick={pickShin} />}
+      {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn} selected={selOf('nr')} />}
+      {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}
+    </AtlasMap>
+    <EraSlider net={net.data}>{s.era >= 3 && !hl.length && <GrewBox net={net.data} open={grew} onOpen={openGrew} />}</EraSlider>
+    <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
+    {hl.length > 0 && <div className="hl-chip"><span>{s.highlightLabel}</span>{shown.some((r) => r.state === 'next') && <small>点線＝まだない</small>}<button onClick={() => { d({ t: 'clearHighlight' }); }} aria-label="絞り込みを解除"><X size={14} />解除</button></div>}
+    {netOn && !net.data && <p className="net-wait" role="status">{net.failed ? <>鉄道網を読み込めなかった<button onClick={net.again}>もう一度読む</button></> : <><i />鉄道網を読み込み中</>}</p>}
+    {showLines && legend && legendAt && legend.lines.length > 0 && <LineLegend key={legendAt} data={legend} box={scaleBoxes[legendAt]} selected={selOf('line')} onPick={zoomLine} mobile={mobile} />}
+    {showLines && !legend && <div className="han-key"><b>路線の色</b><em>{rail.failed || past.failed ? '読み込めなかった。「路線の色」を押し直すと再び読む。' : '読み込み中…'}</em></div>}
+    {showHan && <div className="han-key"><b>幕末の領分</b><span><i className="k-han" />藩</span><span><i className="k-baku" />幕領・旗本</span><span><i className="k-other" />相給・寺社ほか</span><em>1868年1月{han.failed ? '読み込めなかった。押し直すと再び読む。' : han.data ? '' : '読み込み中…'}</em></div>}
+    <section className={`layers${open ? '' : ' shut'}`} aria-label="道">
+      <button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>
+      {open && !hl.length && <><div className="layers-m">{modes.map((m) => { const lock = !unlocked.has(m.id as TransportMode); const on = s.modes.has(m.id); return <button key={m.id} data-mode={m.id} disabled={lock} aria-pressed={on} onClick={() => d({ t: 'mode', mode: m.id })} title={lock ? 'まだ開かれていない交通手段' : ''}>{lock ? <Lock size={12} /> : <i style={{ background: m.color }} />}{m.label}</button>; })}</div>
+        <h3 className="layers-k">レイヤー</h3>
+        <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />駅・宿</button><button disabled={!!markWhy} aria-pressed={s.marks && !markWhy} title={markWhy} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button><button disabled={s.era !== 2} aria-pressed={showHan} title={s.era === 2 ? '' : '江戸で使える'} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />藩</button><button disabled={!canLines} aria-pressed={canLines && s.lines} title={canLines ? '' : '明治からあとで使える'} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button></div>
+        <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="通信が必要。読めなくても下の地図は表示されたまま"><MapIcon size={13} />地理院地図を重ねる</button><button onClick={() => d({ t: 'modesAll', on: s.modes.size < modes.length })}>{s.modes.size < modes.length ? 'すべて選択' : 'すべて選択解除'}</button></div>
+        <p className="gsi-msg">地理院タイルを読めないため、同梱の地図だけで表示中</p></>}
+    </section>
+    <p className="credit">{s.era === 1 && <>古代の駅：<a href={src('SRC-01h')} target="_blank" rel="noreferrer">『延喜式』ほか</a>／</>}地形：国土地理院／海岸線・<a href={src('SRC-39c')} target="_blank" rel="noreferrer">県境</a>{netOn && <>・<a href={src('SRC-39')} target="_blank" rel="noreferrer">鉄道</a>・<a href={src('SRC-39b')} target="_blank" rel="noreferrer">高速</a></>}：国土数値情報（国土交通省）を加工{netOn && <>／開業日：<a href={src('SRC-39f')} target="_blank" rel="noreferrer">Wikipedia</a>・<a href={src('SRC-39g')} target="_blank" rel="noreferrer">Wikidata</a>・<a href={src('SRC-39i')} target="_blank" rel="noreferrer">道路台帳</a>ほか</>}／国道・川ほか：<a href={src('SRC-39d')} target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{showHan && '／領分：『幕末期近世村領域データセット』（CODH作成）を加工（CC BY-SA 4.0）'}</p>
+    <Drawer />
+  </div>;
+}

@@ -1,0 +1,4 @@
+import fs from 'node:fs'; import {VectorTile} from '@mapbox/vector-tile'; import * as P from 'pbf'; const Pbf=P.PbfReader||P.default;
+const f=process.argv[2]; const [,x,y]=f.match(/6_(\d+)_(\d+)/).map(Number); const vt=new VectorTile(new Pbf(fs.readFileSync('../tiles/'+f))); const L=vt.layers.av; const n=2**6; const w=x/n*360-180,e=(x+1)/n*360-180; const la=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI;
+const out=[]; for(let i=0;i<L.length;i++){const q=L.feature(i); if(i<2&&process.argv[3])console.log(q.properties); if(q.type!==3)continue; const g=q.toGeoJSON(x,y,6); out.push({type:'Feature',properties:g.properties,geometry:g.geometry})}
+fs.writeFileSync('../tiles/'+f.replace('.pbf','.geojson'),JSON.stringify({type:'FeatureCollection',features:out})); console.log(f,L.length,L.extent,[w,la(y+1),e,la(y)].map(v=>v.toFixed(6)).join(','));
