@@ -55,7 +55,7 @@ const raw = [
   "title": "山陽道・山陰道・南海道ほか、七道の各記事の「駅家の一覧」（『延喜式』の駅と、いまの場所の推定）",
   "publisher": "Wikipedia",
   "url": "https://ja.wikipedia.org/wiki/%E5%B1%B1%E9%99%BD%E9%81%93",
-  "publishedOrUpdated": "CC BY-SA",
+  "publishedOrUpdated": "CC BY-SA 4.0",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1413,7 +1413,7 @@ const raw = [
   "title": "『幕末期近世村領域データセット』（CODH作成）。「幕末期近世村領域データ」（本田謙一氏）を加工。農業集落境界データ：農林水産省「地域の農業を見て・知って・活かすDB」を加工",
   "publisher": "ROIS-DS人文学オープンデータ共同利用センター",
   "url": "https://geoshape.ex.nii.ac.jp/av/",
-  "publishedOrUpdated": "CC BY-SA 4.0",
+  "publishedOrUpdated": "CC BY-SA 4.0・加工したデータも同じ条件",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1614,7 +1614,7 @@ const raw = [
   "title": "国土数値情報 鉄道時系列データ（N05-22）を加工",
   "publisher": "国土交通省",
   "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2022.html",
-  "publishedOrUpdated": "2022年末時点・非商用",
+  "publishedOrUpdated": "2022年末時点・非商用・複製物の再配布は不可",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1622,7 +1622,7 @@ const raw = [
   "title": "国土数値情報 高速道路時系列データ（N06-25）を加工",
   "publisher": "国土交通省",
   "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2025.html",
-  "publishedOrUpdated": "CC BY 4.0（一部制限）・古い年度分は非商用",
+  "publishedOrUpdated": "2025年度版・時系列での利用は非商用・複製物の再配布は不可",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1635,10 +1635,10 @@ const raw = [
  },
  {
   "id": "SRC-39d",
-  "title": "OpenStreetMap（川・湖・国道・橋の形）",
+  "title": "OpenStreetMap（川・湖・国道・橋・旧道の形）",
   "publisher": "OpenStreetMap contributors",
   "url": "https://www.openstreetmap.org/copyright",
-  "publishedOrUpdated": "ODbL 1.0",
+  "publishedOrUpdated": "ODbL 1.0・加工したデータも同じ条件",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1654,7 +1654,7 @@ const raw = [
   "title": "各駅の記事の「開業年月日」（年の中で、線路が開いた順）",
   "publisher": "Wikipedia",
   "url": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E9%89%84%E9%81%93%E9%A7%85%E4%B8%80%E8%A6%A7",
-  "publishedOrUpdated": "CC BY-SA",
+  "publishedOrUpdated": "CC BY-SA 4.0",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -1670,6 +1670,7 @@ const raw = [
   "title": "標高タイルとベクトルタイル（地形の陰影と川幅、旧道の線がない区間の道筋の推定に使用）",
   "publisher": "国土地理院",
   "url": "https://maps.gsi.go.jp/development/ichiran.html",
+  "publishedOrUpdated": "国土地理院コンテンツ利用規約（PDL1.0）・加工して作成",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -3952,7 +3953,7 @@ const raw = [
   "title": "国土数値情報 行政区域データ（昭和25年・平成12年）を加工",
   "publisher": "国土交通省",
   "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html",
-  "publishedOrUpdated": "1950年",
+  "publishedOrUpdated": "1950年・商用可",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -4246,6 +4247,7 @@ const raw = [
   "title": "東海道五拾三次之内 55図（歌川広重筆、A-12499-1〜61 と A-10569-7103。1図ごとのページは、絵の下の「ColBase」から）",
   "publisher": "ColBase（東京国立博物館蔵）",
   "url": "https://colbase.nich.go.jp/collection_items/tnm/A-12499-1",
+  "publishedOrUpdated": "ColBase利用規約（CC BY 4.0互換）・縮小して掲載",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -4295,6 +4297,7 @@ const raw = [
   "title": "木曽海道六拾九次之内 71図（渓斎英泉・歌川広重筆、A-12499-64〜138。1図ごとのページは、絵の下の「ColBase」から）",
   "publisher": "ColBase（東京国立博物館蔵）",
   "url": "https://colbase.nich.go.jp/collection_items/tnm/A-12499-64",
+  "publishedOrUpdated": "ColBase利用規約（CC BY 4.0互換）・縮小して掲載",
   "verifiedDate": "2026-12-28"
  },
  {

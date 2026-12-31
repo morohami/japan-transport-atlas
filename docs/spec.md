@@ -715,7 +715,7 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-01e` | 道路：道の歴史：古代の道（七道駅路の距離と性格） | 国土交通省 | https://www.mlit.go.jp/road/michi-re/1-4.htm | — |
 | `SRC-01f` | 山陽道／駅伝制（律令制の大路と駅馬の数） | コトバンク（平凡社ほか） | https://kotobank.jp/word/%E5%B1%B1%E9%99%BD%E9%81%93-71575 | — |
 | `SRC-01g` | 南海道（日本歴史地名大系ほか） | コトバンク（平凡社ほか） | https://kotobank.jp/word/%E5%8D%97%E6%B5%B7%E9%81%93-108731 | — |
-| `SRC-01h` | 山陽道・山陰道・南海道ほか、七道の各記事の「駅家の一覧」（『延喜式』の駅と、いまの場所の推定） | Wikipedia | https://ja.wikipedia.org/wiki/%E5%B1%B1%E9%99%BD%E9%81%93 | CC BY-SA |
+| `SRC-01h` | 山陽道・山陰道・南海道ほか、七道の各記事の「駅家の一覧」（『延喜式』の駅と、いまの場所の推定） | Wikipedia | https://ja.wikipedia.org/wiki/%E5%B1%B1%E9%99%BD%E9%81%93 | CC BY-SA 4.0 |
 | `SRC-01i` | 南九州の古道について（上村俊洋、西海道の駅路の復元と駅の数） | 鹿児島県歴史・美術センター黎明館 | https://www.pref.kagoshima.jp/ab23/reimeikan/siroyu/documents/6757_20220518104920-1.pdf | — |
 | `SRC-01j` | 令和4年度企画展「南九州の古道」（上村俊洋、城ヶ崎遺跡の駅路跡ほか） | 鹿児島県歴史・美術センター黎明館 | https://www.pref.kagoshima.jp/ab23/reimeikan/siroyu/documents/6757_20230504160658-1.pdf | — |
 | `SRC-01k` | 櫟野駅ほか、西海道の各駅の項（日本歴史地名大系） | コトバンク（平凡社） | https://kotobank.jp/word/%E6%AB%9F%E9%87%8E%E9%A7%85-3106217 | — |
@@ -898,7 +898,7 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-36e` | 本の万華鏡 第32回：時刻表の始まりと鉄道の所要時間 | 国立国会図書館 | https://ndl.go.jp/kaleido/entry/32/2.html | — |
 | `SRC-36f` | 鉄道による貨物輸送（貨物電車スーパーレールカーゴ） | 国土交通省 | https://www.mlit.go.jp/seisakutokatsu/freight/1401.pdf | — |
 | `SRC-37` | 国土数値情報 鉄道データ（N02-24）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html | 2024年末時点・CC BY 4.0 |
-| `SRC-37b` | 『幕末期近世村領域データセット』（CODH作成）。「幕末期近世村領域データ」（本田謙一氏）を加工。農業集落境界データ：農林水産省「地域の農業を見て・知って・活かすDB」を加工 | ROIS-DS人文学オープンデータ共同利用センター | https://geoshape.ex.nii.ac.jp/av/ | CC BY-SA 4.0 |
+| `SRC-37b` | 『幕末期近世村領域データセット』（CODH作成）。「幕末期近世村領域データ」（本田謙一氏）を加工。農業集落境界データ：農林水産省「地域の農業を見て・知って・活かすDB」を加工 | ROIS-DS人文学オープンデータ共同利用センター | https://geoshape.ex.nii.ac.jp/av/ | CC BY-SA 4.0・加工したデータも同じ条件 |
 | `SRC-37c` | 日本の鉄道ラインカラー一覧（2026年12月時点の版） | Wikipedia | https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E9%89%84%E9%81%93%E3%83%A9%E3%82%A4%E3%83%B3%E3%82%AB%E3%83%A9%E3%83%BC%E4%B8%80%E8%A6%A7 | CC BY-SA 4.0 |
 | `SRC-38` | 東海道五十三次・中山道六十九次・日光街道・甲州街道の宿場一覧（宿場名と座標） | Wikipedia | https://ja.wikipedia.org/wiki/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1 | CC BY-SA 4.0 |
 | `SRC-38b` | 宿場／五街道宿駅一覧（日本大百科全書。1843年ごろの宿村大概帳にもとづく家数・本陣・脇本陣・旅籠・道のり） | コトバンク（小学館） | https://kotobank.jp/word/%E5%AE%BF%E5%A0%B4%E4%BA%94%E8%A1%97%E9%81%93%E5%AE%BF%E9%A7%85%E4%B8%80%E8%A6%A7-1616880 | 数字だけを使い、文は写していない |
@@ -926,14 +926,14 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-38x` | 西大平藩（日本大百科全書ほか） | コトバンク（小学館ほか） | https://kotobank.jp/word/%E8%A5%BF%E5%A4%A7%E5%B9%B3%E8%97%A9-109379 | — |
 | `SRC-38y` | 黒石陣屋（事典の解説） | コトバンク（小学館ほか） | https://kotobank.jp/word/%E9%BB%92%E7%9F%B3%E9%99%A3%E5%B1%8B-179918 | — |
 | `SRC-38z` | 荘内藩・略年表（1864年に17万石となる） | 山形新聞 | https://www.yamagata-np.jp/feature/fuzisawa_feature/furoku2.php?gunre=kaze | — |
-| `SRC-39` | 国土数値情報 鉄道時系列データ（N05-22）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2022.html | 2022年末時点・非商用 |
-| `SRC-39b` | 国土数値情報 高速道路時系列データ（N06-25）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2025.html | CC BY 4.0（一部制限）・古い年度分は非商用 |
+| `SRC-39` | 国土数値情報 鉄道時系列データ（N05-22）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2022.html | 2022年末時点・非商用・複製物の再配布は不可 |
+| `SRC-39b` | 国土数値情報 高速道路時系列データ（N06-25）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2025.html | 2025年度版・時系列での利用は非商用・複製物の再配布は不可 |
 | `SRC-39c` | 国土数値情報 行政区域データ（平成26年）を加工（海岸線・県境） | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_3.html | 商用可 |
-| `SRC-39d` | OpenStreetMap（川・湖・国道・橋の形） | OpenStreetMap contributors | https://www.openstreetmap.org/copyright | ODbL 1.0 |
+| `SRC-39d` | OpenStreetMap（川・湖・国道・橋・旧道の形） | OpenStreetMap contributors | https://www.openstreetmap.org/copyright | ODbL 1.0・加工したデータも同じ条件 |
 | `SRC-39e` | 各路線の記事の「駅一覧」（駅の並びと、快速などの種別が停まる駅。2026年12月時点の版） | Wikipedia | https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E9%89%84%E9%81%93%E8%B7%AF%E7%B7%9A%E4%B8%80%E8%A6%A7 | CC BY-SA 4.0・駅の並びと停車の印だけを取り出し |
-| `SRC-39f` | 各駅の記事の「開業年月日」（年の中で、線路が開いた順） | Wikipedia | https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E9%89%84%E9%81%93%E9%A7%85%E4%B8%80%E8%A6%A7 | CC BY-SA |
+| `SRC-39f` | 各駅の記事の「開業年月日」（年の中で、線路が開いた順） | Wikipedia | https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E9%89%84%E9%81%93%E9%A7%85%E4%B8%80%E8%A6%A7 | CC BY-SA 4.0 |
 | `SRC-39g` | 駅の開業日（正式な開業の日付、P1619） | Wikidata | https://www.wikidata.org/wiki/Property:P1619 | CC0 |
-| `SRC-39h` | 標高タイルとベクトルタイル（地形の陰影と川幅、旧道の線がない区間の道筋の推定に使用） | 国土地理院 | https://maps.gsi.go.jp/development/ichiran.html | — |
+| `SRC-39h` | 標高タイルとベクトルタイル（地形の陰影と川幅、旧道の線がない区間の道筋の推定に使用） | 国土地理院 | https://maps.gsi.go.jp/development/ichiran.html | 国土地理院コンテンツ利用規約（PDL1.0）・加工して作成 |
 | `SRC-39i` | 道路台帳（高速自動車国道、各区間の供用開始の日） | 国土交通省 | https://www.mlit.go.jp/road/kousoku_dourodaityou/ | — |
 | `SRC-40` | 塩津港遺跡 現地説明資料（延喜式の敦賀〜塩津〜大津の運賃） | 滋賀県文化財保護協会 | https://www.shiga-bunkazai.jp/wp-content/uploads/site-archives/download-pdf-120714_shiodu.pdf | — |
 | `SRC-40b` | 図説福井県史 古代13（若狭国から勝野津を経て都へ） | 福井県 | https://www.library-archives.pref.fukui.lg.jp/fukui/07/zusetsu/A13/A132.htm | — |
@@ -1246,7 +1246,7 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-124f` | KISSOこぼれネタ VOL.56 木曽谷は信濃か、美濃なのか | 国土交通省 木曽川下流河川事務所 | https://www.cbr.mlit.go.jp/kisokaryu/KISSO/kobore56.html | — |
 | `SRC-124g` | 中山道落合の石畳を訪ねるみち | 岐阜県 | https://www.pref.gifu.lg.jp/page/5930.html | 2015年9月17日 |
 | `SRC-124h` | 山口地域の由来・歴史 | 岐阜県中津川市 | https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html | — |
-| `SRC-124i` | 国土数値情報 行政区域データ（昭和25年・平成12年）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html | 1950年 |
+| `SRC-124i` | 国土数値情報 行政区域データ（昭和25年・平成12年）を加工 | 国土交通省 | https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html | 1950年・商用可 |
 | `SRC-124j` | 山口地区はこんなところ | 岐阜県中津川市 | https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1153.html | 2026年 |
 | `SRC-125` | 長久寺村（日本歴史地名大系） | コトバンク（平凡社） | https://kotobank.jp/word/%E9%95%B7%E4%B9%85%E5%AF%BA%E6%9D%91-3024100 | — |
 | `SRC-125b` | 中山道の宿場案内（柏原宿・寝物語の里ほか） | 滋賀県 | https://www.pref.shiga.lg.jp/documents/2563/5501573.pdf | — |
@@ -1286,14 +1286,14 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-132e` | やましなを歩く 東海道7 四宮〜追分 | 京都市山科区役所 | https://www.city.kyoto.lg.jp/yamasina/page/0000011961.html | — |
 | `SRC-132f` | コトバンク「碓氷峠」 | 改訂新版 世界大百科事典ほか | https://kotobank.jp/word/%E7%A2%93%E6%B0%B7%E5%B3%A0 | — |
 | `SRC-132g` | 版籍奉還と廃藩置県（公文書にみる日本のあゆみ） | 国立公文書館 | https://www.archives.go.jp/exhibition/digital/modean_state/contents/return/index.html | — |
-| `SRC-133` | 東海道五拾三次之内 55図（歌川広重筆、A-12499-1〜61 と A-10569-7103。1図ごとのページは、絵の下の「ColBase」から） | ColBase（東京国立博物館蔵） | https://colbase.nich.go.jp/collection_items/tnm/A-12499-1 | — |
+| `SRC-133` | 東海道五拾三次之内 55図（歌川広重筆、A-12499-1〜61 と A-10569-7103。1図ごとのページは、絵の下の「ColBase」から） | ColBase（東京国立博物館蔵） | https://colbase.nich.go.jp/collection_items/tnm/A-12499-1 | ColBase利用規約（CC BY 4.0互換）・縮小して掲載 |
 | `SRC-134` | 東海道五拾三次之内 55図の解説（1図ごとのページは、絵の下の「東京富士美術館」から） | 東京富士美術館 | https://fujibi.or.jp/collection/artwork/04321/ | — |
 | `SRC-134b` | 東海道五拾三次之内 36 御油《旅人留女》（制作年と解説） | 文化遺産オンライン（東京富士美術館） | https://online.bunka.go.jp/heritages/detail/238216 | — |
 | `SRC-135` | 東海道中膝栗毛 上（十返舎一九著、袖珍文庫、三教書院、1910年。江戸から追分まで） | 国立国会図書館デジタルコレクション | https://dl.ndl.go.jp/pid/879114 | — |
 | `SRC-135b` | コトバンク「東海道中膝栗毛」 | 日本大百科全書ほか | https://kotobank.jp/word/%E6%9D%B1%E6%B5%B7%E9%81%93%E4%B8%AD%E8%86%9D%E6%A0%97%E6%AF%9B-103196 | — |
 | `SRC-135c` | 東海道中膝栗毛 下（十返舎一九著、袖珍文庫、三教書院、1910年。追分から伊勢、京、大坂まで） | 国立国会図書館デジタルコレクション | https://dl.ndl.go.jp/pid/879115 | — |
 | `SRC-135d` | コトバンク「方広寺」 | 日本大百科全書ほか | https://kotobank.jp/word/%E6%96%B9%E5%BA%83%E5%AF%BA-131958 | — |
-| `SRC-136` | 木曽海道六拾九次之内 71図（渓斎英泉・歌川広重筆、A-12499-64〜138。1図ごとのページは、絵の下の「ColBase」から） | ColBase（東京国立博物館蔵） | https://colbase.nich.go.jp/collection_items/tnm/A-12499-64 | — |
+| `SRC-136` | 木曽海道六拾九次之内 71図（渓斎英泉・歌川広重筆、A-12499-64〜138。1図ごとのページは、絵の下の「ColBase」から） | ColBase（東京国立博物館蔵） | https://colbase.nich.go.jp/collection_items/tnm/A-12499-64 | ColBase利用規約（CC BY 4.0互換）・縮小して掲載 |
 | `SRC-136b` | コレクション概要（「木曽海道六拾九次之内」の成り立ち、中津川の2種） | 中山道広重美術館 | https://hiroshige-ena.jp/collection/ | — |
 | `SRC-136c` | 所蔵品データベース 木曽海道六拾九次之内（1図ごとの作者・版元・制作年。1図ごとのページは、絵の下の「中山道広重美術館」から） | 中山道広重美術館 | https://jmapps.ne.jp/hiroshige/det.html?data_id=2 | — |
 | `SRC-136d` | 渓斎英泉「木曾海道六拾九次之内」浦和宿・大宮宿・上尾宿の解説 | さいたま市 | https://www.city.saitama.lg.jp/004/005/004/005/008/shihakukaisetsu/p113179.html | — |
