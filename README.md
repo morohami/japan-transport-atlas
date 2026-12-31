@@ -4,6 +4,8 @@
 
 ## 見る
 
+- 公開サイト：https://morohami.github.io/japan-transport-atlas/ （`main` に push すると自動で更新される）
+
 - `npm run build` のあと `dist/` を配信して開く（`file://` では動かない）。このPCでは Claude の `.claude/launch.json` の `transport-atlas`（http://localhost:3468）で配信できる
 - 地図の地形と県境は同梱なので、通信なしで表示できる。「地理院地図を重ねる」だけ通信が必要
 
