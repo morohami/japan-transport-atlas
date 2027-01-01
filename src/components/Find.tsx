@@ -4,6 +4,7 @@ import { askAi, hasAi, type Reply } from '../lib/answer';
 import { terrainCases } from '../data/terrainCases';
 import { address, around, find, hints, stockUp, type Came, type Found, type Snip, type Stock, type Way, type Word } from '../lib/find';
 import { useStore } from '../lib/store';
+import type { TaleId } from '../data/tale';
 import type { LngLat } from '../types/atlas';
 const pics = import.meta.glob('../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; const pic = (id: string) => pics[`../assets/terr/${id}.webp`];
 const km = (v: number) => (v < 1.5 ? 'すぐそば' : `約${v < 10 ? Math.round(v) : Math.round(v / 5) * 5}km先`); const Mark = ({ s }: { s: Snip }) => <>{s.map(([t, on], i) => (on ? <mark key={i}>{t}</mark> : t))}</>;
@@ -19,7 +20,7 @@ export function Find({ onClose }: { onClose: () => void }) {
   const go = (f: () => void) => () => { f(); onClose(); };
   const came = (c: Came) => go(() => (c.k === 'post' ? d({ t: 'jumpPost', id: c.id }) : c.k === 'at' ? d({ t: 'place', at: c.at }) : d({ t: 'jumpSta', id: c.id, at: c.at, year: c.year, shin: c.shin })));
   const way = (w: Way) => go(() => (w.k === 'route' ? d({ t: 'jump', routeIds: [w.id], label: w.name }) : w.k === 'mark' ? d({ t: 'jumpMark', id: w.id }) : d({ t: 'jumpNr', id: w.id, y: w.y, box: w.box })));
-  const word = ({ to }: Word) => go(() => (to.k === 'cor' ? d({ t: 'pick', key: 'cor', id: to.id, tab: 'cor' }) : to.k === 'post' ? d({ t: 'jumpPost', id: to.id }) : to.k === 'story' ? d({ t: 'story', id: +to.id as 1 | 2 | 3 }) : to.k === 'fact' ? (d({ t: 'tab', tab: 'chron' }), seek('fact-' + to.id)) : d({ t: 'go', go: { k: to.k, id: to.id } })));
+  const word = ({ to }: Word) => go(() => (to.k === 'cor' ? d({ t: 'pick', key: 'cor', id: to.id, tab: 'cor' }) : to.k === 'tale' ? d({ t: 'tale', id: to.id as TaleId, step: 0 }) : to.k === 'sheet' ? d({ t: 'read', id: to.id }) : to.k === 'post' ? d({ t: 'jumpPost', id: to.id }) : to.k === 'story' ? d({ t: 'story', id: +to.id as 1 | 2 | 3 }) : to.k === 'fact' ? (d({ t: 'tab', tab: 'chron' }), seek('fact-' + to.id)) : d({ t: 'go', go: { k: to.k, id: to.id } })));
   /* いまいる所も住所も、押されたときだけ調べる。いまいる所は、この端末の外へは送らない */
   const here = () => { const n = ++live.current; setNear({ busy: 'いまいる所を調べています' }); if (!navigator.geolocation) { setNear({ no: 'この端末では、いまいる所が分からない。' }); return; } navigator.geolocation.getCurrentPosition((p) => stockUp().then((x) => n === live.current && setNear({ at: '', r: around([p.coords.longitude, p.coords.latitude], '', x) })), () => n === live.current && setNear({ no: 'いまいる所が分からなかった。町の名前を入れてみてください。' }), { timeout: 10000, maximumAge: 300000 }); };
   const spot = (x: { name: string; at: LngLat }) => { const n = ++live.current; void stockUp().then((s) => n === live.current && setNear({ at: x.name, r: around(x.at, x.name, s) })); input.current?.focus(); };

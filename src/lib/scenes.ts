@@ -20,7 +20,7 @@ export interface Scene {
   bars?: readonly (readonly [label: string, value: number, text: string])[];
   /** 地形の話の、何段めの地図か。なければ、線と印で描く */ step?: readonly [id: string, step: number];
   lines: readonly string[]; /** うすく描く、前の時代の線 */ old?: readonly string[]; pin?: { at: LngLat; name: string }; box?: readonly [number, number, number, number];
-  /** もとの画面 */ go: { k: 'terr' | 'route' | 'mark' | 'post' | 'cor' | 'fact' | 'tree' | 'story' | 'trip' | 'speed'; id: string; n?: number; /** 押す所に書く言葉 */ say: string };
+  /** もとの画面 */ go: { k: 'terr' | 'route' | 'mark' | 'post' | 'cor' | 'fact' | 'tree' | 'story' | 'trip' | 'speed' | 'tale' | 'sheet'; id: string; n?: number; /** 押す所に書く言葉 */ say: string };
 }
 const year = years as Record<string, number>, ids = (f: (r: Route) => boolean) => routes.filter((r) => r.eraId < 7 && f(r)).map((r) => r.id);
 /** はじめの一文と、残り */

@@ -1,5 +1,5 @@
 /** 「さがす」の点検。言葉を入れて、ねらいの結果が上に出るかを見る。`npx tsx scripts/check-find.ts`（言葉を付けると、その結果だけを出す） */
-import { postKanaSize, terrKana } from '../src/data/yomiNames'; import { posts } from '../src/data/posts'; import { terrainCases } from '../src/data/terrainCases'; import { find, stockUp } from '../src/lib/find';
+import { postKanaSize, terrKana } from '../src/data/yomiNames'; import { posts } from '../src/data/posts'; import { terrainCases } from '../src/data/terrainCases'; import { columns } from '../src/lib/columns'; import { find, stockUp } from '../src/lib/find';
 /** 言葉 → 期待するもの。t=いちばん上の話、T=話のどれか、p=いちばん上の町、w=道、s=ほかの読みもの。名前の一部でよい */
 const want = `三島 p三島 t箱根峠
 みしま p三島 t箱根峠
@@ -90,6 +90,7 @@ tokyp p東京
 const st = await stockUp(); const say = (q: string) => { const r = find(q, st); return !r ? 'なし' : `話 ${r.tales.map((t) => t.name + (t.km === undefined ? '' : ` ${Math.round(t.km)}km`) + (t.snip ? `〔${t.snip.map(([x, o]) => (o ? `*${x}*` : x)).join('')}〕` : '')).join('、')} ¦ 町 ${r.towns.map((t) => `${t.name}（${t.where}）${t.came.map((c) => c.label).join('/')}`).join('、')} ¦ 道 ${r.ways.map((w) => w.name).join('、')} ¦ 言葉 ${r.words.map((w) => `${w.name}〔${w.snip.map(([x, o]) => (o ? `*${x}*` : x)).join('')}〕`).join('、')}${r.loose ? ' ¦ 住所' : ''}`; };
 const args = process.argv.slice(2); if (args.length) { for (const q of args) console.log(q, '→', say(q)); process.exit(0); }
 let bad = 0; if (postKanaSize !== posts.length) { bad++; console.log(`宿場の読み ${postKanaSize}、宿場 ${posts.length}`); } for (const c of terrainCases) if (!terrKana.has(c.id)) { bad++; console.log('読みのない話', c.id); }
+/* コラムは、足しただけで、題から引けること */ for (const c of columns) if (!find(c.title, st)!.words.some((w) => w.to.k === c.to.k && w.to.id === c.to.id)) { bad++; console.log('題で引けないコラム', c.title); }
 let slow = 0, sum = 0; for (const [q, ws] of want) { const t0 = performance.now(), r = find(q, st)!, ms = performance.now() - t0; slow = Math.max(slow, ms); sum += ms; const has = (l: string[], x: string) => (x === '*' ? l.length > 0 : l.some((n) => n.includes(x)));
   const no = ws.filter((w) => { const k = w[0], x = w.slice(1); return !(k === 't' ? has(r.tales.slice(0, 1).map((v) => v.name), x) : k === 'T' ? has(r.tales.map((v) => v.name), x) : k === 'p' ? has(r.towns.slice(0, 1).map((v) => v.name.replace(/[ヶヵ]/g, 'ケ')), x) : k === 'w' ? has(r.ways.map((v) => v.name), x) : has(r.words.map((v) => v.name), x)); }); if (no.length) { bad++; console.log('×', q, no.join(' '), '→', say(q).slice(0, 420)); } }
 console.log(`${want.length}語、外れ${bad}。1語の平均${(sum / want.length).toFixed(1)}ミリ秒、いちばん遅くて${slow.toFixed(0)}ミリ秒`); process.exit(bad ? 1 : 0);

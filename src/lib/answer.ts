@@ -5,6 +5,6 @@ const sorry: Record<string, string> = { busy: 'いま混み合っています。
 /** AIに、問いに合う場面を選ばせる。押されたときだけ、質問を送る。見せる文も線も、教材のものだけ */
 export async function askAi(q: string, near: string[]): Promise<Reply> {
   const k = q.trim().slice(0, 120), old = told.get(k); if (old) return old;
-  try { const [{ sceneByKey }, r] = await Promise.all([import('./scenes'), fetch(url!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: k, near }), signal: AbortSignal.timeout(30000) })]), b = (await r.json()) as { a?: string; scenes?: string[]; loose?: boolean; e?: string }; if (!b.scenes) return shut(b.e); const v: Reply = { a: b.a ?? '', scenes: b.scenes.filter((k) => sceneByKey.has(k)), loose: b.loose }; if (!v.scenes.length) v.a = 'この地図には、合う場面がありませんでした。'; told.set(k, v); return v; }
+  try { const [{ sceneByKey }, { columnScenes }, r] = await Promise.all([import('./scenes'), import('./columns'), fetch(url!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: k, near }), signal: AbortSignal.timeout(30000) })]), b = (await r.json()) as { a?: string; scenes?: string[]; loose?: boolean; e?: string }; if (!b.scenes) return shut(b.e); const v: Reply = { a: b.a ?? '', scenes: b.scenes.filter((k) => sceneByKey.has(k) || columnScenes.has(k)), loose: b.loose }; if (!v.scenes.length) v.a = 'この地図には、合う場面がありませんでした。'; told.set(k, v); return v; }
   catch { return shut(); }
 }

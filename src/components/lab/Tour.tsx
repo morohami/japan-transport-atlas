@@ -3,9 +3,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { routeById } from '../../data/routes';
 import { terrainById } from '../../data/terrainCases';
 import { boxOf, type Box } from '../../lib/geo';
+import { columnScenes } from '../../lib/columns';
 import { sceneByKey, type Scene } from '../../lib/scenes';
 import { seen, steps } from '../../lib/seen';
 import { useStore, type Tour as T } from '../../lib/store';
+import type { TaleId } from '../../data/tale';
 import type { LngLat } from '../../types/atlas';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
 import { Rich } from '../Rich';
@@ -21,12 +23,14 @@ function useSceneMap(s: Scene) {
 }
 /** 問いの地図。AIが選んだ場面を、順に地図で見せる。文も線も教材のもので、AIが書くのは一文の答えだけ */
 export function Tour({ t }: { t: T }) {
-  const { d } = useStore(); const l = t.scenes.map((k) => sceneByKey.get(k)!), s = l[t.at], map = useSceneMap(s), card = useRef<HTMLElement>(null); const go = (at: number) => d({ t: 'tourAt', at }), next = l[t.at + 1];
+  const { d } = useStore(); const l = t.scenes.map((k) => (sceneByKey.get(k) ?? columnScenes.get(k))!), s = l[t.at], map = useSceneMap(s), card = useRef<HTMLElement>(null); const go = (at: number) => d({ t: 'tourAt', at }), next = l[t.at + 1];
   /* 開いたときは題と答えから。進んだら、その場面が見える所まで */ const was = useRef(t.at); useEffect(() => { if (was.current !== t.at) card.current?.querySelector('.steps .on')?.scrollIntoView({ block: 'nearest' }); was.current = t.at; }, [t.at]);
   const open = ({ go: g }: Scene) => { switch (g.k) {
     case 'terr': steps.set(g.id, g.n ?? 0); return d({ t: 'pick', key: 'terr', id: g.id, tab: 'terr' });
     case 'cor': return d({ t: 'pick', key: 'cor', id: g.id, tab: 'cor' });
     case 'trip': seen.set(g.id, g.n ?? 0); return d({ t: 'pick', key: 'trip', id: g.id, tab: 'sta' });
+    case 'tale': return d({ t: 'tale', id: g.id as TaleId, step: g.n ?? 0 });
+    case 'sheet': return d({ t: 'read', id: g.id });
     case 'speed': return d({ t: 'tab', tab: 'speed' });
     case 'story': return d({ t: 'story', id: +g.id, step: g.n });
     case 'fact': d({ t: 'tab', tab: 'chron' }); setTimeout(() => document.getElementById('fact-' + g.id)?.scrollIntoView({ block: 'start' }), 120); return;
