@@ -3,28 +3,22 @@ import { useSyncExternalStore } from 'react';
 export interface Sweep { id: number; from: number; to: number; ms: number; /** 1872→2053 を一気に通して見る */ film?: boolean }
 /** 1本の線が延びきるまでの時間 */
 export const TAIL = 900;
-/** 通し再生で、実データ(1872〜2025)に割り当てる時間の割合。途中開始でも速度を揃える */
+/** 通し再生で、実データ(1872〜2025)に割り当てる時間の割合。残りで未来(2026〜2053)を延ばす */
 const SPLIT_YEAR = 2025, SPLIT_FRAC = 0.85;
-function splitFrac(w: Sweep): number {
-  const emp = Math.max(0, SPLIT_YEAR - w.from), fut = Math.max(0, w.to - SPLIT_YEAR);
-  const ew = (emp / 154) * SPLIT_FRAC, fw = (fut / 28) * (1 - SPLIT_FRAC);
-  return ew / (ew + fw || 1);
-}
 /** その年の線が延びはじめる時刻（延ばしはじめからのミリ秒） */
 export function startOf(w: Sweep, year: number): number {
   if (w.film && w.from < SPLIT_YEAR && w.to > SPLIT_YEAR) {
-    const sf = splitFrac(w);
-    if (year <= SPLIT_YEAR) return (Math.max(0, year - w.from - 1) / Math.max(1, SPLIT_YEAR - w.from)) * (w.ms * sf);
-    return w.ms * sf + ((year - SPLIT_YEAR) / Math.max(1, w.to - SPLIT_YEAR)) * (w.ms * (1 - sf));
+    if (year <= SPLIT_YEAR) return (Math.max(0, year - w.from - 1) / Math.max(1, SPLIT_YEAR - w.from)) * (w.ms * SPLIT_FRAC);
+    return w.ms * SPLIT_FRAC + ((year - SPLIT_YEAR) / Math.max(1, w.to - SPLIT_YEAR)) * (w.ms * (1 - SPLIT_FRAC));
   }
   return (Math.max(0, year - w.from - 1) / Math.max(1, w.to - w.from)) * w.ms;
 }
 /** 経過ミリ秒から、画面に出す年を求める */
 function yearAt(w: Sweep, t: number): number {
   if (w.film && w.from < SPLIT_YEAR && w.to > SPLIT_YEAR) {
-    const sf = splitFrac(w), u = Math.max(0, Math.min(1, t / w.ms));
-    if (u < sf) return Math.min(SPLIT_YEAR, Math.floor(w.from + 1 + (u / sf) * (SPLIT_YEAR - w.from)));
-    return Math.min(w.to, Math.floor(SPLIT_YEAR + ((u - sf) / (1 - sf)) * (w.to - SPLIT_YEAR)));
+    const u = Math.max(0, Math.min(1, t / w.ms));
+    if (u < SPLIT_FRAC) return Math.min(SPLIT_YEAR, Math.floor(w.from + 1 + (u / SPLIT_FRAC) * (SPLIT_YEAR - w.from)));
+    return Math.min(w.to, Math.floor(SPLIT_YEAR + ((u - SPLIT_FRAC) / (1 - SPLIT_FRAC)) * (w.to - SPLIT_YEAR)));
   }
   const f = t / (w.ms + TAIL * 0.5);
   return Math.min(w.to, Math.floor(w.from + 1 + f * (w.to - w.from)));
@@ -101,9 +95,6 @@ export function stopYears() {
 }
 export function filmPending(sweep: Sweep | null | undefined, sw: SweepState): boolean {
   return !!sweep?.film && !calm() && !sw.active && doneId !== sweep.id;
-}
-export function pendingYear(sweep: Sweep | null | undefined, fallback: number): number {
-  return sweep ? Math.max(fallback, sweep.from + 1) : fallback;
 }
 export function setSweepPaused(paused: boolean) {
   if (!clock || clock.paused === paused) return;

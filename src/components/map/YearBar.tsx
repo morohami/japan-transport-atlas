@@ -1,32 +1,27 @@
-import { Pause, Play, RotateCcw, Square, TrainTrack } from 'lucide-react';
+import { Pause, Play, Square, TrainTrack } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { future } from '../../data/future';
 import { eraEnd, eraOfYear, moments, totals, YEAR0, YEAR1, YEARX, type Net } from '../../lib/net';
 import { dayText, growth, yearMs, type GrowChain } from '../../lib/grow';
 import { nroadData } from '../../lib/nroads';
 import { beatOf, useStore } from '../../lib/store';
-import { filmPending, getSweepRate, pendingYear, setSweepPaused, setSweepRate, stopYears, useSweepState } from '../../lib/sweep';
+import { filmPending, getSweepRate, setSweepPaused, setSweepRate, stopYears, useSweepState } from '../../lib/sweep';
 const pc = (y: number) => ((y - YEAR0) / (YEARX - YEAR0)) * 100; const zones: [number, number, string][] = [[YEAR0, 1945, '明治〜戦前'], [1945, 1988, '高度成長期'], [1988, 2019, '平成'], [2019, YEAR1, '現代'], [YEAR1, YEARX, '未来']];
 /** 年を動かすと、線路・駅・高速道路がその年の姿になる */
 export function YearBar({ net }: { net: Net | null }) {
   const { s, d } = useStore(); const [play, setPlay] = useState(false); const [fast, setFast] = useState(() => getSweepRate() > 1); const y = s.year; /** 物語で年を進める場面では、その年で止まる */ const stop = beatOf(s.story)?.do.find((x) => x.k === 'year'), goal = stop?.k === 'year' ? stop.year : YEARX; const big = (v: number) => moments.some((m) => m[0] === v); const ms = (v: number) => yearMs(net, v, big(v)) / (fast ? 2.5 : 1);
   /* 時代を替えた直後や通し再生では、線が延びるのに合わせて年も進む */ const sw = useSweepState(), pending = filmPending(s.sweep, sw), filmOn = (sw.active && sw.film && !sw.end) || pending;
-  const see = sw.year ?? (pending ? pendingYear(s.sweep, YEAR0) : y), seeEra = eraOfYear(see);
+  const see = sw.year ?? (pending ? YEAR0 : y), seeEra = eraOfYear(see);
   const t = useMemo(() => (net ? totals(net, see) : null), [net, see]); const last = moments.filter((m) => m[0] <= see).at(-1)!;
   useEffect(() => { if (!play) return; if (y >= goal) { setPlay(false); return; } const id = setTimeout(() => d({ t: 'year', year: y + 1, ms: ms(y + 1) }), s.grow || 60); return () => clearTimeout(id); }, [play, y, d, fast, net, goal]); // eslint-disable-line
   const playing = filmOn ? !sw.paused : play;
   const onPlay = () => {
     if (filmOn) { if (!pending) setSweepPaused(!sw.paused); return; }
-    if (s.story) {
-      if (!play && y >= YEARX) d({ t: 'year', year: YEAR0, ms: ms(YEAR0) });
-      setPlay(!play);
-      return;
-    }
-    setPlay(false);
-    d({ t: 'film', from: y > YEAR0 && y < YEARX ? y : undefined });
+    if (!play && y >= YEARX) d({ t: 'year', year: YEAR0, ms: ms(YEAR0) });
+    setPlay(!play);
   };
   const onFast = () => { const next = !fast; setFast(next); setSweepRate(next ? 2 : 1); };
-  const onRewind = () => {
+  const onFilm = () => {
     setPlay(false);
     if (filmOn) { stopYears(); d({ t: 'year', year: see }); return; }
     d({ t: 'film' });
@@ -35,9 +30,9 @@ export function YearBar({ net }: { net: Net | null }) {
   const roadKm = t ? Math.round(t.road / 50) * 50 : 0;
   return <section className={`yearbar${filmOn ? ' yb-film-on' : ''}`} aria-label="年を動かす">
     <div className="yb-ctl">
-      <button className="yb-play" onPointerEnter={() => nroadData().catch(() => {})} onClick={onPlay} aria-label={filmOn ? (sw.paused ? '再開' : '一時停止') : s.story ? (play ? '止める' : '1年ずつ進める') : y >= YEARX ? '1872年から再生' : 'この年から2053年まで再生'} title={filmOn ? (sw.paused ? '再開' : '一時停止') : s.story ? undefined : y >= YEARX ? '1872年から2053年まで再生' : `${y}年から2053年まで再生`}>{playing ? <Pause size={20} /> : <Play size={20} />}</button>
-      {!s.story && <button className="yb-rewind" aria-pressed={filmOn} onPointerEnter={() => nroadData().catch(() => {})} onClick={onRewind} aria-label={filmOn ? 'この年で止める' : '1872年から通し再生'} title={filmOn ? 'この年で止める' : '1872年から2053年まで通し再生'}>{filmOn ? <Square size={12} fill="currentColor" /> : <RotateCcw size={14} />}</button>}
+      <button className="yb-play" onClick={onPlay} aria-label={filmOn ? (sw.paused ? '再開' : '一時停止') : play ? '止める' : '1年ずつ進める'}>{playing ? <Pause size={20} /> : <Play size={20} />}</button>
       <button className="yb-fast" aria-pressed={fast} onClick={onFast} aria-label="速く進める">速く</button>
+      {!s.story && <button className="yb-film" aria-pressed={filmOn} onPointerEnter={() => nroadData().catch(() => {})} onClick={onFilm} title="1872年から2053年まで一気に延ばす">{filmOn ? <><Square size={11} />止める</> : 'タイムラプス'}</button>}
     </div>
     <output className="yb-year">{see}<small>年</small></output>
     <p className="yb-say"><span key={last[0]} className="yb-note"><b>{last[0] === see ? '' : `${last[0]}年 `}</b>{last[1]}</span></p>
@@ -63,7 +58,7 @@ function coming(net: Net, y: number): Row[] {
 const km = (v: number) => Math.round(v).toLocaleString();
 /** 「道」と同じ形の小窓。棒は線の全体、黄色はこの年に延びた分。行の数が変わっても、窓の高さは変えない */
 export function GrewBox({ net, open, onOpen }: { net: Net | null; open: boolean; onOpen: (v: boolean) => void }) {
-  const { s, d } = useStore(); const sw = useSweepState(); const pending = filmPending(s.sweep, sw); const y = sw.year ?? (pending ? pendingYear(s.sweep, YEAR0) : s.year), soon = (sw.year !== null ? eraOfYear(sw.year) : pending ? eraOfYear(pendingYear(s.sweep, YEAR0)) : s.era) === 7; const rows = useMemo(() => (!net ? [] : soon ? coming(net, y) : grown(net, y)), [net, y, soon]);
+  const { s, d } = useStore(); const sw = useSweepState(); const pending = filmPending(s.sweep, sw); const y = sw.year ?? (pending ? YEAR0 : s.year), soon = (sw.year !== null ? eraOfYear(sw.year) : pending ? 3 : s.era) === 7; const rows = useMemo(() => (!net ? [] : soon ? coming(net, y) : grown(net, y)), [net, y, soon]);
   const body = (r: Row) => <><p><b>{r.line}</b><time>{r.when}</time></p><p><span>{r.from ? `${r.from}→${r.to}` : `この年に${km(r.now - r.was)}km`}</span><em>{soon ? <s>{y}年</s> : 'いま'}<strong>{km(r.now)}</strong>／全線{km(r.all)}km</em></p><i aria-hidden><u style={{ width: `${(r.now / r.all) * 100}%` }} /><u className="new" style={{ left: `${(r.was / r.all) * 100}%`, width: `${((r.now - r.was) / r.all) * 100}%` }} /></i></>;
   return <section className={`layers grew${open ? '' : ' shut'}`} aria-label={soon ? 'これから延びる線' : '延びた線'}><button className="layers-h" aria-expanded={open} onClick={() => onOpen(!open)}><TrainTrack size={15} />{soon ? 'これから延びる線' : `${y}年に延びた線`}</button>
     {open && <div className="grew-b">{rows.length ? <ol>{rows.map((r) => <li key={r.key}>{r.route ? <button onClick={() => d({ t: 'select', sel: { type: 'route', id: r.route! } })}>{body(r)}</button> : <div>{body(r)}</div>}</li>)}</ol> : <p>{net ? 'この年は、延びた線がない。' : '読み込み中'}</p>}</div>}

@@ -5,7 +5,6 @@ import { eras } from '../../data/eras';
 import { modeById } from '../../data/modes';
 import { nodeById } from '../../data/nodes';
 import { routeById, routes } from '../../data/routes';
-import { whatIfForRoute } from '../../data/whatIf';
 import { civicById } from '../../data/civicsTree';
 import { techById } from '../../data/techTree';
 import { eraEnd, isOpen, isPast, netData, since, YEAR1, YEARX } from '../../lib/net';
@@ -67,14 +66,13 @@ const roadTrip: Record<string, string> = { 'edo-tokaido': 'tokaido', 'edo-nakase
 const routeSpeed: Record<string, [string, string]> = { 'edo-tokaido': ['walk|shin2020', '歩きと新幹線の速さを比べる'], 'edo-higaki': ['taru|machi', '樽廻船と飛脚の速さを比べる'], 'rl-tokaido': ['tsugi|rail1889', '飛脚と1889年の列車を比べる'], 'sk-tokaido': ['walk|shin2020', '江戸の歩きと新幹線を比べる'], 'sk-linear': ['shin2020|linear', 'いまの新幹線とリニアを比べる'], 'sk-linear-2': ['shin2020|linear', 'いまの新幹線とリニアを比べる'] };
 function RouteDetail({ id }: { id: string }) {
   const { s, d } = useStore(); const r = routeById.get(id)!; const m = modeById[r.mode]; const same = r.corridorId === 'metro' ? [] : routes.filter((x) => x.corridorId === r.corridorId && !x.status && !x.metro && (!x.aside || x.id === id) && (!x.branch || x.id === id)).sort((a, b) => a.eraId - b.eraId); const kin = routes.filter((x) => (x.branch ?? x.id) === (r.branch ?? r.id)); const text = [r.name, r.openedYear, r.problemSolved, r.historicalSignificance].join(' ');
-  const trip = roadTrip[r.id], sp = routeSpeed[r.id], wi = whatIfForRoute(r.id);
+  const trip = roadTrip[r.id], sp = routeSpeed[r.id];
   return <>
     <header className="sign" style={{ '--sign': m.ink } as React.CSSProperties}><p className="sign-k">{m.label}・{eras[r.eraId - 1].short}</p><h2>{r.name}</h2>{r.corridorId !== 'metro' && corridorName[r.corridorId] !== r.name && <p className="sign-p">{corridorName[r.corridorId]}</p>}</header>
     {isPast(r, s.era, s.year) ? <p className="not-yet"><span>{s.year}年の地図には、もう出ない線。</span><button onClick={() => d({ t: 'era', era: r.eraId })}>{eras[r.eraId - 1].short}の地図にする</button></p> : !isOpen(r, s.era, s.year) && (since[r.id] ?? 0) <= YEARX && <p className="not-yet"><span>{s.era < 3 ? eras[s.era - 1].short : s.year + '年'}には、まだない。</span><button onClick={() => { const y = since[r.id] ?? 0; d(r.eraId === 7 || y > (eraEnd[r.eraId] ?? 9999) ? { t: 'year', year: r.eraId === 7 ? y : Math.min(y, YEAR1) } : { t: 'era', era: r.eraId }); }}>{r.eraId === 7 ? `${since[r.id]}年` : (since[r.id] ?? 0) > (eraEnd[r.eraId] ?? 9999) ? `${Math.min(since[r.id], YEAR1)}年` : eras[r.eraId - 1].short}の地図にする</button></p>}
     {(r.openedYear || r.lengthKm) && <section><dl className="metrics">{r.openedYear && <div><dt>{r.mode === 'air' ? '旅客数' : r.eraId === 7 ? '開業の見込み' : '開通・整備'}</dt><dd>{r.openedYear.replace('令和6年度 ', '')}</dd>{r.mode === 'air' && <dd className="m-p">令和6年度</dd>}</div>}{r.lengthKm && <div><dt>延長</dt><dd>約{r.lengthKm}km</dd></div>}</dl></section>}
     <section><p className="lead-p"><Rich text={r.problemSolved} era={r.eraId} /></p><p className="gap"><Rich text={r.historicalSignificance} era={r.eraId} /></p><Sources ids={r.sourceIds} text={text} /></section>
-    {(trip || sp || wi || r.corridorId !== 'metro') && <section className="dr-actions">
-      {wi && <button className="btn wide" onClick={() => d({ t: 'whatIf', id: wi.id })}>もしこの道がなかったら？<ArrowRight size={14} /></button>}
+    {(trip || sp || r.corridorId !== 'metro') && <section className="dr-actions">
       {trip && <button className="btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: trip, tab: 'sta' })}>宿場を1つずつ歩く<ArrowRight size={14} /></button>}
       {sp && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'pair', id: sp[0], tab: 'speed' })}>{sp[1]}<ArrowRight size={14} /></button>}
       {r.corridorId !== 'metro' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'cor', id: r.corridorId, tab: 'cor' })}>道筋の画面で見る<ArrowRight size={14} /></button>}

@@ -1,4 +1,4 @@
-import { ArrowRight, Hand, X } from 'lucide-react';
+import { ArrowRight, Hand, Undo2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { modes } from '../../data/modes';
 import { routeById } from '../../data/routes';
@@ -43,7 +43,7 @@ export function Story() {
   if (!tale || !b) return s.tab !== 'map' ? null : <aside className="story pick" aria-label="物語を選ぶ"><button className="story-x" onClick={end} aria-label="物語を閉じる"><X size={18} /></button>
     <ol>{stories.map((q) => <li key={q.id}><button style={{ background: q.color, color: q.ink }} onClick={() => d({ t: 'story', id: q.id })}><Stage story={q} /><small>{q.span}</small><strong>{q.title}</strong><span>{q.who}</span></button></li>)}</ol></aside>;
   const look = { '--sc': tale.color, '--si': tale.ink } as React.CSSProperties;
-  if (!here) return null;
+  if (!here) return <button ref={card as unknown as React.Ref<HTMLButtonElement>} className="story-back" style={look} onClick={() => d({ t: 'tab', tab: home })}><Undo2 size={16} />物語のつづきへ</button>;
   const last = r.step === tale.beats.length - 1, after = storyById(r.id + 1);
   return <aside ref={card} className={`story${r.done ? ' hit' : ''}${r.done && b.sum ? ' end' : ''}${home === 'map' ? '' : ` away at-${home}`}`} style={look} aria-label={`物語　${tale.title}`}>
     {x && <style>{`${spot.split(',').map((q) => q).join(',')}{animation:call-${kind(x)} 1.25s ease-in-out ${calm() ? '-.62s infinite paused !important' : 'infinite'}}`}</style>}
