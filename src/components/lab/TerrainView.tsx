@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { terrainCases, type TerrCase } from '../../data/terrainCases';
 import { useStore } from '../../lib/store';
 import { TerrainCase } from './TerrainCase';
@@ -17,6 +18,16 @@ export const terrain: [string, { id: string; name: string }[], string][] = [
 ];
 export function TerrainView() {
   const { s, d } = useStore(); const all = terrain.flatMap((g) => g[1]); const id = all.some((x) => x.id === s.pick.terr) ? s.pick.terr : all[0].id; const g = terrain.find((x) => x[1].some((y) => y.id === id))!;
-  return <div className="lab-body solo terr"><header className="terr-h"><h2>地形と道</h2><p><b>{g[0]}</b>{g[2]}</p></header><div className="case"><ul className="case-list" aria-label="地形の一覧">{terrain.flatMap(([l, xs]) => xs.map((x, i) => <li key={x.id}>{!i && <p className="cl-h">{l}</p>}<button aria-pressed={x.id === id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id })}>{x.name}</button></li>))}</ul>
-    <TerrainCase key={id} id={id} /></div></div>;
+  const listRef = useRef<HTMLUListElement>(null), catsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+    catsRef.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [id]);
+  return <div className="lab-body solo terr">
+    <header className="terr-h">
+      <div className="terr-ht"><h2>地形と道</h2><p><b>{g[0]}</b>{g[2]}</p></div>
+      <nav className="terr-cats" ref={catsRef} aria-label="地形の種類">{terrain.map(([l, xs]) => <button key={l} aria-current={g[0] === l ? 'true' : undefined} onClick={() => d({ t: 'pick', key: 'terr', id: xs[0].id })}>{l}<small>{xs.length}</small></button>)}</nav>
+    </header>
+    <div className="case"><ul className="case-list" ref={listRef} aria-label="地形の一覧">{terrain.flatMap(([l, xs]) => xs.map((x, i) => <li key={x.id}>{!i && <p className="cl-h">{l}</p>}<button aria-pressed={x.id === id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id })}>{x.name}</button></li>))}</ul>
+      <TerrainCase key={id} id={id} /></div></div>;
 }

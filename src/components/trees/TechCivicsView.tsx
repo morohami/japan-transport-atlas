@@ -69,7 +69,7 @@ function TreeDetail({ id }: { id: string }) {
   return <aside className="tree-detail" aria-label="選んだ項目の詳細"><button className="drawer-x dark" onClick={() => d({ t: 'tree', id: null })} aria-label="詳細を閉じる"><X size={18} /></button>
     <p className="td-k">{eras[n.tier - 1].short}・{civ ? actorLabel[n.actorType] : '技術'}</p><h2>{n.name}</h2>
     {rs.length > 0 ? <button className="btn wide" data-jump onClick={show}><MapIcon size={16} />地図でこの路線を見る</button> : <><button className="btn wide" data-jump onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: n.tier as EraId }); d({ t: 'tab', tab: 'map' }); }}><MapIcon size={16} />この時代の地図を見る</button></>}
-    {civ ? <><h3>何を可能にしたか</h3><p><Rich text={n.whatItEnabled} era={n.tier} /></p></> : <><h3>突破した地形と制約</h3><p><Rich text={n.overcameTerrain} era={n.tier} /></p><h3>代表例</h3><p><Rich text={n.verifiedExamples[0]} era={n.tier} /></p></>}
+    {civ ? <><h3>何を可能にしたか</h3><p><Rich text={n.whatItEnabled} era={n.tier} /></p></> : <><h3>越えた地形</h3><p><Rich text={n.overcameTerrain} era={n.tier} /></p><h3>代表例</h3><p><Rich text={n.verifiedExamples[0]} era={n.tier} /></p></>}
     <Sources ids={n.sourceIds} text={text} />
     <h3>前提</h3>{n.prerequisites.length ? link(n.prerequisites) : <p className="td-none">なし</p>}
     {next.length > 0 && <><h3>この先で開くもの</h3>{link(next)}</>}{cross.length > 0 && <><h3>{civ ? '支えた技術' : '支えた制度'}</h3>{link(cross)}</>}

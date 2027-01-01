@@ -11,8 +11,7 @@ import { modeById } from '../../data/modes';
 import { majorNodeIds } from '../../data/nodes';
 import relief from '../../data/relief.json';
 import { terrainLabels as baseLabels } from '../../data/terrain';
-import { terrainCases } from '../../data/terrainCases';
-import { borderPath, coastPath, fineLand, fromXY, isReal, lakePaths, landPath, partsIn, riverPaths, routePath, toXY, type Box, type FineLand } from '../../lib/geo';
+import { borderPath, coastPath, fineLand, fromXY, isReal, lakePaths, landPath, partsIn, riverPaths, routePath, toXY, useRealGeo, type Box, type FineLand } from '../../lib/geo';
 import type { AtlasNode } from '../../data/nodes';
 import type { LngLat, Route } from '../../types/atlas';
 import { GsiTiles } from './GsiTiles';
@@ -28,17 +27,17 @@ interface Props {
   /** 空いた所を押したとき。地図の単位の位置と、押した点とみなす半径。何かを選んだら true */ onPoint?: (x: number, y: number, r: number, k: number, on?: Element) => boolean;
   routes: MapRoute[]; nodes?: MapNode[]; selected?: string | null; box: Box; fitKey: string; /** 「表示範囲を戻す」で戻る範囲。なければ box */ home?: Box; /** 倍率は変えず、この点が見えないときだけ地図をずらす。margin は端からの余白（画面に対する割合） */ follow?: { at: LngLat; key: string | number; margin?: number }; /** 「選んだ所を拡大」で寄る範囲 */ spot?: Box | null; terrain?: boolean; gsi?: boolean; /** この場所だけの細かい陰影。中は全国の陰影を出さない */ detail?: { href: string; box: Box; full?: boolean };
   /** ドロワーなどで隠れる余白(px) */ inset?: { top?: number; right?: number; bottom?: number; left?: number };
-  onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null }; /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string;
+  onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null };   /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string; /** 最初から関東・中京関西の細かい陰影も出す（宿場など） */ hiRelief?: boolean;
 }
 const place = (m: { west: number; north: number; east: number; south: number }) => { const [x, y] = toXY([m.west, m.north]), [x2, y2] = toXY([m.east, m.south]); return { x, y, width: x2 - x, height: y2 - y }; };
-const Relief = memo(function Relief({ detail }: { detail?: { href: string; box: Box; full?: boolean } }) {
+const Relief = memo(function Relief({ detail, hi }: { detail?: { href: string; box: Box; full?: boolean }; hi: boolean }) {
   const q = detail && place({ west: detail.box[0], south: detail.box[1], east: detail.box[2], north: detail.box[3] });
   /* 細かい陰影がある所は、全国の粗い陰影をくり抜く。重ねると、海岸が四角い段々になる */ const n = place(relief.national), hole = [relief.kanto, relief['chukyo-kansai']].map((q) => { const b = place(q); return `M${b.x},${b.y}h${b.width}v${b.height}h${-b.width}z`; });
-  return <>{q && <><defs><clipPath id="relief-c"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}zM${q.x},${q.y}h${q.width}v${q.height}h${-q.width}z`} /></clipPath></defs><image className="relief-one" href={detail.href} {...q} preserveAspectRatio="none" /></>}<g className="relief" clipPath={q && 'url(#relief-c)'}><defs><clipPath id="relief-a"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[0]}`} /></clipPath><clipPath id="relief-b"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[1]}`} /></clipPath></defs><g className="relief-lo"><g><image href={national} {...n} preserveAspectRatio="none" /></g></g><g className="relief-hi"><image href={kanto} {...place(relief.kanto)} preserveAspectRatio="none" /><image href={chukyo} {...place(relief['chukyo-kansai'])} preserveAspectRatio="none" /></g></g></>;
+  return <>{q && <><defs><clipPath id="relief-c"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}zM${q.x},${q.y}h${q.width}v${q.height}h${-q.width}z`} /></clipPath></defs><image className="relief-one" href={detail.href} {...q} preserveAspectRatio="none" /></>}<g className="relief" clipPath={q && 'url(#relief-c)'}><defs><clipPath id="relief-a"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[0]}`} /></clipPath><clipPath id="relief-b"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[1]}`} /></clipPath></defs><g className="relief-lo"><g><image href={national} {...n} preserveAspectRatio="none" /></g></g>{hi && <g className="relief-hi"><image href={kanto} {...place(relief.kanto)} preserveAspectRatio="none" /><image href={chukyo} {...place(relief['chukyo-kansai'])} preserveAspectRatio="none" /></g>}</g></>;
 });
-const Base = memo(function Base({ terrain, detail }: { terrain: boolean; detail?: { href: string; box: Box; full?: boolean } }) {
+const Base = memo(function Base({ terrain, detail, hi }: { terrain: boolean; detail?: { href: string; box: Box; full?: boolean }; hi: boolean }) {
   return <>
-    <path className="land" d={landPath} /><Fine />{terrain && <Relief detail={detail} />}
+    <path className="land" d={landPath} /><Fine />{terrain && <Relief detail={detail} hi={hi} />}
     <path className="coast" d={coastPath} /><path className="border" d={borderPath} /><FineLines />
     <g className="water">{lakePaths.map((r, i) => <path key={i} className="lake" d={r.d} />)}{riverPaths.map((r) => <path key={r.name} d={r.d} />)}</g>{terrain && detail?.full && <image className="relief-full" href={detail.href} {...place({ west: detail.box[0], south: detail.box[1], east: detail.box[2], north: detail.box[3] })} preserveAspectRatio="none" />}
   </>;
@@ -51,11 +50,25 @@ function useFine() {
 }
 function Fine() { const see = useFine(); return see && <g className="fine"><path className="land" d={see('land')} /></g>; }
 function FineLines() { const see = useFine(); return see && <g className="fine"><path className="coast" d={see('coast')} /><path className="border" d={see('border')} /></g>; }
-const terrainLabels: typeof baseLabels = [...baseLabels, ...terrainCases.filter((c) => c.pass).map((c) => ({ t: c.pass!.name, at: c.pass!.at, kind: 'pass' as const, tier: 'm' as const }))];
-const Labels = memo(function Labels({ hide }: { hide?: string }) {
-  return <g className="tlabels" aria-hidden>{terrainLabels.filter((l) => !hide?.split('、').includes(l.t)).map((l) => { const [x, y] = toXY(l.at); return <g key={l.t} transform={`translate(${x},${y})`} className={`tl tl-${l.kind} tier-${l.tier}`}><g className="unscale">{l.kind === 'pass' && <path d="M-4,3 L0,-4 L4,3Z" />}<text y={l.kind === 'pass' ? 14 : 0}>{l.t}</text></g></g>; })}</g>;
+type PassLabel = { t: string; at: LngLat; kind: 'pass'; tier: 'm' };
+let passCache: PassLabel[] | null = null;
+let passPromise: Promise<PassLabel[]> | null = null;
+const loadPassLabels = (): Promise<PassLabel[]> => {
+  if (passCache) return Promise.resolve(passCache);
+  return (passPromise ??= import('../../data/terrainCases').then((m) => (passCache = m.terrainCases.filter((c) => c.pass).map((c) => ({ t: c.pass!.name, at: c.pass!.at, kind: 'pass' as const, tier: 'm' as const })))));
+};
+const Labels = memo(function Labels({ hide, zoomed }: { hide?: string; zoomed: boolean }) {
+  const [passes, setPasses] = useState<PassLabel[]>(() => passCache ?? []);
+  useEffect(() => {
+    if (!zoomed || passCache) { if (passCache && !passes.length) setPasses(passCache); return; }
+    let live = true;
+    loadPassLabels().then((l) => { if (live) setPasses(l); }, () => {});
+    return () => { live = false; };
+  }, [zoomed, passes.length]);
+  const allLabels = useMemo(() => (passes.length ? [...baseLabels, ...passes] : baseLabels), [passes]);
+  return <g className="tlabels" aria-hidden>{allLabels.filter((l) => !hide?.split('、').includes(l.t)).map((l) => { const [x, y] = toXY(l.at); return <g key={l.t} transform={`translate(${x},${y})`} className={`tl tl-${l.kind} tier-${l.tier}`}><g className="unscale">{l.kind === 'pass' && <path d="M-4,3 L0,-4 L4,3Z" />}<text y={l.kind === 'pass' ? 14 : 0}>{l.t}</text></g></g>; })}</g>;
 });
-const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait = 0, span = 1100, back, sprout }: MapRoute & { on: boolean; onRoute?: (id: string) => void }) {
+const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait = 0, span = 1100, back, sprout, geoReady: _g }: MapRoute & { on: boolean; onRoute?: (id: string) => void; geoReady: boolean }) {
   const m = modeById[r.mode], d = routePath(r); const w = r.pax ? 1.2 + (r.pax / 9859940) * 3.4 : m.width; const v = { '--c': m.color, '--w': w + 'px', '--dl': Math.round(wait) + 'ms', '--dt': Math.round(span) + 'ms', '--o': back ? -1 : 1 } as React.CSSProperties;
   const live = state === 'now' || state === 'hl';
   /* 破線は、実線のまま延ばしてから破線に替える */ const [drawing, setDrawing] = useState(!!sprout || (live && !!r.status)); const one = drawing || (live && !r.status) ? 1 : undefined;
@@ -66,10 +79,10 @@ const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait =
   </g>;
 });
 const born0 = {}; const major = new Set(majorNodeIds);
-const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
+const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], aqualine: [12, 24, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
 /** 名前を出す段階の境目（倍率） */
 export const zoomSteps = [6, 12, 20, 30, 44, 62, 110, 200];
-export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot }: Props) {
+export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), g = useRef<SVGGElement>(null), zb = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 }); const size = useRef({ w: 0, h: 0 }); const boxRef = useRef(box); boxRef.current = box; const insRef = useRef(inset); insRef.current = inset;
   const goal = useRef<ZoomTransform | null>(null); const keyRef = useRef(fitKey); keyRef.current = fitKey;
@@ -114,11 +127,13 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   /* 延びる順番は、引き直すときに決めて、あとは変えない。あとから加わった線は、すぐに延びる */ const born = useRef<{ key: unknown; m: Map<string, Pick<MapRoute, 'wait' | 'span' | 'back' | 'sprout'>> }>({ key: born0, m: new Map() }); if (born.current.key !== drawKey) born.current = { key: drawKey, m: new Map(routes.map(({ route, wait, span, back, sprout }) => [route.id, { wait, span, back, sprout }])) };
   /* いま見ている所を知らせる。動きが止まってから */
   const areaRef = useRef(onArea); areaRef.current = onArea; useEffect(() => { const t = setTimeout(() => { const { w, h } = size.current; if (!w || !areaRef.current) return; const i = insRef.current ?? {}; areaRef.current(view.k, fromXY(((i.left ?? 0) + (w - (i.right ?? 0) - (i.left ?? 0)) / 2 - view.x) / view.k, ((i.top ?? 0) + (h - (i.bottom ?? 0) - (i.top ?? 0)) / 2 - view.y) / view.k)); }, 140); return () => clearTimeout(t); }, [view]);
+  const geoReady = useRealGeo(false);
+  const zoomed = view.k >= 2.6;
   const ctx = useMemo<View>(() => ({ ...view, w: size.current.w, h: size.current.h }), [view]);
   return <ViewCtx.Provider value={ctx}><div ref={wrap} className="atlas">
     <svg ref={svg} role="group" aria-label={label} onClickCapture={press} onClick={() => onBackground?.()}>
-      <g ref={g}><g className="base"><Base terrain={terrain} detail={detail} /></g>{under}{gsi && <GsiTiles view={view} size={size.current} />}<Labels hide={hide} />
-        <g key={drawKey}>{order.map((r) => <RouteLine key={r.route.id} route={r.route} state={r.state} {...born.current.m.get(r.route.id)} on={selected === r.route.id} onRoute={onRoute} />)}</g>
+      <g ref={g}><g className="base"><Base terrain={terrain} detail={detail} hi={hiRelief || zoomed} /></g>{under}{gsi && <GsiTiles view={view} size={size.current} />}<Labels hide={hide} zoomed={zoomed} />
+        <g key={drawKey}>{order.map((r) => <RouteLine key={r.route.id} route={r.route} state={r.state} {...born.current.m.get(r.route.id)} on={selected === r.route.id} onRoute={onRoute} geoReady={geoReady} />)}</g>
         {children}
         {nodes.map(({ node: n, locked }) => { const [x, y] = toXY(n.coordinates); const [lx, ly, ta] = anchor[n.id] ?? [11, 4, 'start']; const go = (e: React.SyntheticEvent) => { e.stopPropagation(); onNode?.(n.id); };
           return <g key={n.id} transform={`translate(${x},${y})`} className={`nd${major.has(n.id) ? ' nd-major' : ''} nd-${n.scale} nd-${n.category}${locked ? ' nd-locked' : ''}${selected === n.id ? ' nd-on' : ''}`} role="button" tabIndex={0} aria-label={n.name} data-node={n.id} onClick={go} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }}>
