@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { terrainCases, type TerrCase } from '../../data/terrainCases';
 import { useStore } from '../../lib/store';
 import { TerrainCase } from './TerrainCase';
+import { Tour } from './Tour';
 const of = (k: TerrCase['type']) => terrainCases.filter((b) => b.type === k).map((b) => ({ id: b.id, name: b.name }));
 /** 地形の種類で分けた一覧。目次からも使う。3つめは、選んだ決まり */
 export const terrain: [string, { id: string; name: string }[], string][] = [
@@ -16,7 +17,9 @@ export const terrain: [string, { id: string; name: string }[], string][] = [
   ['古代の港', of('port-old'), '古代に、外国の使いを泊める館があった港'],
   ['五街道の国境', of('border'), '江戸の五街道が、昔の国の境を越える所'],
 ];
-export function TerrainView() {
+/** 地形の画面。「さがす」の問いにAIが場面を選んだときは、その問いの地図 */
+export function TerrainView() { const { s } = useStore(); return s.tour ? <Tour t={s.tour} /> : <Cases />; }
+function Cases() {
   const { s, d } = useStore(); const all = terrain.flatMap((g) => g[1]); const id = all.some((x) => x.id === s.pick.terr) ? s.pick.terr : all[0].id; const g = terrain.find((x) => x[1].some((y) => y.id === id))!;
   const listRef = useRef<HTMLUListElement>(null), catsRef = useRef<HTMLElement>(null);
   useEffect(() => {

@@ -4740,6 +4740,13 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-140s",
+  "title": "首都高速道路の課題（首都高速の再生に関する有識者会議 資料2）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/road/ir/ir-council/syutokou/pdf/2.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-141",
   "title": "新幹線の時刻表 東京→京都（のぞみ）",
   "publisher": "駅探",

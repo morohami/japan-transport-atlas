@@ -1354,5 +1354,6 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-140p` | 江戸の朱引・墨引（東京都公文書館だより） | 東京都公文書館 | https://www.soumu.metro.tokyo.lg.jp/01soumu/archives/0606dayori06.pdf | — |
 | `SRC-140q` | 山手線の駅の乗車人員（2024年度、JR東日本の発表のまとめ） | ニッポン旅マガジン | https://tabi-mag.jp/yamanote2025rank/ | — |
 | `SRC-140r` | 首都高速道路の歴史 | 首都高速道路株式会社 | https://www.shutoko.jp/ss/sustainability/vision/history/ | — |
+| `SRC-140s` | 首都高速道路の課題（首都高速の再生に関する有識者会議 資料2） | 国土交通省 | https://www.mlit.go.jp/road/ir/ir-council/syutokou/pdf/2.pdf | — |
 | `SRC-141` | 新幹線の時刻表 東京→京都（のぞみ） | 駅探 | https://ekitan.com/timetable/shinkansen/section/601/sf-2590/st-5198/nozomi | — |
 | `SRC-141b` | 京都に空港はある？近い3空港を徹底比較 | 関西エアポート | https://www.kansai-airport.or.jp/explorekansai/kyoto/21816 | — |

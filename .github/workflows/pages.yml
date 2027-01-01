@@ -25,6 +25,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          # AIの中継の場所。なければ、AIのボタンは出ない
+          VITE_ANSWER_URL: ${{ secrets.ANSWER_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
