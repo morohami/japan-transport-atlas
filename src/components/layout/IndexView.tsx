@@ -25,7 +25,7 @@ export function IndexView() {
   const tale = () => d({ t: 'tale', step: 0, id: 'tokaido' }), go = (tab: Tab) => { if (tab === 'map') d({ t: 'clearHighlight' }); d({ t: 'tab', tab }); };
   /** いま地図に出ているものを開く */
   const open = (n = i) => { const it = list[n]; if (k === 'first') return tale(); if (!it) return go(k); const id = String(it.id);
-    if (k === 'map') { d({ t: 'clearHighlight' }); d({ t: 'era', era: it.id as EraId }); d({ t: 'tab', tab: 'map' }); } else if (k === 'terr') d({ t: 'pick', key: 'terr', id, tab: 'terr' }); else if (k === 'cor') d({ t: 'pick', key: 'cor', id, tab: 'cor' }); else if (k === 'tree') d({ t: 'go', go: { k: 'tree', id } }); else d({ t: 'read', id }); };
+    if (k === 'map') { d({ t: 'clearHighlight' }); d({ t: 'era', era: it.id as EraId }); d({ t: 'tab', tab: 'map' }); } else if (k === 'terr') d({ t: 'pick', key: 'terr', id, tab: 'terr' }); else if (k === 'cor') d({ t: 'pick', key: 'cor', id, tab: 'cor' }); else if (k === 'tree') d({ t: 'go', go: { k: 'tree', id } }); else d(x.asks[n].go); };
   const post = (n: number) => { seen.set('tokaido', n); d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' }); };
   /* 地図の上で、いちばん近い点を選ぶ。指のときは、1度目で名前が出て、名前を押すと開く */
   const pts = k === 'terr' ? x.spots : k === 'zukan' ? x.asks : null, on = (n: number) => { setI(n); setHold(true); setAuto(false); };
@@ -41,12 +41,11 @@ export function IndexView() {
   if (k === 'cor') body = <><Lines l={base} c="#dcebf5" cls="thin" /><Lines key={i} l={x.cor[i].lines} c="#ffc43d" cls="main draw" />{x.cor.map((c, j) => <g key={c.id} className="mk-hit" onPointerEnter={(e) => e.pointerType === 'mouse' && on(j)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)} onClick={() => (touch() ? on(j) : open(j))}>{c.lines.map((l) => <path key={l.id} d={l.d} />)}</g>)}</>;
   if (k === 'tree') body = <><Lines l={base} c="#dcebf5" cls="thin" /><Lines key={i} l={x.tech[i].lines} cls="main draw" /></>;
   if (k === 'zukan') { name = it && <Ask q={it.name} />; body = <>{x.asks.map((p, j) => <g key={p.id} className={`mk-ask${j === i ? ' on' : ''}`} transform={`translate(${p.at[0]},${p.at[1]})`}><g className="mk-u"><circle className="h" r={18} /><circle r={j === i ? 10 : 6} /></g></g>)}</>; }
-  const [a, b] = tales.tokaido.open.title.split('、'), next = tales.who.open;
+  const [a, b] = tales.tokaido.open.title.split('、');
   return <div className={`mk at-${k}`}><IndexMap box={box} inset={small ? [6, 10, 6, 10] : [430, 20, 20, k === 'map' ? 92 : 20]} onAt={at} onOut={out} onTap={tap}><g key={k} className="mk-in">{body}</g></IndexMap>
     {it || k === 'first' ? <button className={`mk-cap${k === 'zukan' ? ' ask' : ''}`} onClick={() => open()} onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={out}><span key={k + i}><strong>{name}</strong><small>{sub}<ArrowRight size={18} /></small></span></button> : <ul className="mk-key">{['川', '山', '海路', '港'].map((t, j) => <li key={t}><i style={{ background: dots[j] }} />{t}</li>)}</ul>}
     {k === 'map' && !small && <div className="mk-eras" onPointerLeave={() => setHold(false)}>{x.eras.map((e, j) => <button key={e.id} className={j === i ? 'on' : j < i ? 'past' : undefined} onPointerEnter={(v) => v.pointerType === 'mouse' && on(j)} onFocus={(v) => v.currentTarget.matches(':focus-visible') && on(j)} onClick={() => open(j)}>{e.name}</button>)}<button className="film" onClick={() => d({ t: 'film' })}><Play size={15} fill="currentColor" />タイムラプス</button></div>}
     <nav className="mk-m" aria-label="目次"><button className={`mk-first${k === 'first' ? ' on' : ''}`} {...aim('first')} onClick={tale}><img src={art('from-l')} alt="" /><small>はじめの1話</small><strong>{a}、<br />{b}</strong><em>読んでみる<ArrowRight size={18} /></em></button>
-      <button className="mk-next" onClick={() => d({ t: 'tale', step: 0, id: 'who' })}><small>つぎの1話</small><strong>{next.title}</strong><ArrowRight size={18} /></button>
       {keys.slice(1).map((n) => { const [l, by, I] = info[n as 'map']; return <button key={n} className={`mk-i${n === k ? ' on' : ''}`} {...aim(n)} onClick={() => go(n as Tab)}><I size={26} /><span><strong>{l}</strong><small>{by}</small></span><ArrowRight size={20} className="ar" /></button>; })}
       <p><button onClick={() => go('chron')}>年表</button><button onClick={() => go('src')}>出典</button><cite>絵：歌川広重「東海道五拾三次」</cite></p></nav></div>;
 }

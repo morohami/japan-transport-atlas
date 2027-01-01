@@ -7,12 +7,14 @@ import { routeById, routes } from '../../data/routes';
 import { techTree } from '../../data/techTree';
 import { chapters } from '../../data/zukan';
 import { routePath, toXY } from '../../lib/geo';
+import type { useStore } from '../../lib/store';
 import { terrainTops } from '../lab/terrainTops';
 import { Sheet, sheets, spot } from '../lab/TerrainPick';
 /** 目次の地図と、その上に出すもの */
 export type Box = [number, number, number, number]; export type XY = [number, number];
 export const JP: Box = [129.4, 31.0, 145.9, 45.5], TK: Box = [135.3, 34.15, 140.3, 36.0];
 export const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+type Action = Parameters<ReturnType<typeof useStore>['d']>[0];
 const short = (s: string) => s.replace(/（.*/, '');
 const q = sheets[0], mid = sheets[1], W = q.w * q.k, H = q.h * q.k;
 /** 地形の日本地図。box が、余白（左・上・右・下）を除いた所におさまるように寄る。中の svg は地図の単位で、--u をかけると画面の1pxになる */
@@ -39,7 +41,7 @@ function make() {
     spots: terrainTops.flatMap(([top, gs], i) => gs.flatMap(([, xs]) => xs.map((x) => ({ id: x.id, name: short(x.name), sub: top, at: spot(x.id) as XY, i })))),
     cor: corridors.map((c) => ({ id: c.id, name: short(c.name), sub: '', lines: c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air' && (r.mode !== 'sea_route' || c.id === 'setouchi')).map((r) => lineOf(r.id)) })),
     tech: techTree.map((t) => ({ id: t.id, name: short(t.name), sub: '', lines: t.unlockedRouteIds.map(lineOf) })).filter((t) => t.lines.length > 1),
-    asks: chapters.flatMap(([, l]) => l).map((x) => ({ id: x.id, name: x.q, sub: x.name, at: spot(x.terr ?? x.id) as XY })),
+    /** コラムの問い。話を足したり替えたりするときは、ここだけ直す。go は押したときに開くもの */ asks: chapters.flatMap(([, l]) => l).map((x) => ({ id: x.id, name: x.q, sub: x.name, at: spot(x.terr ?? x.id) as XY, go: { t: 'read', id: x.id } as Action })),
   };
 }
 let made: ReturnType<typeof make> | undefined; export const stuff = () => (made ??= make());
