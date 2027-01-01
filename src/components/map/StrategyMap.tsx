@@ -58,7 +58,6 @@ const camera: { key: string; t: ZoomTransform | null } = { key: '', t: null };
 /** 物語で押してもらう駅 */
 const Beacon = ({ at, name, onPick }: { at: LngLat; name: string; onPick: () => void }) => { const [x, y] = toXY(at); return <g transform={`translate(${x},${y})`} className="beacon" role="button" tabIndex={0} aria-label={name} onClick={(e) => { e.stopPropagation(); onPick(); }} onKeyDown={(e) => { if (e.key === 'Enter') onPick(); }}><g className="unscale"><circle r={24} className="bc-hit" /><circle r={9} /></g></g>; };
 const isFuture = (id: string) => future.some((f) => f.id === id);
-/** 一度でも線や点を押したら、押せることの案内は出さない */ let touched = false;
 export function StrategyMap() {
   const { s, d } = useStore(); const mobile = useMobile(); const [open, setOpen] = useState(() => !matchMedia('(max-width: 767px)').matches);
   /* 画面が低いと二つの小窓が重なるので、片方だけを開く */ const [grew, setGrew] = useState(() => !mobile && innerHeight >= 900); const low = mobile || innerHeight < 900; const openGrew = (v: boolean) => { setGrew(v); if (v) d({ t: 'did', id: 'grew' }); if (v && low) setOpen(false); }, openLayers = (v: boolean) => { setOpen(v); if (v && low) setGrew(false); };
@@ -66,7 +65,6 @@ export function StrategyMap() {
   /* 物語で使う枠は、閉じた所から始める（パソコンの「道」だけは、はじめから開く）。済んだら、携帯では枠を閉じて地図を見せる */ const scene = s.story && `${s.story.id}.${s.story.step}`; useEffect(() => { if (!scene || !beat) return; if (panel) setOpen(!mobile); if (uses('grew')) setGrew(false); wide0.current = 0; }, [scene]); const inPanel = act?.k === 'only' || act?.k === 'mode' || act?.k === 'layer'; useEffect(() => { if (scene && mobile && !inPanel) setOpen(false); }, [scene, inPanel]); // eslint-disable-line
   const hl = s.highlight; const wi = s.whatIf ? whatIfById.get(s.whatIf.id) : undefined; const wiCut = !!s.whatIf?.cut; const [zone, setZone] = useState<ScaleId | 'city' | null>(null);
   useRealGeo(s.era >= 2 || hl.length > 0 || !!wi);
-  if (s.sel || hl.length || wi) touched = true;
   /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const wide0 = useRef(0); const onArea = useCallback((k: number, at: LngLat) => { setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'); /* 物語：はじめの倍率から、1.5倍より寄ったか */ wide0.current = Math.min(wide0.current || k, k); if (k > wide0.current * 1.5) d({ t: 'did', id: 'zoom' }); }, [d]); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
   const selRoute = s.sel?.type === 'route' ? s.sel.id : undefined;
   const back = useRef(drawnAt); useEffect(() => { drawnAt = s.draw; }, [s.draw]);
@@ -103,7 +101,7 @@ export function StrategyMap() {
   useLayoutEffect(() => { const w = s.sweep; if (!w || !netOn || calm()) { stopYears(); return; } if (!net.data || waitNr) return; if (startedId === w.id) return; startedId = w.id; runYears(w, true); }, [s.sweep, netOn, net.data, waitNr]);
   useEffect(() => () => stopYears(), []);
   const run = sw.active && s.sweep && sw.id === s.sweep.id ? { w: s.sweep, end: sw.end } : null;
-  const moving = !!run && !run.end, filmMoving = (moving && !!run.w.film) || pending, baseYear = moving ? run.w.from : pending ? YEAR0 - 1 : s.year, on = { rail: s.modes.has('conventional'), shin: s.modes.has('shinkansen'), road: s.modes.has('expressway') };
+  const moving = !!run && !run.end, filmMoving = (moving && !!run.w.film) || pending, baseYear = moving ? run.w.from : pending ? Math.max(YEAR0 - 1, s.sweep?.from ?? YEAR0 - 1) : s.year, on = { rail: s.modes.has('conventional'), shin: s.modes.has('shinkansen'), road: s.modes.has('expressway') };
   const drawn = useMemo(() => shown.filter((r) => !(filmMoving && r.route.eraId >= 3) && (r.route.id === s.sel?.id || (!hideIds.has(r.route.id) && !(nrOn && /^nr-\d$/.test(r.route.id))))), [shown, hideIds, s.sel, nrOn, filmMoving]);
   /** 1年ずつ進めるときの国道 */ const step = growing && !run;
   /** 物語では、話に出る線だけ。通し再生では2026年から見込み線を出す */ const soonIds = keep?.filter(isFuture); const soon = s.era === 7 && !hl.length && !wi && (!filmMoving || (sw.year !== null && sw.year > YEAR1)) && (soonIds ? soonIds.length > 0 : s.modes.has('shinkansen'));
@@ -121,7 +119,7 @@ export function StrategyMap() {
       {nr.data && s.era >= 3 && !hl.length && !wi && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} call={uses('nr') && s.modes.size === 1 ? 17 : undefined} selected={selOf('nr')} />}
       {!hl.length && !wi && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} only={soonIds} />}{beat && (beat.plan || (uses('plan') && s.story!.done)) && <PlanLayer />}{act?.k === 'sta' && <Beacon at={act.at} name={act.name} onPick={() => d({ t: 'select', sel: { type: 'sta', id: act.id } })} />}{beat?.pin && <Pin at={beat.pin.at} name={beat.pin.name} />}{wiFerryD && <g className={`wi-ferry${wiCut ? ' on' : ''}`}><path className="wi-ferry-c" d={wiFerryD} /><path className="wi-ferry-l" d={wiFerryD} /></g>}{wi && wi.pins.map((p) => <Pin key={p.name} at={p.at} name={p.name} note={p.note} />)}{s.pin && <Pin at={s.pin.at} name={s.pin.name} />}{soon && <FutureNames only={soonIds} onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
     </AtlasMap>
-    <EraSlider net={net.data} hint={!touched && !tale}>{s.era >= 3 && !hl.length && !wi && <GrewBox net={net.data} open={grew} onOpen={openGrew} />}</EraSlider>
+    <EraSlider net={net.data}>{s.era >= 3 && !hl.length && !wi && <GrewBox net={net.data} open={grew} onOpen={openGrew} />}</EraSlider>
     <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} data-scale={id} aria-pressed={tale ? s.scale === id : zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
     {hl.length > 0 && <div className="hl-chip"><span>{s.highlightLabel}</span>{shown.some((r) => r.state === 'next') && <small>点線＝まだない</small>}<button onClick={() => { d({ t: 'clearHighlight' }); }} aria-label="絞り込みを解除"><X size={14} />解除</button></div>}
     {s.pin && !hl.length && !wi && <div className="hl-chip pin-chip"><span>{s.pin.name}</span><span className="hl-acts">{!s.gsi && <button onClick={() => d({ t: 'toggle', key: 'gsi' })}>いまの地図</button>}<button onClick={() => d({ t: 'clearPin' })} aria-label="印を消す"><X size={14} />消す</button></span></div>}

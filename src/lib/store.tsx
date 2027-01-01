@@ -38,10 +38,21 @@ const settle = (s: State, a: Action): State => { const r = s.story, b = beatOf(r
 /** 地図を見ているあいだは倍率を変えない。ほかの画面から来たときだけ、その場所へ寄る */
 const near = (s: State, scale: ScaleId) => (s.tab === 'map' ? { hop: s.hop + 1 } : { scale, fit: s.fit + 1 });
 let sweeps = 0;
+/** 物語を閉じて通常の表示設定へ戻す */
+const endStory = (s: State): Partial<State> => {
+  if (!s.story) return {};
+  const b0 = beatOf(s.story);
+  return { story: null, sel: isTarget(b0, s.sel) ? null : s.sel, modes: all(), stations: true, marks: true, han: false, gsi: false, sweep: null };
+};
 function reducer(s: State, a: Action): State {
   switch (a.t) {
-    case 'tab': return { ...s, tab: a.tab };
-    case 'pick': return { ...s, tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
+    case 'tab': {
+      const x = actOf(s.story);
+      const guided = x?.k === 'tab' && x.tab === a.tab;
+      const drop = !!s.story && !guided && (a.tab !== s.tab || a.tab === 'map');
+      return { ...s, ...(drop ? endStory(s) : {}), tab: a.tab };
+    }
+    case 'pick': return { ...s, ...(a.tab && a.tab !== s.tab ? endStory(s) : {}), tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
     /* 時代や年を動かしても、開いている説明は閉じない */
     case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId };
     case 'era': { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: a.era === 7 ? 5200 : sweepMs(to - from) } : null, focus: a.era === s.era || s.story ? s.focus : null, }; }
@@ -55,18 +66,18 @@ function reducer(s: State, a: Action): State {
     case 'clearHighlight': return { ...s, draw: s.draw + 1, era0: s.era, sweep: null, highlight: [], highlightLabel: '' };
     case 'clearPin': return { ...s, pin: null };
     case 'tree': return { ...s, treeSel: a.id };
-    case 'source': return { ...s, tab: 'src', dictSource: a.id };
+    case 'source': return { ...s, ...endStory(s), tab: 'src', dictSource: a.id };
     case 'jump': {
       const rs = a.routeIds.map((id) => routeById.get(id)!); /* 道筋ごと開くときは、現代まで。未来の線は点線で出る */ const top = Math.max(...rs.map((r) => r.eraId)), era = a.era ?? ((rs.length > 1 ? Math.min(6, top) : top) as EraId);
       /* 地図の中で押したときは、時代も出すものも変えない。選んだ路線は、設定にかかわらず描く */
-      if (s.tab === 'map' && rs.length === 1 && !s.whatIf) { const [x0, y0, x1, y1] = boxOf(rs[0].coordinates); return { ...s, pin: null, sel: { type: 'route', id: rs[0].id }, focus: [x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1], hop: s.hop + 1 }; }
-      if (s.tab === 'map' && !s.whatIf) return { ...s, pin: null, draw: s.draw + 1, sweep: null, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };
-      return { ...s, tab: 'map', whatIf: null, pin: null, draw: s.draw + 1, sweep: null, grow: 0, era, year: eraEnd[era] ?? s.year, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: rs.length === 1 ? { type: 'route', id: rs[0].id } : null, fit: s.fit + 1 };
+      if (s.tab === 'map' && rs.length === 1 && !s.whatIf) { const [x0, y0, x1, y1] = boxOf(rs[0].coordinates); return { ...s, ...endStory(s), pin: null, sel: { type: 'route', id: rs[0].id }, focus: [x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1], hop: s.hop + 1 }; }
+      if (s.tab === 'map' && !s.whatIf) return { ...s, ...endStory(s), pin: null, draw: s.draw + 1, sweep: null, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };
+      return { ...s, ...endStory(s), tab: 'map', whatIf: null, pin: null, draw: s.draw + 1, sweep: null, grow: 0, era, year: eraEnd[era] ?? s.year, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: rs.length === 1 ? { type: 'route', id: rs[0].id } : null, fit: s.fit + 1 };
     }
-    case 'jumpNode': { const n = nodeById.get(a.id)!; const era = Math.max(s.era, n.from) as EraId; return { ...s, tab: 'map', whatIf: null, pin: null, era, year: era === s.era ? s.year : eraEnd[era] ?? s.year, sel: { type: 'node', id: a.id }, ...(s.tab === 'map' ? {} : { highlight: [], highlightLabel: '' }), focus: null, ...near(s, n.region === 'kanto' ? 'kanto' : 'national') }; }
-    case 'jumpMark': { const l = landmarkById.get(a.id)!, r = l.near ? 0.06 : 0.55; return { ...s, tab: 'map', whatIf: null, pin: null, era: l.eraId, year: eraEnd[l.eraId] ?? s.year, ...(l.kind === 'umaya' ? { stations: true } : { marks: true }), sel: { type: 'mark', id: a.id }, highlight: [], highlightLabel: '', focus: [l.at[0] - r, l.at[1] - r * 0.8, l.at[0] + r, l.at[1] + r * 0.8], ...near(s, l.near ? 'kanto' : 'national') }; }
-    case 'jumpPost': { const p = postById.get(a.id)!; return { ...s, tab: 'map', whatIf: null, pin: null, era: 2, stations: true, modes: new Set(s.modes).add('edo_road'), sel: { type: 'post', id: a.id }, highlight: [], highlightLabel: '', focus: [p.at[0] - 0.4, p.at[1] - 0.32, p.at[0] + 0.4, p.at[1] + 0.32], ...near(s, s.scale) }; }
-    case 'jumpNr': { const ok = s.era >= 3 && s.year >= a.y, [x0, y0, x1, y1] = a.box, p = Math.max(0.03, (x1 - x0) * 0.1), q = Math.max(0.03, (y1 - y0) * 0.1); return { ...s, tab: 'map', whatIf: null, pin: null, ...(ok ? {} : { era: 6 as EraId, year: eraEnd[6] }), modes: new Set(s.modes).add('national_road'), sel: { type: 'nr', id: a.id }, highlight: [], highlightLabel: '', focus: [x0 - p, y0 - q, x1 + p, y1 + q], fit: s.fit + 1 }; }
+    case 'jumpNode': { const n = nodeById.get(a.id)!; const era = Math.max(s.era, n.from) as EraId; return { ...s, ...endStory(s), tab: 'map', whatIf: null, pin: null, era, year: era === s.era ? s.year : eraEnd[era] ?? s.year, sel: { type: 'node', id: a.id }, ...(s.tab === 'map' ? {} : { highlight: [], highlightLabel: '' }), focus: null, ...near(s, n.region === 'kanto' ? 'kanto' : 'national') }; }
+    case 'jumpMark': { const l = landmarkById.get(a.id)!, r = l.near ? 0.06 : 0.55; return { ...s, ...endStory(s), tab: 'map', whatIf: null, pin: null, era: l.eraId, year: eraEnd[l.eraId] ?? s.year, ...(l.kind === 'umaya' ? { stations: true } : { marks: true }), sel: { type: 'mark', id: a.id }, highlight: [], highlightLabel: '', focus: [l.at[0] - r, l.at[1] - r * 0.8, l.at[0] + r, l.at[1] + r * 0.8], ...near(s, l.near ? 'kanto' : 'national') }; }
+    case 'jumpPost': { const p = postById.get(a.id)!; return { ...s, ...endStory(s), tab: 'map', whatIf: null, pin: null, era: 2, stations: true, modes: new Set(s.modes).add('edo_road'), sel: { type: 'post', id: a.id }, highlight: [], highlightLabel: '', focus: [p.at[0] - 0.4, p.at[1] - 0.32, p.at[0] + 0.4, p.at[1] + 0.32], ...near(s, s.scale) }; }
+    case 'jumpNr': { const ok = s.era >= 3 && s.year >= a.y, [x0, y0, x1, y1] = a.box, p = Math.max(0.03, (x1 - x0) * 0.1), q = Math.max(0.03, (y1 - y0) * 0.1); return { ...s, ...endStory(s), tab: 'map', whatIf: null, pin: null, ...(ok ? {} : { era: 6 as EraId, year: eraEnd[6] }), modes: new Set(s.modes).add('national_road'), sel: { type: 'nr', id: a.id }, highlight: [], highlightLabel: '', focus: [x0 - p, y0 - q, x1 + p, y1 + q], fit: s.fit + 1 }; }
     case 'jumpSta': { const ok = s.era >= 3 && s.year >= a.from && s.year <= a.to, year = ok ? s.year : Math.min(a.to, Math.max(a.from, 2025)), era = eraOfYear(year) as EraId; return { ...s, tab: 'map', story: null, whatIf: null, pin: null, era, year, stations: true, modes: new Set(s.modes).add('conventional'), sel: { type: 'sta', id: a.id }, highlight: [], highlightLabel: '', focus: [a.at[0] - 0.18, a.at[1] - 0.14, a.at[0] + 0.18, a.at[1] + 0.14], fit: s.fit + 1 }; }
     case 'jumpShin': { const ok = s.era >= 4 && s.year >= a.from, year = ok ? s.year : Math.max(a.from, eraEnd[6]), era = eraOfYear(year) as EraId; return { ...s, tab: 'map', story: null, whatIf: null, pin: null, era, year, stations: true, modes: new Set(s.modes).add('shinkansen'), sel: { type: 'shin', id: a.id }, highlight: [], highlightLabel: '', focus: [a.at[0] - 0.3, a.at[1] - 0.24, a.at[0] + 0.3, a.at[1] + 0.24], fit: s.fit + 1 }; }
     case 'jumpHan': return { ...s, tab: 'map', story: null, whatIf: null, pin: null, era: 2, han: true, sel: { type: 'han', id: a.id }, highlight: [], highlightLabel: '', focus: [a.at[0] - 0.65, a.at[1] - 0.52, a.at[0] + 0.65, a.at[1] + 0.52], fit: s.fit + 1 };
@@ -94,7 +105,7 @@ function reducer(s: State, a: Action): State {
       const ms = Math.max(3500, Math.round(22000 * ((YEARX - start) / (YEARX - (YEAR0 - 1)))));
       return { ...s, tab: 'map', story: null, whatIf: null, pin: null, era: 7, era0: start < YEAR0 ? 2 : s.era, year: YEARX, grow: 0, sweep: { id: ++sweeps, from: start, to: YEARX, ms, film: true }, draw: s.draw + 1, scale: 'national', cam: 'scale', focus: null, fit: s.fit + 1, sel: null, highlight: [], highlightLabel: '', modes: hasNet ? s.modes : all() };
     }
-    case 'show': return { ...s, whatIf: null, pin: null, modes: new Set(s.modes).add(a.era === 2 ? 'edo_road' : a.on === 'lines' ? 'conventional' : 'shinkansen'), tab: 'map', era: a.era, year: eraEnd[a.era] ?? s.year, scale: a.scale, [a.on]: true, sel: null, focus: null, highlight: [], highlightLabel: '', fit: s.fit + 1 };
+    case 'show': return { ...s, ...endStory(s), whatIf: null, pin: null, modes: new Set(s.modes).add(a.era === 2 ? 'edo_road' : a.on === 'lines' ? 'conventional' : 'shinkansen'), tab: 'map', era: a.era, year: eraEnd[a.era] ?? s.year, scale: a.scale, [a.on]: true, sel: null, focus: null, highlight: [], highlightLabel: '', fit: s.fit + 1 };
   }
 }
 /** いま見ている所。変わったら、戻る先として前の画面を覚える */
