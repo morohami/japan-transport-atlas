@@ -1,6 +1,6 @@
 import hakone from './hakone.json';
 import oya from './oyashirazu.json';
-/** 図鑑の３Ｄの絵と、その上に重ねる道の線・札。線は年の順で、src/data/zukan.ts の eras と同じ数にする */
+/** コラムの３Ｄの絵と、その上に重ねる道の線・札。線は年の順で、src/data/zukan.ts の eras と同じ数にする */
 export interface Scene { w: number; h: number; lines: { x: number; w: number; p: [string, string][] }[]; flags: [number, number, string][]; /** 動かない地名 */ places?: [number, number, string][] }
 export interface Pic { alt: string; /** 絵についての断り */ note: string; wide: Scene; tall: Scene; /** 年ごとに絵を替えるとき、表紙・各年・終わりの順の絵の名前（src/assets/read/<id>-wide-<名前>.webp） */ shots?: string[]; /** 文字の下が明るい絵。陰を濃くする */ shade?: boolean }
 export const scenes = new Map<string, Pic>([

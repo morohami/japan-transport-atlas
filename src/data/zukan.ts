@@ -1,4 +1,4 @@
-/** 図鑑。ひとつの問いに、絵と短い文で答える。並びの順が番号で、1から通しで読める。文は地形の話（terrain-cases.json）を短くしたもので、出典も地形の分を使う。足した話だけ src に書く */
+/** コラム。ひとつの問いに、絵と短い文で答える。並びの順が番号で、1から通しで読める。文は地形の話（terrain-cases.json）を短くしたもので、出典も地形の分を使う。足した話だけ src に書く */
 export interface Era { year: number; /** 年のかわりに出すことば */ label?: string; kanji: string; name: string; text: string[]; /** 大きく出す段落の番号と形 */ look?: Record<number, 'say' | 'big'> }
 export interface Sheet { id: string; /** 地形の id。なければ地図へは戻れない */ terr?: string; name: string; /** 問い */ q: string; intro: string; eras: Era[]; /** 答え */ a: string; end?: string; src?: string[] }
 /** ３Ｄの絵がある所。絵と線は src/data/read */

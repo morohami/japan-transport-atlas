@@ -63,14 +63,14 @@ export function useCaseMap(c: TerrCase | undefined, step: number, named?: boolea
   const pins = named && !c.pins.length ? [{ name: c.name.split('（')[0], at: [(c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2] as LngLat, bare: true }] : c.pins;
   return { routes: rs, box: c.box, detail: pic, fitKey: c.id, drawKey: c.id + step, hide: [c.name, ...c.pins.map((p) => p.name)].join('、'), children: <>{ds.map(({ q, on }, i) => <Line key={q.name + i} x={q} on={on} />)}<Names ds={ds} pins={pins} edge={flat ? undefined : inset} off={off} onPin={flat ? undefined : (i) => { const go = c.table?.go?.[i]; return go ? () => d({ t: 'pick', key: 'terr', id: go }) : undefined; }} /></> };
 }
-/** 場所ひとつ分の地図。step までの線を出す（-1 なら線なし）。plain は、図鑑の絵として敷くとき */
+/** 場所ひとつ分の地図。step までの線を出す（-1 なら線なし）。plain は、コラムの絵として敷くとき */
 export const CaseMap = ({ c, step, inset, plain: flat, off }: { c: TerrCase; step: number; inset?: Edge; plain?: boolean; off?: number[][] }) => <AtlasMap inset={inset} controls={!flat} label={`${c.name}の地図`} {...useCaseMap(c, step, false, { inset, flat, off })!} />;
 /** その場所で、いま見ている段の番号 */
 export const stepOf = (c: TerrCase) => Math.min(steps.get(c.id) ?? 0, c.steps.length - 1);
-/** 図鑑か３Ｄの、同じ年へ行くボタン */
+/** コラムか３Ｄの、同じ年へ行くボタン */
 export function Door({ c, step }: { c: TerrCase; step: number }) {
   const { d } = useStore(); const id = c.id; if (!sheetNo.has(id)) return null; const go = () => d({ t: 'read', id, at: step ? sheets[sheetNo.get(id)!].eras.findLastIndex((x) => x.year <= c.steps[step].from) + 1 : 0 });
-  return three.has(id) ? <button className="swap" onClick={go}><img src={doors[`../../assets/read/${id}-in.webp`]} alt="" /><span>３Ｄ</span></button> : <button className="swap text" onClick={go}>図鑑 {sheetNo.get(id)! + 1}<ArrowRight size={15} /></button>;
+  return three.has(id) ? <button className="swap" onClick={go}><img src={doors[`../../assets/read/${id}-in.webp`]} alt="" /><span>３Ｄ</span></button> : <button className="swap text" onClick={go}>コラム {sheetNo.get(id)! + 1}<ArrowRight size={15} /></button>;
 }
 /** その年にできたトンネルがある段だけ、断面を添える */ const dug = (c: TerrCase, i: number) => { const to = c.steps[i + 1]?.from ?? Infinity; return !!c.pass?.prof.length && (c.works ?? []).some((w) => w.x && w.h && w.year >= c.steps[i].from && w.year < to); };
 /** 右の板。縦の年表で、送ると地図の年も進む。年を押しても進む。下に、表と比べる図 */

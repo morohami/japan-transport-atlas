@@ -14,7 +14,7 @@ const Story = lazy(() => import('./components/map/Story').then((m) => ({ default
 const Find = lazy(() => import('./components/Find').then((m) => ({ default: m.Find })));
 const TechCivicsView = lazy(() => import('./components/trees/TechCivicsView').then((m) => ({ default: m.TechCivicsView })));
 const DictView = lazy(() => import('./components/dictionary/DictView').then((m) => ({ default: m.DictView })));
-const tabs: [Tab, string, typeof MapIcon][] = [['index', '目次', List], ['map', '地図', MapIcon], ['cor', '道筋', RouteIcon], ['terr', '地形', Mountain], ['zukan', '図鑑', BookImage], ['sta', '宿場', Footprints], ['speed', '速さ', Timer], ['tree', '技術と制度', GitFork], ['chron', '年表', CalendarDays], ['src', '出典', BookOpen]];
+const tabs: [Tab, string, typeof MapIcon][] = [['index', '目次', List], ['map', '地図', MapIcon], ['cor', '道筋', RouteIcon], ['terr', '地形', Mountain], ['zukan', 'コラム', BookImage], ['sta', '宿場', Footprints], ['speed', '速さ', Timer], ['tree', '技術と制度', GitFork], ['chron', '年表', CalendarDays], ['src', '出典', BookOpen]];
 const page = (t: Tab) => {
   switch (t) {
     case 'map': return <StrategyMap />;
