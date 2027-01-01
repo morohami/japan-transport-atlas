@@ -16,8 +16,9 @@ export default {
     if (!q || q.length > Q) return say(400, { e: 'bad' });
     if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get('CF-Connecting-IP') ?? 'none' })).success) return say(429, { e: 'busy' });
     try {
-      const cols = await readColumns(env.COLUMNS), bare = cols.filter((c) => !c.v).slice(0, 90), vs = ((await env.AI.run(EMBED, { text: [q, ...bare.map((c) => c.gist)] })) as { data: number[][] }).data, v = vs[0]; bare.forEach((c, i) => { c.v = vs[i + 1]; });
-      const asked = (Array.isArray(b?.near) ? b.near : []).filter((x): x is string => typeof x === 'string').slice(0, 8), col = pickColumns(cols, v, asked), near = asked.filter(known), { list: got, top } = close(v, near), l = [...col.list, ...got.map((x) => x.s)];
+      const asked = (Array.isArray(b?.near) ? b.near : []).filter((x): x is string => typeof x === 'string').slice(0, 8);
+      /* はじめて見るコラムは、問いと一緒に数に変えて覚える。1回が重くならないよう20本までで、残りは次の問いのとき */ const cols = await readColumns(env.COLUMNS), bare = cols.filter((c) => !c.v).sort((x, y) => +asked.includes(y.src) - +asked.includes(x.src)).slice(0, 20), vs = ((await env.AI.run(EMBED, { text: [q, ...bare.map((c) => c.gist)] })) as { data: number[][] }).data, v = vs[0]; bare.forEach((c, i) => { c.v = vs[i + 1]; });
+      const col = pickColumns(cols, v, asked), near = asked.filter(known), { list: got, top } = close(v, near), l = [...col.list, ...got.map((x) => x.s)];
       if (!col.list.length && (!top.length || top[0].c < FAR)) return say(200, { a: '', scenes: [], ...(env.SHOW ? { top: top.map((x) => [x.s.key, x.c]) } : {}) });
       const r = await env.AI.run(env.MODEL, { messages: sceneAsk(l, q), max_completion_tokens: 160, temperature: 0, chat_template_kwargs: { enable_thinking: false } }), u = (r as { usage?: { prompt_tokens?: number; completion_tokens?: number } })?.usage;
       console.log('tokens', u?.prompt_tokens, u?.completion_tokens); /* 質問の中身は残さない */
