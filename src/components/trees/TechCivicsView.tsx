@@ -29,13 +29,14 @@ function TreeMetro({ sel: pick }: { sel: string | null }) {
   const at = (id: string): P => ({ x: 26 + (spot[id][0] - 1) * CW, y: row(spot[id][1]) });
   const line = (a: P, b: P) => { if (a.x === b.x) return `M${a.x},${a.y}V${b.y}`; const k = Math.abs(b.y - a.y); return k ? `M${a.x},${a.y}H${b.x - k - 22}L${b.x - 22},${b.y}H${b.x}` : `M${a.x},${a.y}H${b.x}`; };
   /* 横にはみ出す幅では、選んだ駅を真ん中へ */ useEffect(() => { const e = net.current!; if (e.scrollWidth > e.clientWidth) e.scrollTo({ left: at(sel).x - e.clientWidth / 2 + 40 }); }, [sel, w]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* 明るい線を、あとから上に描く */ const rank = ['', ' off', ' then', ' was'], ways = edges.map((e) => ({ ...e, k: edgeLook(lit, sel, e.a, e.b) })).sort((a, b) => rank.indexOf(a.k) - rank.indexOf(b.k));
   const i = order.indexOf(sel), go = (k: number) => d({ t: 'tree', id: order[k] }); const me = at(sel), pair = [...lit.pair].map((id) => ({ id, p: at(id) })), mid = row(2) + gap / 2 + 16;
   return <div className="treeview tq" ref={root}><div className={told ? 'tm told' : 'tm'}>
     <div className="tm-map"><RoadMap era={era} id={sel} near={nearMap.has(sel)} /></div>
     <div className="tree-wrap tm-net" ref={net} style={{ height: H }}><div className="tm-board" style={{ width: W, height: H }}>
       {sixEras.map((e) => <span key={e.id} className={e.id === era ? 'tm-era on' : 'tm-era'} style={{ left: (e.id - 1) * CW, width: CW }}>{e.short}</span>)}
       <h2 className="tm-kind t" style={{ top: row(2) + 18 }}>技術</h2><h2 className="tm-kind c" style={{ top: row(5) + 26 }}>制度</h2>
-      <svg width={W} height={H - 38} aria-hidden>{edges.map(({ a, b }) => <path key={a + b} d={line(at(a), at(b))} className={`${isCiv(a) ? 'c' : 't'}${edgeLook(lit, sel, a, b)}`} />)}{pair.map(({ id, p }) => <path key={id} className="pair" d={`M${me.x},${me.y}L${p.x},${p.y}`} />)}
+      <svg width={W} height={H - 38} aria-hidden>{ways.map(({ a, b, k }) => <path key={a + b} d={line(at(a), at(b))} className={`${isCiv(a) ? 'c' : 't'}${k}`} />)}{pair.map(({ id, p }) => <path key={id} className="pair" d={`M${me.x},${me.y}L${p.x},${p.y}`} />)}
         {pair[0] && <text className="tm-help" x={me.x + ((pair[0].p.x - me.x) * (mid - me.y)) / (pair[0].p.y - me.y) + 9} y={mid + 4}>支え合う</text>}</svg>
       {[...all.keys()].map((id) => { const p = at(id), n = lit.up.get(id); return <button key={id} data-tree={id} aria-pressed={sel === id} className={`tnode tm-n ${isCiv(id) ? 'civ' : 'tech'}${look(lit, sel, id)}`} style={{ left: p.x, top: p.y }} onClick={() => d({ t: 'tree', id })}><i>{n && lit.up.size > 1 ? n : ''}</i><strong>{face[id][1]}</strong></button>; })}</div></div>
     {!told && <div className="tm-story" key={sel}><TreeStory id={sel} /><nav className="tm-step" aria-label="時代の順に読む"><button disabled={!i} onClick={() => go(i - 1)}>前へ</button><button disabled={i === order.length - 1} onClick={() => go(i + 1)}>次へ</button></nav></div>}

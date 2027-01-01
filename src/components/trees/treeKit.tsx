@@ -50,7 +50,7 @@ export function TreeStory({ id }: { id: string }) {
   const nx = t ? Object.keys(t.next ?? {}) : kids(id);
   return <article className={`tk-story ${isCiv(id) ? 'civ' : 'tech'}`} aria-label="選んだ項目の話">
     <header><p>{face[id][1]}{t && <small>{t.spark[0]} {t.spark[1]}</small>}</p><h2>{t?.q ?? n.name}</h2></header>
-    {t && <div className="tk-fig"><p className="tk-big"><b className={t.big[0].length > 5 ? 'sm' : ''}>{t.big[0]}</b><i>{t.big[1]}</i><span>{t.big[2]}</span></p>{t.vs && <Versus vs={t.vs} />}</div>}
+    {t && <div className="tk-fig"><p className="tk-big"><b className={t.big[0].length > 4 ? 'sm' : ''}>{t.big[0]}</b><i>{t.big[1]}</i><span>{t.big[2]}</span></p>{t.vs && <Versus vs={t.vs} />}</div>}
     {t && <div className="tk-beats"><section><h3>困りごと</h3><p><Rich text={t.trouble} era={n.tier} /></p></section><section><h3>解き方</h3><p><Rich text={t.how} era={n.tier} /></p></section><section><h3>残ったこと</h3><p><Rich text={t.left} era={n.tier} /></p></section></div>}
     <footer>{nx.map((k) => <button key={k} className={`tk-next ${isCiv(k) ? 'civ' : 'tech'}`} onClick={() => d({ t: 'tree', id: k })}>{t?.next?.[k] && <small>{t.next[k]}</small>}<b>{face[k][1]}<ArrowRight size={16} /></b></button>)}<button className="tk-go" data-jump onClick={show}><MapIcon size={15} />地図で見る</button><Sources ids={t?.ids ?? n.sourceIds} /></footer>
   </article>;
