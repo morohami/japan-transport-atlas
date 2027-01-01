@@ -55,15 +55,15 @@ function NodeDetail({ id }: { id: string }) {
     {rows.length > 0 && <section><h3>何が、いつ来たか</h3><ol className="yl">{rows.map((r) => <li key={r.y + r.t + r.sub} className={`${r.y > now ? 'yet' : ''}${r.sub ? '' : ' ev'}`}><button onClick={() => d(r.y >= 1872 ? { t: 'year', year: r.y } : { t: 'era', era: 2 })}><b>{r.y}</b><span>{r.t}{r.sub && <small>{r.sta && `${r.sta}駅・`}{r.sub}</small>}</span></button></li>)}</ol></section>}
     {(main || n.terr || n.id === 'nihonbashi' || n.id === 'kyoto' || n.id === 'osaka') && <section className="dr-actions">
       {main && <button className="btn wide" onClick={() => d({ t: 'select', sel: { type: 'sta', id: String(main.id) } })}>{main.name}駅の、となりの駅と停まる列車<ArrowRight size={14} /></button>}
-      {n.terr && <button className="btn wide" onClick={() => d({ t: 'go', go: { k: 'terr', id: n.terr! } })}>地形の画面で詳しく見る<ArrowRight size={14} /></button>}
-      {n.id === 'nihonbashi' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}>日本橋から東海道の宿場を歩く<ArrowRight size={14} /></button>}
-      {(n.id === 'kyoto' || n.id === 'osaka') && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'pair', id: 'walk|shin2020', tab: 'speed' })}>江戸・東京〜上方の速さを比べる<ArrowRight size={14} /></button>}
+      {n.terr && <button className="btn wide" onClick={() => d({ t: 'go', go: { k: 'terr', id: n.terr! } })}>地形の画面で見る<ArrowRight size={14} /></button>}
+      {n.id === 'nihonbashi' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}>東海道の宿場を歩く<ArrowRight size={14} /></button>}
+      {(n.id === 'kyoto' || n.id === 'osaka') && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'pair', id: 'walk|shin2020', tab: 'speed' })}>江戸〜上方の速さを比べる<ArrowRight size={14} /></button>}
     </section>}
     <section><Sources ids={n.sta.length ? [...n.sourceIds, 'SRC-39', 'SRC-39f'] : n.sourceIds} text={n.what + n.say} /></section>
   </>;
 }
 const roadTrip: Record<string, string> = { 'edo-tokaido': 'tokaido', 'edo-nakasendo': 'nakasendo', 'edo-nikko': 'nikko', 'edo-oshu': 'oshu', 'edo-koshu': 'koshu' };
-const routeSpeed: Record<string, [string, string]> = { 'edo-tokaido': ['walk|shin2020', '歩く旅人と新幹線の速さを比べる'], 'edo-higaki': ['taru|machi', '樽廻船と飛脚の速さを比べる'], 'rl-tokaido': ['tsugi|rail1889', '飛脚と1889年の列車を比べる'], 'sk-tokaido': ['walk|shin2020', '江戸の旅人と新幹線を比べる'] };
+const routeSpeed: Record<string, [string, string]> = { 'edo-tokaido': ['walk|shin2020', '歩きと新幹線の速さを比べる'], 'edo-higaki': ['taru|machi', '樽廻船と飛脚の速さを比べる'], 'rl-tokaido': ['tsugi|rail1889', '飛脚と1889年の列車を比べる'], 'sk-tokaido': ['walk|shin2020', '江戸の歩きと新幹線を比べる'] };
 function RouteDetail({ id }: { id: string }) {
   const { s, d } = useStore(); const r = routeById.get(id)!; const m = modeById[r.mode]; const same = r.corridorId === 'metro' ? [] : routes.filter((x) => x.corridorId === r.corridorId && !x.status && !x.metro && (!x.aside || x.id === id) && (!x.branch || x.id === id)).sort((a, b) => a.eraId - b.eraId); const kin = routes.filter((x) => (x.branch ?? x.id) === (r.branch ?? r.id)); const text = [r.name, r.openedYear, r.problemSolved, r.historicalSignificance].join(' ');
   const trip = roadTrip[r.id], sp = routeSpeed[r.id];
@@ -73,10 +73,10 @@ function RouteDetail({ id }: { id: string }) {
     {(r.openedYear || r.lengthKm) && <section><dl className="metrics">{r.openedYear && <div><dt>{r.mode === 'air' ? '旅客数' : r.eraId === 7 ? '開業の見込み' : '開通・整備'}</dt><dd>{r.openedYear.replace('令和6年度 ', '')}</dd>{r.mode === 'air' && <dd className="m-p">令和6年度</dd>}</div>}{r.lengthKm && <div><dt>延長</dt><dd>約{r.lengthKm}km</dd></div>}</dl></section>}
     <section><p className="lead-p"><Rich text={r.problemSolved} era={r.eraId} /></p><p className="gap"><Rich text={r.historicalSignificance} era={r.eraId} /></p><Sources ids={r.sourceIds} text={text} /></section>
     {(trip || sp || r.corridorId !== 'metro') && <section className="dr-actions">
-      {trip && <button className="btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: trip, tab: 'sta' })}>この街道の宿場を1つずつ歩く<ArrowRight size={14} /></button>}
-      {r.id === 'edo-tokaido' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' })}>『東海道中膝栗毛』50場面を読む<ArrowRight size={14} /></button>}
+      {trip && <button className="btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: trip, tab: 'sta' })}>宿場を1つずつ歩く<ArrowRight size={14} /></button>}
+      {r.id === 'edo-tokaido' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' })}>『東海道中膝栗毛』を読む<ArrowRight size={14} /></button>}
       {sp && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'pair', id: sp[0], tab: 'speed' })}>{sp[1]}<ArrowRight size={14} /></button>}
-      {r.corridorId !== 'metro' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'cor', id: r.corridorId, tab: 'cor' })}>「道筋」画面で{corridorName[r.corridorId].replace(/（.*/, '')}をたどる<ArrowRight size={14} /></button>}
+      {r.corridorId !== 'metro' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'cor', id: r.corridorId, tab: 'cor' })}>道筋の画面で見る<ArrowRight size={14} /></button>}
     </section>}
     {(r.requiredTechIds.length > 0 || r.requiredCivicIds.length > 0) && <section><h3>この路線を開いた技術と制度</h3><div className="links">{[...r.requiredTechIds.map((x) => techById.get(x)!), ...r.requiredCivicIds.map((x) => civicById.get(x)!)].map((t) => <button key={t.id} onClick={() => d({ t: 'go', go: { k: 'tree', id: t.id } })}>{t.name}<ArrowRight size={13} /></button>)}</div></section>}
     {kin.length > 1 && <section><h3>{kin[0].name}の道</h3><ol className="lineage">{kin.map((x, i) => <li key={x.id} className={x.id === id ? 'now' : ''}><button onClick={() => d({ t: 'jump', routeIds: [x.id], label: x.name })}><i style={{ background: modeById[x.mode].ink }} />{i ? x.name.replace(/^.*（|）$/g, '') : '門司から薩摩へ'}</button></li>)}</ol><button className="btn" onClick={() => d({ t: 'jump', routeIds: kin.map((x) => x.id), label: kin[0].name })} disabled={s.highlight.length > 1 && kin.every((x) => s.highlight.includes(x.id))}>{kin[0].name}を全部、地図で見る</button></section>}

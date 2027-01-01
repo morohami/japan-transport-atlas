@@ -104,7 +104,7 @@ export function StrategyMap() {
       {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} />}{soon && <FutureNames onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
     </AtlasMap>
     <EraSlider net={net.data}>{s.era >= 3 && !hl.length && <Suspense fallback={null}><GrewBox net={net.data} open={grew} onOpen={openGrew} /></Suspense>}</EraSlider>
-    <div className="scale-switch" role="group" aria-label="表示範囲"><span>範囲</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
+    <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
     {hl.length > 0 && <div className="hl-chip"><span>{s.highlightLabel}</span>{shown.some((r) => r.state === 'next') && <small>点線＝まだない</small>}<button onClick={() => { d({ t: 'clearHighlight' }); }} aria-label="絞り込みを解除"><X size={14} />解除</button></div>}
     {netOn && !net.data && <p className="net-wait" role="status">{net.failed ? <>鉄道網を読み込めなかった<button onClick={net.again}>もう一度読む</button></> : <><i />鉄道網を読み込み中</>}</p>}
     {showLines && legend && legendAt && legend.lines.length > 0 && <LineLegend key={legendAt} data={legend} box={scaleBoxes[legendAt]} selected={selOf('line')} onPick={zoomLine} mobile={mobile} />}
@@ -114,20 +114,20 @@ export function StrategyMap() {
       const openModes = modes.filter((m) => unlocked.has(m.id as TransportMode));
       const lockedModes = modes.filter((m) => !unlocked.has(m.id as TransportMode));
       const allOpenOn = openModes.every((m) => s.modes.has(m.id));
-      return <section className={`layers${open ? '' : ' shut'}`} aria-label="道と表示">
-        <div className="layers-t"><button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />{mobile ? '道・表示' : '道と表示'}</button>{open && !hl.length && openModes.length > 1 && <button className="layers-all" onClick={() => d({ t: 'modesAll', on: !allOpenOn })}>{allOpenOn ? 'すべて外す' : 'すべて表示'}</button>}</div>
+      return <section className={`layers${open ? '' : ' shut'}`} aria-label="道">
+        <div className="layers-t"><button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>{open && !hl.length && openModes.length > 1 && <button className="layers-all" onClick={() => d({ t: 'modesAll', on: !allOpenOn })}>{allOpenOn ? 'すべて選択解除' : 'すべて選択'}</button>}</div>
         {open && !hl.length && <><div className="layers-m">{openModes.map((m) => { const on = s.modes.has(m.id); return <button key={m.id} data-mode={m.id} aria-pressed={on} onClick={() => d({ t: 'mode', mode: m.id })}><i style={{ background: m.color }} />{m.label}</button>; })}</div>
-          {lockedModes.length > 0 && <p className="layers-soon">先の時代で開く：{lockedModes.map((m) => m.short).join('・')}</p>}
-          <h3 className="layers-k">重ねる表示</h3>
-          <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />{s.era === 1 ? '駅家' : s.era === 2 ? '宿場' : '駅'}</button>{!markWhy && <button aria-pressed={s.marks} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button>}{s.era === 2 && <button aria-pressed={showHan} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />幕末の藩</button>}{canLines && <button aria-pressed={s.lines} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button>}</div>
-          <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形の陰影</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="国土地理院の、いまの道路や町名が入った地図を重ねる（通信が必要）"><MapIcon size={13} />いまの地図</button></div>
+          {lockedModes.length > 0 && <p className="layers-soon">後の時代：{lockedModes.map((m) => m.short).join('・')}</p>}
+          <h3 className="layers-k">レイヤー</h3>
+          <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />{s.era === 1 ? '駅家' : s.era === 2 ? '宿場' : '駅'}</button>{!markWhy && <button aria-pressed={s.marks} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button>}{s.era === 2 && <button aria-pressed={showHan} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />藩</button>}{canLines && <button aria-pressed={s.lines} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button>}</div>
+          <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="国土地理院の、いまの道路や町名が入った地図を重ねる。通信が必要"><MapIcon size={13} />いまの地図を重ねる</button></div>
           <p className="gsi-msg">いまの地図を読み込めなかった</p>
           {mobile && <p className="credit-m">© OpenStreetMap・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'} <button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>}</>}
       </section>;
     })()}
-    {!guideOff && !s.sel && !hl.length && (!mobile || !open) && <aside className="map-guide" aria-label="はじめての案内">
-      <p>線や町の点を押すと、なぜそこに道ができたか読めます。</p>
-      <div className="guide-go"><button className="guide-primary" onClick={() => d({ t: 'era', era: 2 })}>江戸の街道へ進む</button><button onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}><Footprints size={14} />浮世絵で東海道</button><button onClick={() => d({ t: 'tab', tab: 'speed' })}><Timer size={14} />速さ比べ</button></div>
+    {!guideOff && !s.sel && !hl.length && (!mobile || !open) && <aside className="map-guide" aria-label="案内">
+      <p>線や点を押すと、詳しい話が開く。</p>
+      <div className="guide-go"><button className="guide-primary" onClick={() => d({ t: 'era', era: 2 })}>江戸を見る</button><button onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}><Footprints size={14} />東海道の宿場</button><button onClick={() => d({ t: 'tab', tab: 'speed' })}><Timer size={14} />速さを比べる</button></div>
       <button className="guide-x" onClick={dismissGuide} aria-label="案内を閉じる"><X size={15} /></button>
     </aside>}
     <p className="credit">© OpenStreetMap contributors・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'}を加工<button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>

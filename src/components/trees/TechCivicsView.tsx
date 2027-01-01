@@ -53,7 +53,6 @@ function TreeBoard({ sel }: { sel: string | null }) {
       <div className="tree-board" style={{ width: W, height: H }}>
         {eras.slice(0, 6).map((e) => <div key={e.id} className="tier" style={{ left: LEFT + (e.id - 1) * CW - 8, width: NW + 16, height: H }}><b>{e.id}</b>{e.short}</div>)}
         <h2 className="tree-h t" style={{ top: TOP - 36 }}><Pickaxe size={17} />技術<small>地形をどう越えたか</small></h2><h2 className="tree-h c" style={{ top: CIV - 34 }}><Gavel size={17} />制度<small>誰が、どの決まりとお金で実現したか</small></h2>
-        {!sel && <p className="tree-hint">箱を押すと、つながりと開いた路線が出ます</p>}
         <ul className="tree-key" aria-label="開く交通手段の印"><li>開くもの</li>{modes.filter((m) => m.id !== 'ancient_road').map((m) => { const B = badge[m.id]; return <li key={m.id}><i style={{ background: m.color }}><B size={12} /></i>{m.short === '街道' ? '官道・街道' : m.short}</li>; })}</ul>
         <svg width={W} height={H} aria-hidden>{edges.map(({ a, b }) => { const lit = rel && ((b === sel || rel.u.has(b)) && rel.u.has(a) ? 'up' : (a === sel || rel.w.has(a)) && rel.w.has(b) ? 'down' : ''); return <path key={a + b} d={curve(pos.get(a)!, pos.get(b)!)} className={`edge ${a.startsWith('civ') ? 'c' : 't'} ${lit || (rel ? 'off' : '')}`} />; })}
           {rel && sel && [...rel.cross].map((c) => { const [a, b] = [pos.get(sel)!, pos.get(c)!]; const [t, u] = a.y < b.y ? [a, b] : [b, a]; return <path key={c} className="edge cross" d={`M${t.x + NW - 40},${t.y + NH}C${t.x + NW - 40},${t.y + NH + 60} ${u.x + NW - 40},${u.y - 60} ${u.x + NW - 40},${u.y}`} />; })}</svg>
@@ -70,7 +69,7 @@ function TreeDetail({ id }: { id: string }) {
   return <aside className="tree-detail" aria-label="選んだ項目の詳細"><button className="drawer-x dark" onClick={() => d({ t: 'tree', id: null })} aria-label="詳細を閉じる"><X size={18} /></button>
     <p className="td-k">{eras[n.tier - 1].short}・{civ ? actorLabel[n.actorType] : '技術'}</p><h2>{n.name}</h2>
     {rs.length > 0 ? <button className="btn wide" data-jump onClick={show}><MapIcon size={16} />地図でこの路線を見る</button> : <><button className="btn wide" data-jump onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: n.tier as EraId }); d({ t: 'tab', tab: 'map' }); }}><MapIcon size={16} />この時代の地図を見る</button></>}
-    {civ ? <><h3>何を可能にしたか</h3><p><Rich text={n.whatItEnabled} era={n.tier} /></p></> : <><h3>越えた地形と壁</h3><p><Rich text={n.overcameTerrain} era={n.tier} /></p><h3>代表例</h3><p><Rich text={n.verifiedExamples[0]} era={n.tier} /></p></>}
+    {civ ? <><h3>何を可能にしたか</h3><p><Rich text={n.whatItEnabled} era={n.tier} /></p></> : <><h3>越えた地形</h3><p><Rich text={n.overcameTerrain} era={n.tier} /></p><h3>代表例</h3><p><Rich text={n.verifiedExamples[0]} era={n.tier} /></p></>}
     <Sources ids={n.sourceIds} text={text} />
     <h3>前提</h3>{n.prerequisites.length ? link(n.prerequisites) : <p className="td-none">なし</p>}
     {next.length > 0 && <><h3>この先で開くもの</h3>{link(next)}</>}{cross.length > 0 && <><h3>{civ ? '支えた技術' : '支えた制度'}</h3>{link(cross)}</>}

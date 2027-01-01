@@ -428,7 +428,6 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 .terr-cats button:hover{border-color:var(--sign-blue);background:#eef4fb}
 .terr-cats button[aria-current]{background:var(--sign-blue);border-color:var(--sign-blue);color:#fff;font-weight:700}
 .terr-cats small{font-size:11.5px;opacity:.78;font-variant-numeric:tabular-nums}
-.tree-hint{position:absolute;left:330px;top:49px;font-size:13px;color:var(--amber)}
 .dict-h h2{display:flex;align-items:baseline;gap:10px}.dict-cnt{font-size:13.5px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
 .cor-strip{grid-template-columns:repeat(13,minmax(96px,1fr))}
 .cor-strip b{font-size:13px;line-height:1.3}
@@ -449,7 +448,7 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 .stage:has(.yearbar) .linelegend{top:254px}
 .linelegend,.linelegend.shut,.han-key{top:151px}
 .hl-chip{bottom:62px}
-.map-guide{left:8px;right:58px;bottom:56px;transform:none;max-width:none;padding:8px 34px 8px 10px;gap:6px}
+.map-guide{left:8px;right:58px;bottom:62px;transform:none;max-width:none;padding:8px 34px 8px 10px;gap:6px}
 .map-guide p{font-size:11.5px;line-height:1.4}
 .guide-go{flex-wrap:nowrap;gap:6px}
 .guide-go button{padding:5px 9px;font-size:11.5px}
