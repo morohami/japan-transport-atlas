@@ -6,5 +6,5 @@
   "ai": { "binding": "AI" },
   // 1人（1つの回線）につき、1分に8問まで
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
-  "vars": { "ORIGINS": "https://morohami.github.io", "MODEL": "@cf/google/gemma-4-26b-a4b-it" }
+  "vars": { "COLUMNS": "https://morohami.github.io/japan-transport-atlas/columns.json", "ORIGINS": "https://morohami.github.io", "MODEL": "@cf/google/gemma-4-26b-a4b-it" }
 }

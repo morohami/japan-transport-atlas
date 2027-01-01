@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { inked, scenes } from '../src/lib/scenes';
+import { columns } from '../src/lib/columns'; import { inked, scenes } from '../src/lib/scenes';
 import netSta from '../src/data/net-stations.json';
 import { eraOfYear } from '../src/lib/net';
 import { corStories } from '../src/data/corStories';
@@ -40,4 +40,5 @@ routes.forEach((r) => F('路線 ' + r.name, r.sourceIds, [r.name, r.openedYear, 
 const cited = new Set(JSON.stringify([fs.readFileSync('src/data/zukan.ts', 'utf8'), stories, corStories, corridors, hz.map(sourcesOf), postArt, landmarks, speeds, journeys, ['src/components/map/OverlayDetails.tsx', 'src/components/map/StationDetail.tsx', 'src/components/map/StrategyMap.tsx', 'src/components/map/LineWalk.tsx', 'src/components/map/NRoadDetail.tsx'].map((f) => fs.readFileSync(f, 'utf8')), nodes, g, routes, terrainCases, eras]).match(/SRC-\d+[a-z]?/g)); console.log('要確認が出る箇所', open); console.log('どこからも引かれていない出典', sources.map((s) => s.id).filter((i) => !cited.has(i)));
 console.log({ routes: routes.length, routesNoSource: noSrc, nodes: nodes.length, facts: g.facts.length, factsNoSource: g.facts.filter((f) => !f.sourceIds.length).map((f) => f.name), auditRules: auditRules.length });
 /* AIが引く場面の表が、いまの文に追いついているか。古くても動くので、知らせるだけ */ { const had = new Set((JSON.parse(readFileSync('worker/src/scenes.list.json', 'utf8')) as [string, string, number][]).map((x) => x.slice(0, 2).join())), late = scenes.filter((s) => !had.has([s.key, createHash('sha1').update(inked(s)).digest('hex').slice(0, 10)].join())); if (late.length) console.log(`場面の表が古い：${late.length}件（worker/README.md の手順で作り直す）`, late.slice(0, 5).map((s) => s.key)); }
+/* コラムは、AIにも渡る。文と地図の線がなければ渡せない */ for (const c of columns) if (!c.scenes.length) err.push(`コラム「${c.title}」に、AIへ渡せる段がない（文と、keep・line・route のどれかがいる）`);
 if (err.length) { console.error('NG\n' + err.join('\n')); process.exit(1); } console.log('データ検査 OK');

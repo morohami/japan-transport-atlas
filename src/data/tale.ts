@@ -49,5 +49,5 @@ export const taleSteps: readonly TaleStep[] = [
 ];
 
 export type TaleId = 'tokaido' | 'yamanote' | 'hakone' | 'who';
-export interface TaleDef { id: TaleId; open: { title: string; lead: string; span: string; down: string; end: string }; box: [number, number, number, number]; modes: readonly TransportMode[]; lines: typeof taleLines; steps: readonly TaleStep[]; /** 線路は、年つきの鉄道網だけで描く。時代ごとのまとまった線は出さない */ net?: boolean; /** 下の図を出さない */ plain?: boolean }
-export const tales: Record<TaleId, TaleDef> = { tokaido, yamanote, who, hakone: { id: 'hakone', open: taleOpen, box: taleBox, modes: taleModes, lines: taleLines, steps: taleSteps } };
+export interface TaleDef { id: TaleId; /** いまは出していない話。「さがす」とAIにも出さない */ off?: true; open: { title: string; lead: string; span: string; down: string; end: string }; box: [number, number, number, number]; modes: readonly TransportMode[]; lines: typeof taleLines; steps: readonly TaleStep[]; /** 線路は、年つきの鉄道網だけで描く。時代ごとのまとまった線は出さない */ net?: boolean; /** 下の図を出さない */ plain?: boolean }
+export const tales: Record<TaleId, TaleDef> = { tokaido, yamanote, who, hakone: { id: 'hakone', off: true, open: taleOpen, box: taleBox, modes: taleModes, lines: taleLines, steps: taleSteps } };
