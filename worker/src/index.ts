@@ -15,12 +15,12 @@ export default {
     if (!q || q.length > Q) return say(400, { e: 'bad' });
     if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get('CF-Connecting-IP') ?? 'none' })).success) return say(429, { e: 'busy' });
     try {
-      const v = ((await env.AI.run(EMBED, { text: [q] })) as { data: number[][] }).data[0], near = (Array.isArray(b?.near) ? b.near : []).filter((x): x is string => typeof x === 'string' && known(x)), got = close(v, near), l = got.map((x) => x.s);
-      if (!got.length || got[0].c < FAR) return say(200, { a: '', scenes: [], ...(env.SHOW ? { top: got.slice(0, 3).map((x) => [x.s.key, x.c]) } : {}) });
+      const v = ((await env.AI.run(EMBED, { text: [q] })) as { data: number[][] }).data[0], near = (Array.isArray(b?.near) ? b.near : []).filter((x): x is string => typeof x === 'string' && known(x)), { list: got, top } = close(v, near), l = got.map((x) => x.s);
+      if (!top.length || top[0].c < FAR) return say(200, { a: '', scenes: [], ...(env.SHOW ? { top: top.map((x) => [x.s.key, x.c]) } : {}) });
       const r = await env.AI.run(env.MODEL, { messages: sceneAsk(l, q), max_completion_tokens: 160, temperature: 0, chat_template_kwargs: { enable_thinking: false } }), u = (r as { usage?: { prompt_tokens?: number; completion_tokens?: number } })?.usage;
       console.log('tokens', u?.prompt_tokens, u?.completion_tokens); /* 質問の中身は残さない */
-      const o = readScenes(l, textOf(r)), loose = !o.scenes.length && sure(got);
-      return say(200, { ...(loose ? { a: '', scenes: got.slice(0, sure(got) === 1 ? 1 : 2).map((x) => x.s.key), loose } : o), ...(env.SHOW ? { top: got.map((x) => [x.s.key, +x.c.toFixed(3)]), raw: textOf(r), used: [u?.prompt_tokens, u?.completion_tokens] } : {}) });
+      const o = readScenes(l, textOf(r), q), loose = !o.scenes.length && !!sure(top);
+      return say(200, { ...(loose ? { a: '', scenes: top.slice(0, sure(top)).map((x) => x.s.key), loose } : o), ...(env.SHOW ? { top: got.map((x) => [x.s.key, +x.m.toFixed(3)]), raw: textOf(r), used: [u?.prompt_tokens, u?.completion_tokens] } : {}) });
     } catch (e) {
       console.error(e); /* 1日の無料分を使い切ると、ここに来る。朝9時に戻る */
       return say(503, { e: /neuron|allocation|4006|3036/i.test(String(e)) ? 'closed' : 'down' });

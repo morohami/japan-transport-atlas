@@ -58,3 +58,6 @@ export const bareText = (s: string) => s.replace(/\*\*/g, '').replace(/<br>/g, '
 const caseHead = new Map(terrainCases.map((c) => [c.id, c.headline]));
 /** 意味の近さを測るときの文 */
 export const gist = (s: Scene) => bareText(`${s.name}${s.step && s.key.startsWith('terr:') ? `。${caseHead.get(s.step[0])}` : ''}。${s.year} ${s.what}${s.effect}${s.also ?? ''}`).slice(0, 420);
+/** 文ごとに分けたもの。長い話の中の一文が、全体に埋もれないように、意味の近さは両方で測る */
+export const says = (s: Scene): string[] => bareText(`${s.what}${s.effect}${s.also ? `。${s.also}` : ''}`).split(/(?<=。)/).map((x) => x.trim()).filter((x) => x.length > 7).map((x) => `${short(s.name)}。${x.slice(0, 160)}`);
+/** 表が古くなっていないかを見るための、場面の文のすべて */ export const inked = (s: Scene) => [gist(s), ...says(s)].join('\n');
