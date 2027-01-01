@@ -862,6 +862,14 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-13r",
+  "title": "新東名高速道路（神奈川県内の開通日と、新秦野〜新御殿場の工事）",
+  "publisher": "神奈川県",
+  "url": "https://www.pref.kanagawa.jp/docs/bd2/jisendou/2/3/shintoumei.html",
+  "publishedOrUpdated": "2026年6月8日更新",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-14",
   "title": "名古屋圏の自動車専用道路ネットワーク 2.今日のネットワークができるまで",
   "publisher": "国土交通省 中部地方整備局",
