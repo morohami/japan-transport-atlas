@@ -1,7 +1,7 @@
 import type { SourceId } from './sources';
 export type Cargo = '人' | '書状' | '荷物';
 /** min〜max は時間。公的な資料で確かめた値だけ。資料が「約」「前後」と書く値は、そのまま目安として扱う */
-export interface Speed { id: string; year: string; name: string; cargo: Cargo; from: string; to: string; min: number; max: number; text: string; kind: '目安' | '最も速い例' | '所要時間'; relay?: true; note: string; sourceIds: SourceId[]; back?: true; open?: true }
+export interface Speed { id: string; year: string; name: string; cargo: Cargo; from: string; to: string; min: number; max: number; text: string; kind: '目安' | '最も速い例' | '所要時間' | '見込み'; relay?: true; note: string; sourceIds: SourceId[]; back?: true; open?: true }
 const D = 24;
 export const speeds: readonly Speed[] = [
   { id: 'walk', year: '江戸時代', name: '歩いて旅する', cargo: '人', from: '江戸', to: '京', min: 13 * D, max: 15 * D, text: '13〜15日前後', kind: '目安', note: '約495.5km。15日なら1日に約33kmを歩く計算になる。', sourceIds: ['SRC-36', 'SRC-02'] },
@@ -14,4 +14,5 @@ export const speeds: readonly Speed[] = [
   { id: 'src', year: '2004年〜', name: '貨物電車（スーパーレールカーゴ）', cargo: '荷物', from: '東京', to: '大阪', min: 6, max: 6, text: '約6時間', kind: '所要時間', note: 'トラックと同じくらいの速さ。', sourceIds: ['SRC-36f'] },
   { id: 'shin1964', year: '1964年', name: '東海道新幹線（開業時）', cargo: '人', from: '東京', to: '新大阪', min: 4, max: 4, text: '4時間', kind: '所要時間', note: '翌年には3時間10分になった。', sourceIds: ['SRC-06'] },
   { id: 'shin2020', year: '2020年', name: '東海道新幹線（最短）', cargo: '人', from: '東京', to: '新大阪', min: 2 + 21 / 60, max: 2 + 21 / 60, text: '2時間21分', kind: '所要時間', note: '最高速度285km/h。', sourceIds: ['SRC-06'] },
+  { id: 'linear', year: '時期は未定', name: 'リニア中央新幹線', cargo: '人', from: '東京（品川）', to: '大阪', min: 67 / 60, max: 67 / 60, text: '1時間7分', kind: '見込み', note: '名古屋までは40分。設計の上での最高速度は505km/h。', sourceIds: ['SRC-07k'] },
 ];

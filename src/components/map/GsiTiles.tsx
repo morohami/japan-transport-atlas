@@ -3,7 +3,7 @@ import { fromXY, toXY } from '../../lib/geo';
 /** 任意で重ねる地理院タイル（淡色地図）。読めなくても下の同梱地図はそのまま残る */
 export function GsiTiles({ view, size }: { view: { x: number; y: number; k: number }; size: { w: number; h: number } }) {
   const [fail, setFail] = useState(0); const [ok, setOk] = useState(0);
-  const z = Math.max(5, Math.min(14, Math.round(Math.log2((view.k * 1000) / 24 * 360 / 256)))); const n = 2 ** z;
+  const z = Math.max(5, Math.min(17, Math.round(Math.log2((view.k * 1000) / 24 * 360 / 256)))); const n = 2 ** z;
   const [w, no] = fromXY(-view.x / view.k, -view.y / view.k), [e, so] = fromXY((size.w - view.x) / view.k, (size.h - view.y) / view.k);
   const tx = (l: number) => Math.floor(((l + 180) / 360) * n), ty = (l: number) => Math.floor(((1 - Math.asinh(Math.tan((l * Math.PI) / 180)) / Math.PI) / 2) * n);
   const lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI; const ts: { x: number; y: number }[] = [];

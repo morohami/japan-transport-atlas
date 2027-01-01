@@ -10,9 +10,8 @@ import type { LngLat } from '../../types/atlas';
 import { AtlasMap, useView, type MapRoute } from '../map/AtlasMap';
 import { Grown } from '../map/Walk';
 import { Rich, Sources } from '../Rich';
+import { steps } from '../../lib/seen';
 const pics = import.meta.glob('../../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; const details = new Map(Object.entries(boxes as unknown as Record<string, [number, number, number, number]>).map(([id, box]) => [id, { href: pics[`../../assets/terr/${id}.webp`], box }]));
-/** 戻ってきたときのために、開いていた段を覚えておく */
-const steps = new Map<string, number>();
 const meter = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 1 : 2)}km` : `${m}m`);
 const mid = (p: readonly LngLat[]): LngLat => { const [a, b] = p.length === 2 ? p : [p[(p.length - 1) >> 1], p[p.length >> 1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const heart = (p: readonly LngLat[]): LngLat => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
@@ -53,7 +52,7 @@ function Table({ t }: { t: NonNullable<TerrCase['table']> }) {
 }
 /** 地形の画面の、場所ひとつ分（地図と説明） */
 export function TerrainCase({ id }: { id: string }) {
-  const { d } = useStore(); const c = terrainById.get(id)!; const [step, set] = useState(Math.min(steps.get(id) ?? 0, c.steps.length - 1)); const go = (n: number) => { steps.set(id, n); set(n); }; const last = step === c.steps.length - 1; const pic = useMemo(() => { const q = details.get(id); /* 橋・港・国境の絵には、川幅と水面も焼いてある */ return q && { ...q, full: /^(bridge|port|border)/.test(c.type) && c.box[2] - c.box[0] < 1 }; }, [id, c]);
+  const { d } = useStore(); const c = terrainById.get(id)!; const [step, set] = useState(Math.min(steps.get(id) ?? 0, c.steps.length - 1)); const go = (n: number) => { steps.set(id, n); set(n); d({ t: 'did', id: `terr:${id}:${n}` }); }; const last = step === c.steps.length - 1; const pic = useMemo(() => { const q = details.get(id); /* 橋・港・国境の絵には、川幅と水面も焼いてある */ return q && { ...q, full: /^(bridge|port|border)/.test(c.type) && c.box[2] - c.box[0] < 1 }; }, [id, c]);
   const rs = useMemo<MapRoute[]>(() => { const seen = new Set<string>(); const out: MapRoute[] = []; c.steps.slice(0, step + 1).reverse().forEach((x, i) => x.routeIds.forEach((r) => { if (!seen.has(r)) { seen.add(r); out.push({ route: routeById.get(r)!, state: i ? 'ghost' : 'hl' }); } })); return out; }, [c, step]);
   const ds = c.steps.slice(0, step + 1).flatMap((x, i) => x.draw.map((q) => ({ q, on: i === step }))); const until = last ? 9999 : c.steps[step + 1].from - 1;
   return <><div className="case-map"><AtlasMap label={`${c.name}の地図`} routes={rs} box={c.box} detail={pic} fitKey={c.id} drawKey={c.id + step} hide={[c.name, ...c.pins.map((p) => p.name)].join('、')}>{ds.map(({ q, on }, i) => <Line key={q.name + i} x={q} on={on} />)}<Names ds={ds} pins={c.pins} onPin={(i) => { const go = c.table?.go?.[i]; return go ? () => d({ t: 'pick', key: 'terr', id: go }) : undefined; }} /></AtlasMap></div>

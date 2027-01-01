@@ -6,7 +6,7 @@ import { modeById, modes } from '../../data/modes';
 import { routeById } from '../../data/routes';
 import { treeSay } from '../../data/treeSay';
 import { techById, techTree } from '../../data/techTree';
-import { useStore } from '../../lib/store';
+import { actOf, useStore } from '../../lib/store';
 import type { CivicNode, EraId, TechNode, TransportMode } from '../../types/atlas';
 import { Rich, Sources } from '../Rich';
 import { useMobile } from '../map/StrategyMap';
@@ -31,7 +31,7 @@ function Face({ id }: { id: string }) {
 export function TechCivicsView() { const { s } = useStore(), mobile = useMobile(); return mobile ? <TreeList sel={s.treeSel} /> : <TreeBoard sel={s.treeSel} />; }
 /** スマホ。時代ごとに縦に並べ、線の代わりに、前提と次の項目を押して移る */
 function TreeList({ sel }: { sel: string | null }) {
-  const { d } = useStore(); const [era, setEra] = useState(sel ? all.get(sel)!.tier : 1), [at, setAt] = useState<string | null>(sel); const list = useRef<HTMLDivElement>(null), tabs = useRef<HTMLElement>(null);
+  const { s, d } = useStore(); /* 物語で押す箱があれば、その時代から */ const aim = actOf(s.story); const [era, setEra] = useState(sel ? all.get(sel)!.tier : aim?.k === 'tree' ? all.get(aim.id)!.tier : 1), [at, setAt] = useState<string | null>(sel); const list = useRef<HTMLDivElement>(null), tabs = useRef<HTMLElement>(null);
   useEffect(() => { if (sel) { setEra(all.get(sel)!.tier); setAt(sel); } }, [sel]);
   useEffect(() => { const e = list.current!; if (at) e.querySelector(`[data-tree=${at}]`)?.scrollIntoView({ block: 'nearest' }); else e.scrollTo(0, 0); const b = tabs.current?.querySelector<HTMLElement>('[aria-current]'); if (b) tabs.current!.scrollTo({ left: b.offsetLeft - (tabs.current!.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }, [at, era]);
   const go = (id: string) => { d({ t: 'tree', id: null }); setEra(all.get(id)!.tier); setAt(id); }; const links = (t: string, ids: readonly string[]) => ids.length > 0 && <p><b>{t}</b>{ids.map((x) => <button key={x} className={x.startsWith('civ') ? 'civ' : 'tech'} onClick={() => go(x)}>{face[x][1]}</button>)}</p>;

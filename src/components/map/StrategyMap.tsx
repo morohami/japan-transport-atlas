@@ -5,10 +5,10 @@ import { modes } from '../../data/modes';
 import { nodes } from '../../data/nodes';
 import { routeById, routes } from '../../data/routes';
 import { boxOf, scaleBoxes, toXY, useRealGeo } from '../../lib/geo';
-import { useStore } from '../../lib/store';
+import { actOf, beatOf, isTarget, useStore } from '../../lib/store';
 import type { LngLat, Route, ScaleId, TransportMode } from '../../types/atlas';
 import { EraSlider } from '../layout/EraSlider';
-import { AtlasMap, type MapNode, type MapRoute } from './AtlasMap';
+import { AtlasMap, Pin, type MapNode, type MapRoute } from './AtlasMap';
 import { colorData, hanShapes, lineOpen, railData, type RailData } from '../../lib/lazyData';
 import { eraEnd, staOpen, isOpen, isPast, nearest, netData, since, YEAR0, YEAR1, type Net } from '../../lib/net';
 import { byName } from '../../lib/stations';
@@ -20,8 +20,11 @@ import { NetSweep, NRoadGrow } from './NetSweep';
 import { FutureNames, FutureWay } from './FutureLayer';
 import { calm, runYears, startOf, stopYears, TAIL, type Sweep } from '../../lib/sweep';
 import { growth } from '../../lib/grow';
+import { PlanLayer } from './PlanLayer';
+import { future } from '../../data/future';
 import { HanLabels, HanLayer, MarkLayer, PostLayer, RailLayer, ShinLayer, useLazy } from './Overlays';
 const Drawer = lazy(() => import('./Drawer').then((m) => ({ default: m.Drawer })));
+const Kept = lazy(() => import('./Story').then((m) => ({ default: m.Kept })));
 const GrewBox = lazy(() => import('./YearBar').then((m) => ({ default: m.GrewBox })));
 const scales: [ScaleId, string][] = [['national', '全国'], ['kanto', '首都圏'], ['chukyo', '中京'], ['kansai', '関西']];
 export function useMobile() { const q = '(max-width: 767px)'; const [m, set] = useState(() => matchMedia(q).matches); useEffect(() => { const l = matchMedia(q); const f = () => set(l.matches); l.addEventListener('change', f); return () => l.removeEventListener('change', f); }, []); return m; }
@@ -49,24 +52,30 @@ function timing(r: Route, w: Sweep | null): Pick<MapRoute, 'wait' | 'span' | 'ba
 /** 年ごとに延びる順を、手の空いたときに先に計算しておく。前に済んだ年は、すぐ終わる */
 function warm(net: Net) { let y = YEAR0, id = 0; const step = () => { growth(net, y++); if (y <= YEAR1) id = window.setTimeout(step, 12); }; id = window.setTimeout(step, 300); return () => clearTimeout(id); }
 const camera: { key: string; t: ZoomTransform | null } = { key: '', t: null };
+/** 物語で残す線が、もうあるか。時代の区切りでなく、開いた年で見る */ const keptOpen = (id: string, era: number, year: number) => { const r = routeById.get(id)!; return era < 3 ? r.eraId <= era : !isPast(r, era, year) && (since[id] ?? 0) <= year; };
+/** 物語で押してもらう駅 */
+const Beacon = ({ at, name, onPick }: { at: LngLat; name: string; onPick: () => void }) => { const [x, y] = toXY(at); return <g transform={`translate(${x},${y})`} className="beacon" role="button" tabIndex={0} aria-label={name} onClick={(e) => { e.stopPropagation(); onPick(); }} onKeyDown={(e) => { if (e.key === 'Enter') onPick(); }}><g className="unscale"><circle r={24} className="bc-hit" /><circle r={9} /></g></g>; };
+const isFuture = (id: string) => future.some((f) => f.id === id);
 /** 一度でも線や点を押したら、押せることの案内は出さない */ let touched = false;
 export function StrategyMap() {
   const { s, d } = useStore(); const mobile = useMobile(); const [open, setOpen] = useState(() => !matchMedia('(max-width: 767px)').matches);
-  /* 画面が低いと二つの小窓が重なるので、片方だけを開く */ const [grew, setGrew] = useState(() => !mobile && innerHeight >= 900); const low = mobile || innerHeight < 900; const openGrew = (v: boolean) => { setGrew(v); if (v && low) setOpen(false); }, openLayers = (v: boolean) => { setOpen(v); if (v && low) setGrew(false); };
+  /* 画面が低いと二つの小窓が重なるので、片方だけを開く */ const [grew, setGrew] = useState(() => !mobile && innerHeight >= 900); const low = mobile || innerHeight < 900; const openGrew = (v: boolean) => { setGrew(v); if (v) d({ t: 'did', id: 'grew' }); if (v && low) setOpen(false); }, openLayers = (v: boolean) => { setOpen(v); if (v && low) setGrew(false); };
+  /** 物語の場面と、そこで出しておく線。道の入り切りは、読む人だけがする */ const beat = beatOf(s.story), keep = beat?.keep, act = actOf(s.story); const keptNow = keep?.filter((id) => s.era === 7 || keptOpen(id, s.era, s.year)) ?? []; const uses = (k: string) => !!beat?.do.some((x) => x.k === k || (x.k === 'did' && x.id === k)); const panel = !beat || uses('only') || uses('mode') || uses('layer');
+  /* 物語で使う枠は、閉じた所から始める（パソコンの「道」だけは、はじめから開く）。済んだら、携帯では枠を閉じて地図を見せる */ const scene = s.story && `${s.story.id}.${s.story.step}`; useEffect(() => { if (!scene || !beat) return; if (panel) setOpen(!mobile); if (uses('grew')) setGrew(false); wide0.current = 0; }, [scene]); const inPanel = act?.k === 'only' || act?.k === 'mode' || act?.k === 'layer'; useEffect(() => { if (scene && mobile && !inPanel) setOpen(false); }, [scene, inPanel]); // eslint-disable-line
   const hl = s.highlight; const [zone, setZone] = useState<ScaleId | 'city' | null>(null);
   useRealGeo(s.era >= 2 || hl.length > 0);
   if (s.sel || hl.length) touched = true;
-  /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const onArea = useCallback((k: number, at: LngLat) => setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'), []); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
+  /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const wide0 = useRef(0); const onArea = useCallback((k: number, at: LngLat) => { setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'); /* 物語：はじめの倍率から、1.5倍より寄ったか */ wide0.current = Math.min(wide0.current || k, k); if (k > wide0.current * 1.5) d({ t: 'did', id: 'zoom' }); }, [d]); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
   const selRoute = s.sel?.type === 'route' ? s.sel.id : undefined;
   const back = useRef(drawnAt); useEffect(() => { drawnAt = s.draw; }, [s.draw]);
   const shown = useMemo<MapRoute[]>(() => {
     const open = (r: Route) => isOpen(r, s.era, s.year);
     /* 道筋を選んでいるあいだは、その道筋だけ。まだ開いていない線は細く */ if (hl.length) { const l = routes.filter((r) => hl.includes(r.id) || r.id === selRoute); /* 古い道から順に */ const order = [...l].sort((a, b) => a.eraId - b.eraId || (since[a.id] ?? 0) - (since[b.id] ?? 0)), gap = Math.min(380, 3600 / l.length); return l.map((r) => ({ route: r, state: open(r) || isPast(r, s.era, s.year) ? 'hl' : 'next', wait: order.indexOf(r) * gap })); }
     const again = back.current === s.draw;
-    return routes.filter((r) => r.id === selRoute || ((open(r) || (s.era === 7 && r.eraId === 7)) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost', ...(again ? {} : timing(r, s.sweep)), sprout: !again && s.draw > 0 && r.eraId < s.era && r.eraId > s.era0 }));
-  }, [s.era, s.era0, s.draw, s.sweep, s.year, s.modes, hl, city, selRoute]);
+    return routes.filter((r) => r.id === selRoute || (keep?.includes(r.id) && keptOpen(r.id, s.era, s.year) && !isFuture(r.id)) || ((open(r) || (s.era === 7 && r.eraId === 7)) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: keep?.includes(r.id) && keptOpen(r.id, s.era, s.year) ? 'hl' : !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost', ...(again ? {} : timing(r, s.sweep)), sprout: !again && s.draw > 0 && r.eraId < s.era && r.eraId > s.era0 }));
+  }, [s.era, s.era0, s.draw, s.sweep, s.year, s.modes, hl, city, selRoute, keep]);
   const selNode = s.sel?.type === 'node' ? s.sel.id : undefined;
-  const shownNodes = useMemo<MapNode[]>(() => { const near = hl.length ? along(hl) : null; return nodes.filter((n) => !near || n.id === selNode || near(...toXY(n.coordinates))).map((n) => ({ node: n, locked: n.from > s.era })); }, [s.era, hl, selNode]);
+  const shownNodes = useMemo<MapNode[]>(() => { const near = hl.length ? along(hl) : beat ? along([...(keep ?? []), ...(s.modes.size < 5 ? routes.filter((r) => s.modes.has(r.mode) && isOpen(r, s.era, s.year) && !/^nr-/.test(r.id)).map((r) => r.id) : [])]) : null; return (mobile && (beat?.plan || uses('plan')) ? [] : nodes).filter((n) => !near || n.id === selNode || near(...toXY(n.coordinates))).map((n) => ({ node: n, locked: n.from > s.era })); }, [s.era, s.year, s.modes, hl, selNode, keep, beat, mobile]); // eslint-disable-line
   const unlocked = useMemo(() => new Set(routes.filter((r) => r.eraId <= s.era).map((r) => r.mode)), [s.era]);
   const canLines = s.era >= 3, latest = s.year >= YEAR1; const showLines = canLines && city && !hl.length && s.lines && s.modes.has('conventional'); const showHan = s.era === 2 && s.han;
   const rail = useLazy(showLines, railData), han = useLazy(showHan, hanShapes); const pick = useCallback((type: SelType) => (id: string) => d({ t: 'select', sel: { type, id } }), [d]);
@@ -87,22 +96,22 @@ export function StrategyMap() {
   useLayoutEffect(() => { const w = s.sweep; if (!w || !netOn || calm()) { stopYears(); setRun(null); return; } if (!net.data) return; if (begun.id !== w.id) { begun.id = w.id; begun.at = performance.now(); } const late = performance.now() - begun.at, all = w.ms + TAIL + 250; if (late > all) { setRun(null); return; } setRun({ w, end: false }); runYears(w, begun.at); const a = setTimeout(() => setRun({ w, end: true }), all - late), b = setTimeout(() => setRun(null), all - late + 600); return () => { clearTimeout(a); clearTimeout(b); stopYears(); }; }, [s.sweep, netOn, net.data]);
   const moving = !!run && !run.end, baseYear = moving ? run.w.from : s.year, on = { rail: s.modes.has('conventional'), shin: s.modes.has('shinkansen'), road: s.modes.has('expressway') };
   /** 1年ずつ進めるときの国道 */ const step = growing && !run;
-  const soon = s.era === 7 && !hl.length && s.modes.has('shinkansen');
+  /** 物語では、話に出る線だけ */ const soonIds = keep?.filter(isFuture); const soon = s.era === 7 && !hl.length && (soonIds ? soonIds.length > 0 : s.modes.has('shinkansen'));
   const markWhy = s.era <= 3 ? '' : '古代・江戸・明治で使える';
   const onNodePick = useCallback((id: string) => d({ t: 'select', sel: { type: 'node', id } }), [d]);
   const onRoutePick = useCallback((id: string) => d({ t: 'select', sel: { type: 'route', id } }), [d]);
   const onBgPick = useCallback(() => d({ t: 'select', sel: null }), [d]);
   const home = hl.length && s.cam === 'hl' ? boxOf(hl.flatMap((id) => routeById.get(id)!.coordinates)) : scaleBoxes[s.scale], f = s.focus;
-  const drawer = !!s.sel; const inset = mobile ? { top: s.era >= 3 ? (hl.length ? 236 : 166) : (hl.length ? 130 : 110), left: 8, right: 8, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 290 : 120) : 190) : 0, bottom: hl.length ? 60 : 14 };
-  return <div className={`stage${showHan ? " show-han" : ""}`}>
-    <AtlasMap label="日本の交通網の地図" routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={step ? s.year - 1 : baseYear} />}{nrOn && nr.data && step && <NRoadGrow key={s.year} data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={baseYear} grow={growing} own={moving ? undefined : old?.own} hideIn={colored && !moving ? inMetro : undefined} {...on} />}{run && net.data && <NetSweep key={run.w.id} net={net.data} nr={nrOn ? nr.data : null} w={run.w} begun={begun.at} end={run.end} {...on} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.draw} onNode={onNodePick} onRoute={onRoutePick} onBackground={onBgPick}>
+  /** 物語を読んでいるあいだは、札の場所を空ける。物語と関係のない所を押したら、ふだんの説明を開く */ const tale = !!s.story; const drawer = !!s.sel && !(tale && isTarget(beat, s.sel)); const inset = tale && !drawer ? (mobile ? { top: s.era >= 3 ? 158 : 62, left: 10, right: 10, bottom: Math.max(290, Math.min(330, innerHeight * 0.4)) + 8 } : { top: s.era >= 3 ? 176 : 100, right: f || innerWidth < 1400 ? 430 : 0, left: f ? (innerWidth < 1200 ? 20 : panel && open ? 345 : 220) : innerWidth < 1400 ? 20 : 130, bottom: 24 }) : mobile ? { top: s.era >= 3 ? (hl.length ? 236 : 166) : (hl.length ? 130 : 110), left: 8, right: 8, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 290 : 120) : 190) : 0, bottom: hl.length ? 60 : 14 };
+  return <div className={`stage${showHan ? " show-han" : ""}${tale ? ` telling${panel ? ' t-panel' : ''}${uses('scale') ? ' t-scale' : ''}${uses('grew') ? ' t-grew' : ''}${uses('zoom') ? ' t-zoom' : ''}${s.story?.id ? '' : ' t-pick'}` : ''}`}>
+    <AtlasMap label="日本の交通網の地図" near={!!beat?.pin && s.story!.done} routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={step ? s.year - 1 : baseYear} />}{nrOn && nr.data && step && <NRoadGrow key={s.year} data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={baseYear} grow={growing} own={moving ? undefined : old?.own} hideIn={colored && !moving ? inMetro : undefined} {...on} />}{run && net.data && <NetSweep key={run.w.id} net={net.data} nr={nrOn ? nr.data : null} w={run.w} begun={begun.at} end={run.end} {...on} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.draw} onNode={onNodePick} onRoute={onRoutePick} onBackground={onBgPick}>
       {colored && !moving && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && !moving && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
-      {!hl.length && (selOf('post') || (s.stations && s.era === 2 && s.modes.has('edo_road'))) && <PostLayer only={!(s.stations && s.era === 2 && s.modes.has('edo_road'))} selected={selOf('post')} onPick={pickPost} />}{growing && net.data && <NetGrow key={s.year} net={net.data} year={s.year} ms={s.grow} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} stations={s.stations} />}{netOn && net.data && s.stations && <NetStations net={net.data} year={s.year} grow={growing} hideIn={colored ? inMetro : undefined} selected={selOf('sta')} />}{!hl.length && s.stations && s.era >= 4 && s.modes.has('shinkansen') && <ShinLayer year={s.year} selected={selOf('shin')} onPick={pickShin} />}
-      {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} selected={selOf('nr')} />}
-      {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} />}{soon && <FutureNames onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
+      {!hl.length && (selOf('post') || (s.stations && s.era === 2 && s.modes.has('edo_road'))) && <PostLayer only={!(s.stations && s.era === 2 && s.modes.has('edo_road'))} selected={selOf('post')} onPick={pickPost} />}{beat?.posts && s.story!.done && s.era === 2 && <PostLayer road="tokaido" selected={selOf('post')} onPick={pickPost} />}{growing && net.data && <NetGrow key={s.year} net={net.data} year={s.year} ms={s.grow} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} stations={s.stations} />}{netOn && net.data && s.stations && <NetStations net={net.data} year={s.year} grow={growing} hideIn={colored ? inMetro : undefined} selected={selOf('sta')} />}{!hl.length && s.stations && s.era >= 4 && s.modes.has('shinkansen') && <ShinLayer year={s.year} selected={selOf('shin')} onPick={pickShin} />}
+      {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} call={uses('nr') && s.modes.size === 1 ? 17 : undefined} selected={selOf('nr')} />}
+      {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} only={soonIds} />}{beat && (beat.plan || (uses('plan') && s.story!.done)) && <PlanLayer />}{act?.k === 'sta' && <Beacon at={act.at} name={act.name} onPick={() => d({ t: 'select', sel: { type: 'sta', id: act.id } })} />}{beat?.pin && <Pin at={beat.pin.at} name={beat.pin.name} />}{soon && <FutureNames only={soonIds} onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
     </AtlasMap>
-    <EraSlider net={net.data} hint={!touched}>{s.era >= 3 && !hl.length && <Suspense fallback={null}><GrewBox net={net.data} open={grew} onOpen={openGrew} /></Suspense>}</EraSlider>
-    <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
+    <EraSlider net={net.data} hint={!touched && !tale}>{s.era >= 3 && !hl.length && <Suspense fallback={null}><GrewBox net={net.data} open={grew} onOpen={openGrew} /></Suspense>}</EraSlider>
+    <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} data-scale={id} aria-pressed={tale ? s.scale === id : zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
     {hl.length > 0 && <div className="hl-chip"><span>{s.highlightLabel}</span>{shown.some((r) => r.state === 'next') && <small>点線＝まだない</small>}<button onClick={() => { d({ t: 'clearHighlight' }); }} aria-label="絞り込みを解除"><X size={14} />解除</button></div>}
     {netOn && !net.data && <p className="net-wait" role="status">{net.failed ? <>鉄道網を読み込めなかった<button onClick={net.again}>もう一度読む</button></> : <><i />鉄道網を読み込み中</>}</p>}
     {showLines && legend && legendAt && legend.lines.length > 0 && <LineLegend key={legendAt} data={legend} box={scaleBoxes[legendAt]} selected={selOf('line')} onPick={zoomLine} mobile={mobile} />}
@@ -112,18 +121,19 @@ export function StrategyMap() {
       const openModes = modes.filter((m) => unlocked.has(m.id as TransportMode));
       const lockedModes = modes.filter((m) => !unlocked.has(m.id as TransportMode));
       const allOpenOn = openModes.every((m) => s.modes.has(m.id));
-      return <section className={`layers${open ? '' : ' shut'}`} aria-label="道">
-        <div className="layers-t"><button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>{open && !hl.length && openModes.length > 1 && <button className="layers-all" onClick={() => d({ t: 'modesAll', on: !allOpenOn })}>{allOpenOn ? 'すべて選択解除' : 'すべて選択'}</button>}</div>
-        {open && !hl.length && <><div className="layers-m">{openModes.map((m) => { const on = s.modes.has(m.id); return <button key={m.id} data-mode={m.id} aria-pressed={on} onClick={() => d({ t: 'mode', mode: m.id })}><i style={{ background: m.color }} />{m.label}</button>; })}</div>
+      return <section className={`layers${open && panel ? '' : ' shut'}${panel ? '' : keptNow.length ? ' fold' : ' fold none'}`} aria-label="道">
+        <div className="layers-t"><button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>{open && panel && !hl.length && openModes.length > 1 && <button className="layers-all" onClick={() => d({ t: 'modesAll', on: !allOpenOn })}>{allOpenOn ? 'すべて選択解除' : 'すべて選択'}</button>}</div>
+        {!panel && keptNow.length > 0 && <Suspense fallback={null}><Kept ids={keptNow} onPick={onRoutePick} /></Suspense>}
+        {open && panel && !hl.length && <><div className="layers-m">{openModes.map((m) => { const on = s.modes.has(m.id); return <button key={m.id} data-mode={m.id} aria-pressed={on} onClick={() => d({ t: 'mode', mode: m.id })}><i style={{ background: m.color }} />{m.label}</button>; })}</div>
           {lockedModes.length > 0 && <p className="layers-soon">後の時代：{lockedModes.map((m) => m.short).join('・')}</p>}
           <h3 className="layers-k">レイヤー</h3>
-          <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />{s.era === 1 ? '駅家' : s.era === 2 ? '宿場' : '駅'}</button>{!markWhy && <button aria-pressed={s.marks} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button>}{s.era === 2 && <button aria-pressed={showHan} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />藩</button>}{canLines && <button aria-pressed={s.lines} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button>}</div>
-          <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="国土地理院の、いまの道路や町名が入った地図を重ねる。通信が必要"><MapIcon size={13} />いまの地図を重ねる</button></div>
+          <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />{s.era === 1 ? '駅家' : s.era === 2 ? '宿場' : '駅'}</button>{!markWhy && <button aria-pressed={s.marks} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button>}{s.era === 2 && <button data-layer="han" aria-pressed={showHan} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />藩</button>}{canLines && <button aria-pressed={s.lines} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button>}</div>
+          <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button data-layer="gsi" aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="国土地理院の、いまの道路や町名が入った地図を重ねる。通信が必要"><MapIcon size={13} />いまの地図を重ねる</button></div>
           <p className="gsi-msg">いまの地図を読み込めなかった</p>
           {mobile && <p className="credit-m">© OpenStreetMap・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'} <button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>}</>}
       </section>;
     })()}
     <p className="credit">© OpenStreetMap contributors・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'}を加工<button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>
-    {s.sel && <Suspense fallback={null}><Drawer /></Suspense>}
+    {drawer && <Suspense fallback={null}><Drawer /></Suspense>}
   </div>;
 }
