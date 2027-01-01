@@ -1,0 +1,10 @@
+{
+  // 「さがす」の、AIの答えの中継。鍵は使わない。Cloudflare のAIを、この中継からだけ呼ぶ
+  "name": "atlas-answer",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  // 1人（1つの回線）につき、1分に8問まで
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
+  "vars": { "ORIGINS": "https://morohami.github.io", "MODEL": "@cf/google/gemma-4-26b-a4b-it" }
+}

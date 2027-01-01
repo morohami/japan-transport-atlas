@@ -1,24 +1,42 @@
-import { Search, X } from 'lucide-react';
+import { LocateFixed, Sparkles, MapPin, Search, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { find, stockUp, type Came, type Stock, type Way } from '../lib/find';
+import { askAi, hasAi, type Reply } from '../lib/answer';
+import { terrainCases } from '../data/terrainCases';
+import { address, around, find, hints, stockUp, type Came, type Found, type Snip, type Stock, type Way, type Word } from '../lib/find';
 import { useStore } from '../lib/store';
+import type { LngLat } from '../types/atlas';
 const pics = import.meta.glob('../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; const pic = (id: string) => pics[`../assets/terr/${id}.webp`];
-const km = (v: number) => (v < 1.5 ? 'すぐそば' : `約${v < 10 ? Math.round(v) : Math.round(v / 5) * 5}km先`);
-/** さがす。町や駅の名前を入れると、その町に近い話と、道や駅が来た年が出る */
+const km = (v: number) => (v < 1.5 ? 'すぐそば' : `約${v < 10 ? Math.round(v) : Math.round(v / 5) * 5}km先`); const Mark = ({ s }: { s: Snip }) => <>{s.map(([t, on], i) => (on ? <mark key={i}>{t}</mark> : t))}</>;
+/** 画面が開いてから、その項目まで送る */ const seek = (id: string, n = 0) => { const e = document.getElementById(id); if (e) e.scrollIntoView({ block: 'center' }); else if (n < 40) setTimeout(() => seek(id, n + 1), 50); };
+/** 前に探していた言葉。結果を見て戻ったとき、打ち直さずにすむ */ let last = '';
+type Near = { tea: Reply; q: string } | { wait: string } | { busy: string } | { at: string; r: Found } | { pick: { name: string; at: LngLat }[] } | { no: string };
+/** さがす。町や駅の名前（漢字・ひらがな・ローマ字）を入れると、その町に近い話と、道や駅が来た年が出る。話の中の言葉でも探せる */
 export function Find({ onClose }: { onClose: () => void }) {
-  const { d } = useStore(); const [q, setQ] = useState(''), [ime, setIme] = useState(false), [st, setSt] = useState<Stock | null>(null), [bad, setBad] = useState(false); const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
-  useEffect(() => { input.current?.focus(); let on = true; stockUp().then((x) => on && setSt(x)).catch(() => on && setBad(true)); return () => { on = false; }; }, []);
+  const { d } = useStore(); const [q, setQ] = useState(last), [st, setSt] = useState<Stock | null>(null), [bad, setBad] = useState(false), [ime, setIme] = useState(false), [near, setNear] = useState<Near | null>(null); const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), live = useRef(0);
+  useEffect(() => { input.current?.focus(); input.current?.select(); let on = true; stockUp().then((x) => on && setSt(x)).catch(() => on && setBad(true)); return () => { on = false; live.current = -1; }; }, []);
   useEffect(() => { const f = (e: PointerEvent) => { const t = e.target as Element; if (!box.current?.contains(t) && !t.closest('.top-find')) onClose(); }; addEventListener('pointerdown', f); return () => removeEventListener('pointerdown', f); }, [onClose]);
-  const text = useDeferredValue(q), r = useMemo(() => find(text, st), [text, st]); const none = !!r && !r.tales.length && !r.towns.length && !r.ways.length;
+  const type = (v: string) => { last = v; live.current++; setNear(null); setQ(v); }; const text = useDeferredValue(q), r0 = useMemo(() => find(text, st), [text, st]), r = near ? ('r' in near ? near.r : null) : r0; const only = hasAi && !near && r?.lost === 'ask'; const none = !!r && !r.tales.length && !r.towns.length && !r.ways.length && !r.words.length;
   const go = (f: () => void) => () => { f(); onClose(); };
-  const came = (c: Came) => go(() => (c.k === 'post' ? d({ t: 'jumpPost', id: c.id }) : d({ t: 'jumpSta', id: c.id, at: c.at, year: c.year, shin: c.shin })));
+  const came = (c: Came) => go(() => (c.k === 'post' ? d({ t: 'jumpPost', id: c.id }) : c.k === 'at' ? d({ t: 'place', at: c.at }) : d({ t: 'jumpSta', id: c.id, at: c.at, year: c.year, shin: c.shin })));
   const way = (w: Way) => go(() => (w.k === 'route' ? d({ t: 'jump', routeIds: [w.id], label: w.name }) : w.k === 'mark' ? d({ t: 'jumpMark', id: w.id }) : d({ t: 'jumpNr', id: w.id, y: w.y, box: w.box })));
+  const word = ({ to }: Word) => go(() => (to.k === 'cor' ? d({ t: 'pick', key: 'cor', id: to.id, tab: 'cor' }) : to.k === 'post' ? d({ t: 'jumpPost', id: to.id }) : to.k === 'story' ? d({ t: 'story', id: +to.id as 1 | 2 | 3 }) : to.k === 'fact' ? (d({ t: 'tab', tab: 'chron' }), seek('fact-' + to.id)) : d({ t: 'go', go: { k: to.k, id: to.id } })));
+  /* いまいる所も住所も、押されたときだけ調べる。いまいる所は、この端末の外へは送らない */
+  const here = () => { const n = ++live.current; setNear({ busy: 'いまいる所を調べています' }); if (!navigator.geolocation) { setNear({ no: 'この端末では、いまいる所が分からない。' }); return; } navigator.geolocation.getCurrentPosition((p) => stockUp().then((x) => n === live.current && setNear({ at: '', r: around([p.coords.longitude, p.coords.latitude], '', x) })), () => n === live.current && setNear({ no: 'いまいる所が分からなかった。町の名前を入れてみてください。' }), { timeout: 10000, maximumAge: 300000 }); };
+  const spot = (x: { name: string; at: LngLat }) => { const n = ++live.current; void stockUp().then((s) => n === live.current && setNear({ at: x.name, r: around(x.at, x.name, s) })); input.current?.focus(); };
+  const town = () => { const n = ++live.current; setNear({ busy: '住所を調べています' }); address(q).then((l) => { if (n !== live.current) return; if (l.length === 1) spot(l[0]); else setNear(l.length ? { pick: l } : { no: `「${q.trim()}」という住所は見つからない。` }); }).catch(() => n === live.current && setNear({ no: '住所を調べられなかった。通信を確かめてください。' })); };
   /* 上下の矢印で、結果のあいだを動く */
   const keys = (e: React.KeyboardEvent) => { if (e.nativeEvent.isComposing) return; if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; } const bs = [...(box.current?.querySelectorAll<HTMLElement>('.fd-r button') ?? [])], i = bs.indexOf(document.activeElement as HTMLElement); if (e.key === 'ArrowDown') { e.preventDefault(); bs[Math.min(bs.length - 1, i + 1)]?.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) bs[i - 1].focus(); else input.current?.focus(); } else if (e.key === 'Enter' && document.activeElement === input.current) { e.preventDefault(); bs[0]?.click(); } };
+  /* AIが答えられなかったら、検索で少しだけ合った話を代わりに */ const shown = (v: Reply) => (v.shut || r0?.lost !== 'ask' ? (r0?.tales ?? []).slice(0, 3).map((x) => x.id) : []);
+  const tea = () => { const n = ++live.current, t = q.trim(); setNear({ wait: t }); void askAi(t, hints(r0)).then((r) => { if (n !== live.current) return; if (r.scenes.length) { d({ t: 'tour', q: t, a: r.a, loose: r.loose, scenes: r.scenes }); onClose(); } else setNear({ tea: r, q: t }); }); };
+  const host = <button className="fd-a fd-ai" onClick={tea}><Sparkles size={16} />AIが地図で答える</button>;
+  const ask = <button className="fd-a" onClick={town}><MapPin size={16} />「{q.trim()}」を住所で探す</button>;
   return <div className="fd" role="dialog" aria-label="さがす" ref={box} onKeyDown={keys}>
-    <div className="fd-i"><Search size={18} aria-hidden /><input ref={input} type="text" enterKeyHint="search" autoComplete="off" value={q} placeholder="自分の町や駅の名前" aria-label="町、駅、峠、川、道の名前" onChange={(e) => setQ(e.target.value)} onCompositionStart={() => setIme(true)} onCompositionEnd={() => setIme(false)} /><button onClick={onClose} aria-label="閉じる"><X size={18} /></button></div>
-    <div className="fd-r" aria-live="polite">{!r ? <p className="fd-eg">{['三島', '長浜', '親不知', '国道17号'].map((x) => <button key={x} onClick={() => { setQ(x); input.current?.focus(); }}>{x}</button>)}</p> : none ? (!ime && <p className="fd-no">{st || bad ? '見つからない。漢字で、町か駅の名前だけを入れてみてください。' : '読み込み中…'}</p>) : <>
-      {!!r.tales.length && <ol className="fd-t">{r.tales.map((t) => <li key={t.id}><button onClick={go(() => d({ t: 'pick', key: 'terr', id: t.id, tab: 'terr' }))}><img src={pic(t.id)} alt="" /><span><small>{t.name}{t.km !== undefined && <i>{km(t.km)}</i>}</small><b>{t.headline}</b></span></button></li>)}</ol>}
+    <div className="fd-i"><Search size={18} aria-hidden /><input ref={input} type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="off" spellCheck={false} value={q} placeholder="町、駅、峠、気になる言葉" aria-label="町、駅、峠、川、道の名前や、話に出てくる言葉" onChange={(e) => type(e.target.value)} onCompositionStart={() => setIme(true)} onCompositionEnd={() => setIme(false)} /><button onClick={onClose} aria-label="閉じる"><X size={18} /></button></div>
+    <div className="fd-r" aria-live="polite">{near && ('wait' in near || 'tea' in near) ? <div className="fd-tea"><div>{'wait' in near ? <p className="fd-dots" aria-label="答えを作っている"><i /><i /><i /></p> : <p>{near.tea.a}</p>}</div>{'tea' in near && !!shown(near.tea).length && <ol className="fd-t">{shown(near.tea).flatMap((x) => terrainCases.find((c) => c.id === x) ?? []).map((c) => <li key={c.id}><button onClick={go(() => d({ t: 'pick', key: 'terr', id: c.id, tab: 'terr' }))}><img src={pic(c.id)} alt="" /><span><small>{c.name}</small><b>{c.headline}</b></span></button></li>)}</ol>}</div> : near && 'busy' in near ? <p className="fd-no">{near.busy}…</p> : near && 'no' in near ? <p className="fd-no">{near.no}</p> : near && 'pick' in near ? <ul className="fd-w">{near.pick.map((x) => <li key={x.name}><button onClick={() => spot(x)}><b>{x.name}</b></button></li>)}</ul>
+      : !r ? <p className="fd-eg"><button className="fd-me" onClick={here}><LocateFixed size={15} />いまいる所の近く</button>{['三島', '親不知', '国道17号', '紫式部'].map((x) => <button key={x} onClick={() => { type(x); input.current?.focus(); }}>{x}</button>)}</p> : none ? (!ime && (st || bad) ? <>{hasAi && r?.lost && host}{q.trim().length > 1 && (r?.loose || !hasAi) && ask}</> : !ime && <p className="fd-no">読み込み中…</p>) : <>
+      {!!r.tales.length && !only && <ol className="fd-t">{r.tales.map((t) => <li key={t.id}><button onClick={go(() => d({ t: 'pick', key: 'terr', id: t.id, tab: 'terr' }))}><img src={pic(t.id)} alt="" /><span><small>{t.name}{t.km !== undefined && <i>{km(t.km)}</i>}</small><b>{t.headline}</b>{t.snip && <q><Mark s={t.snip} /></q>}</span></button></li>)}</ol>}
       {!!r.towns.length && <ul className="fd-p">{r.towns.map((t) => <li key={t.key}><b>{t.name}<small>{t.where}</small></b><span>{t.came.map((c) => <button key={c.label} onClick={came(c)}>{c.label}</button>)}</span></li>)}</ul>}
-      {!!r.ways.length && <ul className="fd-w">{r.ways.map((w) => <li key={w.key}><button onClick={way(w)}><b>{w.name}</b><small>{w.sub}</small></button></li>)}</ul>}</>}</div></div>;
+      {!!r.ways.length && <ul className="fd-w">{r.ways.map((w) => <li key={w.key}><button onClick={way(w)}><b>{w.name}</b><small>{w.sub}</small></button></li>)}</ul>}
+      {!!r.words.length && <ul className="fd-w fd-s">{r.words.map((w) => <li key={w.key}><button onClick={word(w)}><b>{w.name}<small>{w.kind}</small></b><q><Mark s={w.snip} /></q></button></li>)}</ul>}
+      {!near && hasAi && r.lost && !ime && host}{!near && r.loose && !ime && ask}</>}</div></div>;
 }
