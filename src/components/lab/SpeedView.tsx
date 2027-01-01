@@ -13,8 +13,8 @@ const say = (h0: number, h = Math.round(h0 * 60) / 60): string => (h >= 47.5 ? `
 /** リニアは、所要時間が名古屋まで40分、大阪まで67分。距離は286kmと438km */ const NGO = { t: 40 / 67, km: 286 / 438 };
 /** 時間の割合から、道のりの割合を出す */ const along = (s: Speed, f: number) => (s.id !== 'linear' ? f : f < NGO.t ? (f / NGO.t) * NGO.km : NGO.km + ((f - NGO.t) / (1 - NGO.t)) * (1 - NGO.km));
 /** それぞれが実際に通る線。to は線の終点より手前で着くとき */
-const way: Record<string, { r: string[]; to?: number }> = { walk: { r: ['edo-tokaido'] }, tsugi: { r: ['edo-tokaido'] }, machi: { r: ['edo-tokaido', 'edo-kyokaido'] }, taru: { r: ['edo-higaki'] }, shinshu: { r: ['edo-higaki'] }, rail1889: { r: ['rl-tokaido'] }, rail1912: { r: ['rl-tokaido'] }, src: { r: ['rl-tokaido'], to: 556 / 589 }, shin1964: { r: ['sk-tokaido'] }, shin2020: { r: ['sk-tokaido'] }, linear: { r: ['sk-linear', 'sk-linear-2'] } };
-export const speedName: Record<string, string> = { walk: '歩く旅人', tsugi: '継飛脚', machi: '町飛脚の急ぎ便', taru: '樽廻船', shinshu: '新酒番船', rail1889: '1889年の列車', rail1912: '1912年の特急', src: '貨物電車', shin1964: '1964年の新幹線', shin2020: '2020年の新幹線', linear: 'リニア' };
+const way: Record<string, { r: string[]; to?: number }> = { walk: { r: ['edo-tokaido'] }, tsugi: { r: ['edo-tokaido'] }, machi: { r: ['edo-tokaido', 'edo-kyokaido'] }, taru: { r: ['edo-higaki'] }, shinshu: { r: ['edo-higaki'] }, rail1889: { r: ['rl-tokaido'] }, rail1912: { r: ['rl-tokaido'] }, truck1959: { r: ['nr-1'] }, truck1986: { r: ['ex-tomei', 'ex-meishin'] }, src: { r: ['rl-tokaido'], to: 556 / 589 }, shin1964: { r: ['sk-tokaido'] }, shin2020: { r: ['sk-tokaido'] }, linear: { r: ['sk-linear', 'sk-linear-2'] } };
+export const speedName: Record<string, string> = { walk: '歩く旅人', tsugi: '継飛脚', machi: '町飛脚の急ぎ便', taru: '樽廻船', shinshu: '新酒番船', rail1889: '1889年の列車', rail1912: '1912年の特急', truck1959: '1959年のトラック', truck1986: '1986年のトラック', src: '貨物電車', shin1964: '1964年の新幹線', shin2020: '2020年の新幹線', linear: 'リニア' };
 const byId = Object.fromEntries(speeds.map((s) => [s.id, s])) as Record<string, Speed>; const order = [...speeds].sort((a, b) => b.max - a.max || b.min - a.min);
 /** よくできた組み合わせ。押すと2つが入れ替わる */
 export const pairs: { ab: [string, string]; t: string; p: string; ids: SourceId[] }[] = [
@@ -39,7 +39,7 @@ function where(s: Speed, f: number): string {
 const times = (r: number) => (r >= 100 ? String(Math.round(r / 10) * 10) : r >= 10 ? String(Math.round(r)) : r.toFixed(1).replace(/\.0$/, ''));
 const BOX = [...toXY([134.75, 36.25]), ...toXY([140.35, 33.35])]; const rp = (() => { const m = relief.national; const [x, y] = toXY([m.west, m.north]), [x2, y2] = toXY([m.east, m.south]); return { x, y, width: x2 - x, height: y2 - y }; })();
 /** 上の段は江戸の15日、下の段は明治からあとの24時間。1本の目盛りに並べると、新幹線は2pxにしかならない */
-const DAYS = 15, onFoot = (s: Speed) => !/^(rail|src|shin\d|linear)/.test(s.id);
+const DAYS = 15, onFoot = (s: Speed) => s.year === '江戸時代';
 export function SpeedView() {
   const { s: st, d } = useStore(); const pick = st.pick.pair.split('|') as [string, string]; const same = byId[pick[0]].max === byId[pick[1]].max;
   const [slow, fast] = byId[pick[0]].max >= byId[pick[1]].max ? [byId[pick[0]], byId[pick[1]]] : [byId[pick[1]], byId[pick[0]]];

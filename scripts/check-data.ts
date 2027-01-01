@@ -9,7 +9,7 @@ const err: string[] = []; const T = new Set(techTree.map((t) => t.id)), C = new 
 const S = (ids: readonly string[], w: string) => ids.forEach((i) => sourceById.has(i) || err.push(`${w}: 不明な出典 ${i}`));
 const P = (c: readonly number[], w: string) => { if (!(c[0] > 122 && c[0] < 154 && c[1] > 20 && c[1] < 46)) err.push(`${w}: 座標が日本の外 ${c}`); };
 const uniq = (ids: string[], w: string) => { if (new Set(ids).size !== ids.length) err.push(`${w}: ID重複`); };
-uniq(routes.map((r) => r.id), 'routes'); uniq(nodes.map((r) => r.id), 'nodes'); if (sources.length !== 650) err.push('出典が650件でない');
+uniq(routes.map((r) => r.id), 'routes'); uniq(nodes.map((r) => r.id), 'nodes'); if (sources.length !== 661) err.push('出典が661件でない');
 for (const [k, v] of Object.entries(places)) P(v, k);
 for (const r of routes) { S(r.sourceIds, r.id); r.coordinates.forEach((c) => P(c, r.id)); if (r.coordinates.length < 2) err.push(r.id + ' 点不足'); if (!r.problemSolved || !r.historicalSignificance) err.push(r.id + ' 説明なし'); r.requiredTechIds.forEach((t) => T.has(t) || err.push(`${r.id}: ${t}`)); r.requiredCivicIds.forEach((t) => C.has(t) || err.push(`${r.id}: ${t}`)); }
 for (const n of nodes) { S(n.sourceIds, n.id); P(n.coordinates, n.id); if (!n.what || !n.say || !n.sourceIds.length) err.push(n.id + ' 説明か出典がない'); if (n.terr && !terrainCases.some((b) => b.id === n.terr)) err.push(n.id + ' 地形の飛び先がない'); }
