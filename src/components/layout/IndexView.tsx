@@ -1,52 +1,51 @@
-import { useState, type ReactNode } from 'react';
-import { civicsTree } from '../../data/civicsTree';
-import { corridors } from '../../data/corridors';
-import { eras } from '../../data/eras';
-import { facts } from '../../data/generated';
-import { modeById } from '../../data/modes';
-import { routeById } from '../../data/routes';
-import { sources } from '../../data/sources';
-import { techTree } from '../../data/techTree';
-import { landPath, routePath, toXY } from '../../lib/geo';
+import { ArrowRight, BookImage, GitFork, Map as MapIcon, Mountain, Play, Route as RouteIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { tales } from '../../data/tale';
 import { useStore, type Tab } from '../../lib/store';
 import type { EraId } from '../../types/atlas';
-import { terrainTops } from '../lab/terrainTops';
-import { reliefOf } from '../lab/TerrainCase';
-import { chapters, sheets } from '../../data/zukan';
-import { parts, scenes } from '../../data/hiza';
-import { openScene } from '../lab/roads';
-import { pairs } from '../lab/SpeedView';
-import { nroadData } from '../../lib/nroads';
-import { useLazy } from '../map/Overlays';
-import { journeys } from '../../data/journeys';
-import { tales } from '../../data/tale';
-import { FirstTale, NextTale } from './FirstTale';
-const [x0, y0] = toXY([129.2, 45.7]), [x1, y1] = toXY([146.2, 30.9]); const VB = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
-const line = corridors.map((c) => c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air' && (r.mode !== 'sea_route' || c.id === 'setouchi') && r.eraId !== 5).map((r) => ({ id: r.id, d: routePath(r), c: modeById[r.mode].ink })));
-const small = (s: string) => s.replace(/（.*/, '');
-/** 番号から国道を引く。開いたときに読む */
-function NRoadIndex() {
-  const { d } = useStore(); const [open, set] = useState(false); const { data, failed, again } = useLazy(open, nroadData);
-  return <details className="ix-nr" onToggle={(e) => set(e.currentTarget.open)}><summary>国道を番号で選ぶ</summary>{data ? <p>{data.list.map((r) => <button key={r.n} title={`${r.from}→${r.to}`} onClick={() => d({ t: 'jumpNr', id: String(r.n), y: r.y, box: r.box })}>{r.n}</button>)}</p> : <p>{failed ? <button onClick={again}>読み込めなかった。もう一度読む</button> : '読み込み中'}</p>}</details>;
-}
-/** 全体の目次。どの項目も、その中身へ直接飛ぶ */
+import { Ask } from '../lab/Reading';
+import { seen } from '../lab/roads';
+import { IndexMap, JP, Lines, near, still, stuff, Tag, TK, useTurn, type Box, type XY } from './indexMap';
+import { toXY } from '../../lib/geo';
+import './index-view.css';
+const arts = import.meta.glob(['../../assets/art/tokaido-from.webp', '../../assets/art/tokaido-from-l.webp', '../../assets/art/tokaido-10.webp', '../../assets/art/tokaido-24.webp', '../../assets/art/tokaido-42.webp', '../../assets/art/tokaido-53.webp'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>, art = (n: string | number) => arts[`../../assets/art/tokaido-${n}.webp`];
+type Key = 'first' | 'map' | 'terr' | 'cor' | 'tree' | 'zukan';
+const keys: Key[] = ['first', 'map', 'terr', 'cor', 'tree', 'zukan'];
+const info: Record<Exclude<Key, 'first'>, [string, string, typeof MapIcon]> = { map: ['地図', 'いつ、どこに道ができたか', MapIcon], terr: ['地形', '川・山・海を、どう越えたか', Mountain], cor: ['道筋', '1本の道を、昔からいままで', RouteIcon], tree: ['技術と制度', '何ができて、誰が決めたか', GitFork], zukan: ['コラム', 'ひとつの問いを、読む', BookImage] };
+const dots = ['#6db3ff', '#ffb35c', '#5fe0d0', '#ff9ec4'], pace: Partial<Record<Key, number>> = { map: 1500, cor: 1900, tree: 1900, zukan: 3000 };
+const phone = () => matchMedia('(max-width:860px)').matches, touch = () => !matchMedia('(hover:hover)').matches;
+/** 目次。日本地図がメニューになっていて、項目にさわると、地図がその中身に変わる。地図の上のものを押すと、そこへ直接飛ぶ */
 export function IndexView() {
-  const { d } = useStore(); const go = (tab: Tab) => d({ t: 'tab', tab });
-  const Row = ({ n, tab, name, by, q, children }: { n: number; tab: Tab; name: string; /** 右に並ぶものを、何で選ぶか */ by: string; q: string; children: ReactNode }) => <section className="ix-row"><p className="ix-n" aria-hidden>{n}</p><header><h3><button onClick={() => go(tab)}>{name}</button></h3><p>{q}</p></header><div className="ix-in"><p className="ix-by">{by}</p>{children}</div></section>;
-  const chron = (id: number) => { go('chron'); /* 年表の画面は開くときに読む。出るまで待ってから動かす */ let n = 0; const seek = () => { const e = document.getElementById('age-' + id); if (e) e.scrollIntoView(); else if (n++ < 100) setTimeout(seek, 60); }; setTimeout(seek, 60); };
-  return <div className="ix"><svg width={0} height={0} aria-hidden className="cor-defs"><defs><path id="ix-land" d={landPath} /></defs></svg>
-    <header className="ix-h"><h2>目次</h2><p>古代の官道から、いまの新幹線・高速道路・空港まで。どの項目からでも読める。</p></header>
-    <FirstTale /><NextTale />
-    <Row n={1} tab="map" name="地図" by="時代を選ぶ" q="いつ、どこに道と線路ができたか。年を動かすと、線が駅の順に延びる。"><ol className="ix-eras">{eras.map((e) => <li key={e.id}><button onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: e.id as EraId }); go('map'); }}><b>{e.short}</b><span>{e.periodLabel}</span></button></li>)}</ol><p className="ix-l ix-film"><button onClick={() => d({ t: 'film' })}>タイムラプス<small>明治から未来まで、線路と高速道路が延びる</small></button></p><NRoadIndex /></Row>
-    <Row n={2} tab="terr" name="地形" by="場所を選ぶ" q="川の流れをどう変え、山と海をどう越えたか。港と国境は、なぜそこなのか。">{terrainTops.map(([top, gs]) => <section key={top} className="ix-top"><h4>{top}</h4><dl className="ix-dl">{gs.map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((x) => <button key={x.id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id, tab: 'terr' })}>{x.name}</button>)}</dd></div>)}</dl></section>)}</Row>
-    <Row n={3} tab="cor" name="道筋" by="道筋を選ぶ" q="1本の道をたどる。時代ごとに何が通り、途中に何があり、どれだけ速くなったか。"><ul className="ix-cor">{corridors.map((c, i) => <li key={c.id}><button onClick={() => d({ t: 'pick', key: 'cor', id: c.id, tab: 'cor' })}><svg viewBox={VB} aria-hidden><use href="#ix-land" />{line[i].map((l) => <path key={l.id} d={l.d} />)}</svg><b>{small(c.name)}</b></button></li>)}</ul>
-      <section className="ix-top"><h4>宿場</h4><p className="ix-l">{journeys.map((t) => <button key={t.id} onClick={() => d({ t: 'pick', key: 'trip', id: t.id, tab: 'sta' })}>{t.name}<small>{t.from}→{t.to}</small></button>)}</p></section>
-      <section className="ix-top"><h4>膝栗毛</h4><p className="ix-by">『東海道中膝栗毛』の{scenes.length}場面。弥次さん喜多さんと江戸から大坂へ</p><p className="ix-l">{parts.map((p) => <button key={p.id} onClick={() => { openScene(scenes.findIndex((x) => x.part === p.id)); d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' }); }}>{p.name}<small>{scenes.filter((x) => x.part === p.id).length}</small></button>)}</p></section>
-      <section className="ix-top"><h4>速さ</h4><p className="ix-l">{pairs.map((p) => <button key={p.t} onClick={() => d({ t: 'pick', key: 'pair', id: p.ab.join('|'), tab: 'speed' })}>{p.t}</button>)}</p></section></Row>
-    <Row n={4} tab="tree" name="技術と制度" by="項目を選ぶ" q="何ができるようになり、誰が決めたから、次の道が開いたか。"><dl className="ix-dl">{([['技術', techTree], ['制度', civicsTree]] as const).map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((n) => <button key={n.id} onClick={() => d({ t: 'go', go: { k: 'tree', id: n.id } })}>{small(n.name)}</button>)}</dd></div>)}</dl></Row>
-    <Row n={5} tab="zukan" name="コラム" by="問いを選ぶ" q="道は、地形と町をどうしたか。ひとつの問いを、絵と短い文で読む。"><button className="ix-zk" aria-label="コラムの一覧を開く" onClick={() => go('zukan')}><span aria-hidden>{sheets.map((x) => <img key={x.id} src={reliefOf(x.id)} alt="" />)}</span></button><dl className="ix-dl">{chapters.map(([t, l]) => <div key={t}><dt>{t}</dt><dd>{l.map((x) => <button key={x.id} onClick={() => d({ t: 'read', id: x.id })}>{x.q}</button>)}</dd></div>)}<div><dt>町をよける</dt><dd><button onClick={() => d({ t: 'tale', step: 0, id: 'yamanote' })}>{tales.yamanote.open.title}</button></dd></div></dl></Row>
-    <h2 className="ix-sub">調べる</h2>
-    <Row n={6} tab="chron" name="年表" by="時代を選ぶ" q="路線と施設の、年・長さ・役わり。"><p className="ix-l">{eras.slice(0, 6).map((e) => <button key={e.id} onClick={() => chron(e.id)}>{e.short}<small>{facts.filter((f) => f.eraId === e.id && f.sourceIds.length).length}</small></button>)}</p></Row>
-    <Row n={7} tab="src" name="出典" by="資料を見る" q="数字と名前を確かめた資料。"><p className="ix-l"><button onClick={() => go('src')}>{sources.length}件の一覧</button></p></Row>
-  </div>;
+  const { d } = useStore(), x = stuff(), [k, setK] = useState<Key>('first'), [i, setI] = useState(0), [hold, setHold] = useState(false), [auto, setAuto] = useState(true), small = phone();
+  const list: readonly { id: string | number; name: string; sub: string }[] = k === 'map' ? x.eras : k === 'terr' ? x.spots : k === 'cor' ? x.cor : k === 'tree' ? x.tech : k === 'zukan' ? x.asks : [];
+  const show = useCallback((n: Key) => { setK(n); setI(n === 'terr' ? -1 : 0); setHold(false); }, []), look = (n: Key) => { setAuto(false); if (n !== k) show(n); };
+  /* ななめに通りすぎただけでは替えない */ const wait = useRef(0), aim = (n: Key) => ({ onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType !== 'mouse') return; clearTimeout(wait.current); wait.current = window.setTimeout(() => look(n), 110); }, onPointerLeave: () => clearTimeout(wait.current), onFocus: (e: React.FocusEvent) => { if (e.currentTarget.matches(':focus-visible')) look(n); } }); useEffect(() => () => clearTimeout(wait.current), []);
+  useTurn(k === 'terr' ? 1 : list.length, pace[k] ?? 9e6, hold, setI);
+  /* さわるまでは、項目を順に見せていく */ useEffect(() => { if (!auto || hold || still()) return; const t = setTimeout(() => show(keys[(keys.indexOf(k) + 1) % keys.length]), k === 'map' ? 11500 : 8000); return () => clearTimeout(t); }, [auto, hold, k, show]);
+  const tale = () => d({ t: 'tale', step: 0, id: 'tokaido' }), go = (tab: Tab) => { if (tab === 'map') d({ t: 'clearHighlight' }); d({ t: 'tab', tab }); };
+  /** いま地図に出ているものを開く */
+  const open = (n = i) => { const it = list[n]; if (k === 'first') return tale(); if (!it) return go(k); const id = String(it.id);
+    if (k === 'map') { d({ t: 'clearHighlight' }); d({ t: 'era', era: it.id as EraId }); d({ t: 'tab', tab: 'map' }); } else if (k === 'terr') d({ t: 'pick', key: 'terr', id, tab: 'terr' }); else if (k === 'cor') d({ t: 'pick', key: 'cor', id, tab: 'cor' }); else if (k === 'tree') d({ t: 'go', go: { k: 'tree', id } }); else d(x.asks[n].go); };
+  const post = (n: number) => { seen.set('tokaido', n); d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' }); };
+  /* 地図の上で、いちばん近い点を選ぶ。指のときは、1度目で名前が出て、名前を押すと開く */
+  const pts = k === 'terr' ? x.spots : k === 'zukan' ? x.asks : null, on = (n: number) => { setI(n); setHold(true); setAuto(false); };
+  const at = (p: XY, u: number) => { if (!pts) return; const n = near(pts, p, u, 26); if (n >= 0) { if (n !== i || !hold) on(n); } else if (hold) { setHold(false); if (k === 'terr') setI(-1); } };
+  const tap = (p: XY, u: number) => { if (!pts) return; const n = near(pts, p, u, touch() ? 34 : 26); if (n >= 0) { if (touch()) on(n); else open(n); } };
+  const out = () => { if (touch()) return; setHold(false); if (k === 'terr') setI(-1); };
+  const base = x.cor.flatMap((c) => c.lines), it = list[i]; let box: Box = JP, body: ReactNode = null, name: ReactNode = it?.name ?? '', sub = it?.sub ?? '';
+  if (k === 'first') { box = TK; name = '東海道'; sub = '495.5km、53の宿場'; const w = small ? 78 : 156, h = w * 0.655, gap = small ? 22 : 54; body = <><Lines l={[x.tokaido]} c="#1d1600" cls="under" /><Lines l={[x.tokaido]} c="#ffc43d" cls="main" />
+    {x.prints.filter((p) => !small || p.n === 10 || p.n === 42).map((p) => { const cx = p.dx * w, top = p.dy < 0 ? -gap - h : gap; return <g key={p.n} className="mk-print" transform={`translate(${p.at[0]},${p.at[1]})`} role="button" tabIndex={0} aria-label={`${p.name}の絵と宿場を開く`} onClick={() => post(p.i)} onKeyDown={(e) => { if (e.key === 'Enter') post(p.i); }}><g className="mk-u"><line y2={p.dy * gap} x2={cx * 0.5} /><circle r={4.5} /><g className="mk-pic"><rect x={cx - w / 2 - 4} y={top - 4} width={w + 8} height={h + (small ? 8 : 30)} rx={2} /><image href={art(p.n)} x={cx - w / 2} y={top} width={w} height={h} preserveAspectRatio="xMidYMid slice" />{!small && <text x={cx} y={top + h + 18} textAnchor="middle">{p.name}</text>}</g></g></g>; })}
+    {!still() && <circle className="mk-run" r={1.7}><animateMotion path={x.tokaido.d} dur="7s" repeatCount="indefinite" /></circle>}<Tag at={toXY([139.7744, 35.6838]) as XY} big side="t">東京</Tag><Tag at={toXY([135.7745, 35.0093]) as XY} big side="t">京都</Tag></>; }
+  if (k === 'map') body = x.eras.slice(0, i + 1).map((e, j) => <Lines key={e.id} l={e.lines} cls={`draw${j < i ? ' past' : ''}`} />);
+  if (k === 'terr') body = <>{x.spots.map((p, j) => <g key={p.id} className="mk-pin" style={{ animationDelay: `${j * 9}ms` }} transform={`translate(${p.at[0]},${p.at[1]})`}><g className="mk-u"><circle r={5} style={{ fill: dots[p.i] }} /></g></g>)}{i >= 0 && it && <g className="mk-here" transform={`translate(${x.spots[i].at[0]},${x.spots[i].at[1]})`}><g className="mk-u"><circle r={11} /></g></g>}</>;
+  if (k === 'cor') body = <><Lines l={base} c="#dcebf5" cls="thin" /><Lines key={i} l={x.cor[i].lines} c="#ffc43d" cls="main draw" />{x.cor.map((c, j) => <g key={c.id} className="mk-hit" onPointerEnter={(e) => e.pointerType === 'mouse' && on(j)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)} onClick={() => (touch() ? on(j) : open(j))}>{c.lines.map((l) => <path key={l.id} d={l.d} />)}</g>)}</>;
+  if (k === 'tree') body = <><Lines l={base} c="#dcebf5" cls="thin" /><Lines key={i} l={x.tech[i].lines} cls="main draw" /></>;
+  if (k === 'zukan') { name = it && <Ask q={it.name} />; body = <>{x.asks.map((p, j) => <g key={p.id} className={`mk-ask${j === i ? ' on' : ''}`} transform={`translate(${p.at[0]},${p.at[1]})`}><g className="mk-u"><circle className="h" r={18} /><circle r={j === i ? 10 : 6} /></g></g>)}</>; }
+  const [a, b] = tales.tokaido.open.title.split('、');
+  return <div className={`mk at-${k}`}><IndexMap box={box} inset={small ? [6, 10, 6, 10] : [430, 20, 20, k === 'map' ? 92 : 20]} onAt={at} onOut={out} onTap={tap}><g key={k} className="mk-in">{body}</g></IndexMap>
+    {it || k === 'first' ? <button className={`mk-cap${k === 'zukan' ? ' ask' : ''}`} onClick={() => open()} onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={out}><span key={k + i}><strong>{name}</strong><small>{sub}<ArrowRight size={18} /></small></span></button> : <ul className="mk-key">{['川', '山', '海路', '港'].map((t, j) => <li key={t}><i style={{ background: dots[j] }} />{t}</li>)}</ul>}
+    {k === 'map' && !small && <div className="mk-eras" onPointerLeave={() => setHold(false)}>{x.eras.map((e, j) => <button key={e.id} className={j === i ? 'on' : j < i ? 'past' : undefined} onPointerEnter={(v) => v.pointerType === 'mouse' && on(j)} onFocus={(v) => v.currentTarget.matches(':focus-visible') && on(j)} onClick={() => open(j)}>{e.name}</button>)}<button className="film" onClick={() => d({ t: 'film' })}><Play size={15} fill="currentColor" />タイムラプス</button></div>}
+    <nav className="mk-m" aria-label="目次"><button className={`mk-first${k === 'first' ? ' on' : ''}`} {...aim('first')} onClick={tale}><img src={art('from-l')} alt="" /><small>はじめの1話</small><strong>{a}、<br />{b}</strong><em>読んでみる<ArrowRight size={18} /></em></button>
+      {keys.slice(1).map((n) => { const [l, by, I] = info[n as 'map']; return <button key={n} className={`mk-i${n === k ? ' on' : ''}`} {...aim(n)} onClick={() => go(n as Tab)}><I size={26} /><span><strong>{l}</strong><small>{by}</small></span><ArrowRight size={20} className="ar" /></button>; })}
+      <p><button onClick={() => go('chron')}>年表</button><button onClick={() => go('src')}>出典</button><cite>絵：歌川広重「東海道五拾三次」</cite></p></nav></div>;
 }

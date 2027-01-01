@@ -6,7 +6,7 @@ import type { Scene } from './scenes';
 export interface Column { /** 「col:yamanote」など */ src: string; title: string; /** 名前や短い説明。探すときに題と同じに扱う */ also: string; /** 題で見つかったときに、下に出す一文 */ say: string; lines: string[]; scenes: Scene[]; to: { k: 'tale' | 'sheet'; id: string } }
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : s + '。'), text = (s: string) => s.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1'), parts = (s: string) => s.split(/(?<=。)(?!」)/).map((x) => x.trim()).filter(Boolean);
 /** 読む文だけにする。「〜を押すと」のような、地図の使い方の文は外す */
-const told = (x: TaleStep) => x.text.flatMap(parts).filter((s) => !/\{\{|読み進め|棒を|下の図|地図の上で|時代を選|同じやり方|光っているのは|^ここには、|^上が技術|^点線は/.test(s)).map(text);
+const told = (x: TaleStep) => x.text.flatMap(parts).filter((s) => !/\{\{|読み進め|棒を|下の図|地図の上で|立体で見たところ|さっきの|線を押すと|通る町が出る|時代を選|同じやり方|光っているのは|^ここには、|^上が技術|^点線は/.test(s)).map(text);
 const taleCol = (t: TaleDef): Column => {
   const src = 'col:' + t.id, title = t.open.title, route = towns.find((x) => x.tale?.id === t.id)?.tale?.route;
   const scenes = t.steps.flatMap((x, n): Scene[] => { const l = told(x), lines = [...new Set([...(x.keep ?? []), ...(x.line ? [x.line] : []), ...(route ? [route] : [])])]; return l.length && lines.length ? [{ key: `${src}:${n}`, src, name: title, year: x.when, what: x.head ? stop(x.head) : l[0], effect: (x.head ? l : l.slice(1)).join(''), lines, box: x.box ?? t.box, go: { k: 'tale', id: t.id, n, say: 'このコラムを読む' } }] : []; });

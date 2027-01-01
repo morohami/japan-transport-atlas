@@ -7,7 +7,7 @@ import { modeById } from '../../data/modes';
 import { routeById } from '../../data/routes';
 import { boxOf } from '../../lib/geo';
 import { since } from '../../lib/net';
-import { useStore } from '../../lib/store';
+import { telling, useStore } from '../../lib/store';
 import type { Route } from '../../types/atlas';
 import { AtlasMap, Pin, type MapRoute } from '../map/AtlasMap';
 import { Rich, Sources } from '../Rich';
@@ -25,6 +25,7 @@ export function CorridorView() {
   const { s, d } = useStore(); const list: readonly C[] = corridors; const c = list.find((x) => x.id === s.pick.cor) ?? list[0]; const rs = useMemo(() => linesOf(c), [c]);
   const by = useMemo(() => ages.map(([, ok]) => rs.filter((r) => ok(r.eraId))), [rs]); const [want, setWant] = useState(kept); const first = Math.max(0, by.findIndex((l) => l.length)); const i = want ?? first; const [play, setPlay] = useState(false); const set = (n: number) => { kept = n; setWant(n); };
   useEffect(() => { setPlay(false); }, [c.id]);
+  /* 横の話が呼んだ時代を重ねる */ const told = telling(s); useEffect(() => { if (told) { setPlay(false); set(+s.taleAt); } }, [told, s.taleAt]);
   useEffect(() => { if (!play) return; const n = by.findIndex((l, j) => j > i && l.length); if (n < 0) { setPlay(false); return; } const t = setTimeout(() => set(n), 2200); return () => clearTimeout(t); }, [play, i, by]);
   const routes = useMemo<MapRoute[]>(() => [...by.slice(0, i).flat().map((route) => ({ route, state: 'ghost' as const })), ...[...by[i]].sort((a, b) => (since[a.id] ?? 0) - (since[b.id] ?? 0)).map((route, n) => ({ route, state: 'hl' as const, /* 開いた順に */ wait: n * Math.min(300, 1800 / by[i].length) }))], [by, i]);
   const hard = useMemo(() => { const own = new Set(landOf(rs).filter((r) => r.mode !== 'river_boat').map((r) => r.id)); return terrainCases.filter((b) => ['river', 'pass', 'strait', 'crossing'].includes(b.type) && b.steps.some((x) => x.routeIds.some((r) => own.has(r)))); }, [rs]); const pins = hard.flatMap((b) => (b.pass ? [{ name: b.pass.name, at: b.pass.at }] : b.pins.slice(0, 1)).map((p) => ({ ...p, id: b.id })));

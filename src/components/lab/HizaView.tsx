@@ -4,7 +4,7 @@ import { parts, scenes as raw, sourcesOf, type Scene } from '../../data/hiza';
 import { journeys } from '../../data/journeys';
 import { postArt } from '../../data/postArt';
 import { boxOf, roadShape, toXY, type Box } from '../../lib/geo';
-import { useStore } from '../../lib/store';
+import { telling, useStore } from '../../lib/store';
 import type { LngLat } from '../../types/atlas';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
 import { PostPicture } from '../PostArt';
@@ -29,8 +29,9 @@ const walked = (() => {
 const whole = boxOf(dots.map((p) => p.at));
 const wide = 0.15; const boxAt = ([x, y]: LngLat): Box => [x - wide * 1.2, y - wide, x + wide * 1.2, y + wide];
 export function HizaView() {
-  const { d } = useStore(); const [i, set] = useState(Math.min(seen.get('hiza') ?? 0, last)); const card = useRef<HTMLElement>(null), strip = useRef<HTMLDivElement>(null);
+  const { s: st, d } = useStore(); const [i, set] = useState(Math.min(seen.get('hiza') ?? 0, last)); const card = useRef<HTMLElement>(null), strip = useRef<HTMLDivElement>(null);
   const s: Scene = scenes[i], a = scenes[i - 1], b = scenes[i + 1], part = parts.find((p) => p.id === s.part)!, first = a?.part !== s.part; const go = (x: number) => { const n = Math.max(0, Math.min(last, x)); seen.set('hiza', n); set(n); };
+  /* 横の話が呼んだ場面を開く */ const told = telling(st); useEffect(() => { const n = told ? num(st.taleAt) : -1; if (n >= 0) go(n); }, [told, st.taleAt]); // eslint-disable-line
   const all = useMemo(() => walked(last), []), gone = useMemo(() => walked(i), [i]); const art = s.stop && postArt[s.stop] ? s.stop : null;
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,select,dialog')) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   useEffect(() => { card.current?.scrollTo(0, 0); const e = strip.current; if (e && e.scrollWidth > e.clientWidth) e.scrollTo({ left: ((i + 0.5) / scenes.length) * e.scrollWidth - e.clientWidth / 2, behavior: 'smooth' }); }, [i]);
