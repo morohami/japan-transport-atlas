@@ -7,7 +7,7 @@ import { postById } from '../data/posts';
 import type { EraId, ScaleId, TransportMode } from '../types/atlas';
 import { boxOf, type Box } from './geo';
 import type { Go } from './links';
-import { eraEnd, eraOfYear, YEAR0 } from './net';
+import { eraEnd, eraOfYear, YEAR0, YEARX } from './net';
 import { sweepMs, type Sweep } from './sweep';
 import { storyById, type Beat, type Do } from '../data/stories';
 export type Tab = 'index' | 'map' | 'cor' | 'terr' | 'sta' | 'speed' | 'tree' | 'chron' | 'src';
@@ -22,7 +22,7 @@ export interface Reading { id: number; step: number; /** この場面で、い�
 type Action =
   | { t: 'tab'; tab: Tab } | { t: 'pick'; key: keyof Picks; id: string; tab?: Tab } | { t: 'era'; era: EraId } | { t: 'year'; year: number; /** 0でなければ、その年の線をこの時間で延ばす */ ms?: number } | { t: 'scale'; scale: ScaleId } | { t: 'mode'; mode: TransportMode } | { t: 'modesAll'; on: boolean } | { t: 'did'; /** 画面の中で済ませた一手。物語だけが使う */ id: string }
   | { t: 'toggle'; key: LayerKey } | { t: 'select'; sel: Selection } | { t: 'clearHighlight' } | { t: 'tree'; id: string | null }
-  | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] } | { t: 'story'; id: number | null; step?: number } | { t: 'act' };
+  | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] } | { t: 'story'; id: number | null; step?: number } | { t: 'act' } | { t: 'film' };
 const all = () => new Set(modes.map((m) => m.id));
 const init: State = { tab: 'map', era: 1, year: 1945, grow: 0, sweep: null, draw: 0, era0: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null, story: null };
 /** 待っている一手 */
@@ -77,6 +77,10 @@ function reducer(s: State, a: Action): State {
     /* 押す所が見つからない人のために、待っている一手を代わりに打つ */
     case 'act': { const x = actOf(s.story); if (!x) return s; switch (x.k) { case 'era': return reducer(s, { t: 'era', era: x.era }); case 'year': return reducer(s, { t: 'year', year: x.year }); case 'scale': return { ...reducer(s, { t: 'scale', scale: x.scale }) }; case 'mode': return { ...s, modes: new Set(s.modes).add(x.mode) }; case 'only': return { ...s, modes: new Set([x.mode]) }; case 'layer': return { ...s, [x.layer]: true }; case 'tab': return { ...s, tab: x.tab }; case 'tree': return { ...s, treeSel: x.id }; case 'did': case 'plan': return s; default: return reducer(s, { t: 'select', sel: { type: x.k, id: x.id } }); } }
     // eslint-disable-next-line no-fallthrough
+    case 'film': {
+      const hasNet = (['conventional', 'shinkansen', 'expressway', 'national_road'] as const).some((m) => s.modes.has(m));
+      return { ...s, tab: 'map', story: null, era: 7, era0: 2, year: YEARX, grow: 0, sweep: { id: ++sweeps, from: YEAR0 - 1, to: YEARX, ms: 22000, film: true }, draw: s.draw + 1, scale: 'national', cam: 'scale', focus: null, fit: s.fit + 1, sel: null, highlight: [], highlightLabel: '', modes: hasNet ? s.modes : all() };
+    }
     case 'show': return { ...s, modes: new Set(s.modes).add(a.era === 2 ? 'edo_road' : a.on === 'lines' ? 'conventional' : 'shinkansen'), tab: 'map', era: a.era, year: eraEnd[a.era] ?? s.year, scale: a.scale, [a.on]: true, sel: null, focus: null, highlight: [], highlightLabel: '', fit: s.fit + 1 };
   }
 }
