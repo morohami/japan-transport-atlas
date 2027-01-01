@@ -73,7 +73,7 @@ const doc = (title: string, head: string, body: string[], o: Pick<Doc, 'c' | 'wo
 const word = (k: Word['to']['k'], id: string, kind: string, name: string): Omit<Word, 'snip'> => ({ key: k + id + name, kind, name, to: { k, id } });
 /** 「技術と制度」の画面に出る文 */ const told = (id: string) => { const t = treeTale[id]; return [`${t.spark[0]}、${t.spark[1]}。`, t.trouble, t.how, t.left]; };
 let docs: Doc[] | undefined; const shelf = () => (docs ??= [
-  ...columns.map((c) => doc(c.title, c.also + (terrKana.get(c.to.id)?.also.join('') ?? ''), c.lines, { word: word(c.to.k, c.to.id, 'コラム', c.title) })),
+  ...columns.map((c) => doc(c.title, c.also + (terrKana.get(c.to.id)?.also.join('') ?? ''), c.lines, { word: word(c.to.k, c.to.id, c.to.k === 'sheet' ? '読みもの' : 'コラム', c.title) })),
   ...terrainCases.filter((c) => !c.table).map((c) => doc(c.name, c.headline + (terrKana.get(c.id)?.also.join('') ?? ''), [c.headline + '。', c.before, ...c.steps.flatMap((s) => [s.what, s.effect]), ...(c.works ?? []).map((w) => w.name)], { c })),
   ...corStories.map((x) => doc(x.title, '', [x.text], { word: word('cor', x.cor, corridors.find((c) => c.id === x.cor)?.name ?? '道筋', x.title) })),
   ...stories.map((x) => doc(x.title, '', x.beats.flatMap((b) => [b.scene, b.ans, b.hit]), { word: word('story', String(x.id), '物語', x.title) })),

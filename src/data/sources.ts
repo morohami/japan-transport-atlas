@@ -4851,6 +4851,34 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-143",
+  "title": "あの日の公文書：7月1日 東海道線全線開通",
+  "publisher": "国立公文書館",
+  "url": "https://www.archives.go.jp/naj_news/14/anohi.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143b",
+  "title": "青函トンネルの構造",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/02.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143c",
+  "title": "青函トンネルのあらまし",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/01.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143d",
+  "title": "九州新幹線の全線開業についての資料（所要時間の変化）",
+  "publisher": "九州旅客鉄道（国土交通省に掲載）",
+  "url": "https://www.mlit.go.jp/common/000209458.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-150",
   "title": "道の歴史：古代の道（七道駅路の幅員について）",
   "publisher": "国土交通省",
