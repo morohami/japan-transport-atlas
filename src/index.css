@@ -400,3 +400,61 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 @media(max-width:900px) and (min-height:561px){.jn{display:grid;overflow:hidden;grid-template:auto minmax(150px,27%) minmax(0,1fr) auto/minmax(0,1fr)}.jn-h{grid-row:1}.jn-map{grid-row:2;height:auto}.jn-card{grid-row:3;overflow:auto}.jn-line{grid-row:4;position:static}}
 @media(max-width:767px) and (min-height:561px){.jn-h{padding:8px 16px}.jn-sign{height:52px}.jn-k{padding-top:8px}.jn-text{padding-top:8px}}
 @media(max-width:767px){.jn-map .zoomer button[aria-label="拡大"],.jn-map .zoomer button[aria-label="縮小"]{display:none}}
+
+/* ── 改善：読み込み表示・案内バー・操作性と可読性 ── */
+.view-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--board);color:var(--board-ink);font-size:15px}
+.view-wait i{width:18px;height:18px;border-radius:50%;border:2.5px solid #ffffff38;border-top-color:var(--amber);animation:net-turn .85s linear infinite}
+.tl text{fill-opacity:.88}
+.nd-locked{opacity:.72}.nd-locked:hover{opacity:1}
+.drawer-x{background:#0000002e;border-radius:50%}.drawer-x:hover{background:#00000052}.drawer-x.dark{background:var(--sheet-2)}.drawer-x.dark:hover{background:#dbe5ea}
+.dr-actions{display:grid;gap:7px}.dr-actions .btn,.dr-actions .mini-btn{margin-top:0}.mini-btn.wide{width:100%;justify-content:center;padding:8px 14px}
+.layers-soon{font-size:11.5px;color:var(--board-ink2);padding:5px 8px 0;line-height:1.45}
+.credit-m{margin-top:8px;padding-top:6px;border-top:1px solid var(--board-line);font-size:11px;line-height:1.5;color:var(--board-ink2)}.credit-m button{text-decoration:underline;text-underline-offset:2px;color:var(--amber)}
+.map-guide{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:min(760px,calc(100% - 380px));background:#0c2334eb;backdrop-filter:blur(8px);color:var(--board-ink);border:1px solid #487898;border-radius:12px;padding:9px 38px 9px 14px;box-shadow:0 8px 24px #04101a66}
+.map-guide p{font-size:13px;line-height:1.45;color:#eef6fa;margin:0}
+.guide-go{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.guide-go button{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;background:var(--board-2);color:#fff;border:1px solid var(--board-line);white-space:nowrap}
+.guide-go button:hover{background:var(--board-3);border-color:#78a9c7}
+.guide-go .guide-primary{background:var(--amber);color:#1d1600;border-color:var(--amber)}.guide-go .guide-primary:hover{background:#ffd675}
+.guide-x{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--board-ink2)}.guide-x:hover{background:#ffffff24;color:#fff}
+.ix-start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.ix-start button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:10px;border:1px solid #c5d4da;background:#f7fafb;transition:border-color .15s,background .15s,transform .15s}
+.ix-start button:hover{border-color:var(--sign-blue);background:#edf4fb;transform:translateY(-1px)}
+.ix-start b{font-size:16px;line-height:1.35;color:var(--ink)}
+.ix-start span{font-size:13px;line-height:1.55;color:var(--ink2)}
+.terr-h{display:grid;gap:10px;padding:14px 24px 12px}.terr-ht{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+.terr-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.terr-cats button{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:18px;border:1px solid #bfd0d6;background:#fff;color:var(--ink);font-size:13px;white-space:nowrap}
+.terr-cats button:hover{border-color:var(--sign-blue);background:#eef4fb}
+.terr-cats button[aria-current]{background:var(--sign-blue);border-color:var(--sign-blue);color:#fff;font-weight:700}
+.terr-cats small{font-size:11.5px;opacity:.78;font-variant-numeric:tabular-nums}
+.tree-hint{position:absolute;left:330px;top:49px;font-size:13px;color:var(--amber)}
+.dict-h h2{display:flex;align-items:baseline;gap:10px}.dict-cnt{font-size:13.5px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cor-strip{grid-template-columns:repeat(13,minmax(96px,1fr))}
+.cor-strip b{font-size:13px;line-height:1.3}
+.hz-tab{background:#fdf5ef}.hz-tab:hover{background:#f9e7da}
+@media(min-width:1280px){.srcs,.guides{margin-left:auto;margin-right:auto}.ages{max-width:1240px;margin:0 auto}}
+@media(max-width:1180px){.map-guide{left:auto;right:64px;transform:none;max-width:calc(100% - 410px)}.ix-start{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+.top nav{padding-right:28px;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.jn-roads,.cor-strip,.tl-tabs,.terr-cats{padding-right:28px;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.erabar{padding:4px 4px 6px}
+.era-next{grid-column:3;grid-row:1}
+.erabar ol{display:flex;grid-column:1/-1;grid-row:2;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px 24px 1px 2px;margin-top:2px;border-top:1px solid #ffffff1c;mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.erabar li button{height:30px;padding:0 9px 0 5px;font-size:12.5px;gap:5px}
+.erabar li i{width:18px;height:18px;font-size:11px}
+.era-step{height:38px;width:38px}
+.scale-switch{top:103px}
+.stage:has(.yearbar) .scale-switch{top:208px}
+.stage:has(.yearbar) .linelegend{top:254px}
+.linelegend,.linelegend.shut,.han-key{top:151px}
+.hl-chip{bottom:62px}
+.map-guide{left:8px;right:58px;bottom:56px;transform:none;max-width:none;padding:8px 34px 8px 10px;gap:6px}
+.map-guide p{font-size:11.5px;line-height:1.4}
+.guide-go{flex-wrap:nowrap;gap:6px}
+.guide-go button{padding:5px 9px;font-size:11.5px}
+.guide-go button:nth-child(n+3){display:none}
+.ix-h h2{font-size:26px;text-wrap:balance}
+.ix-start{grid-template-columns:1fr;gap:8px;margin-bottom:20px}
+.terr-h{padding:8px 12px 6px;gap:6px}.terr-ht p{display:none}.terr-cats button{padding:4px 10px;font-size:12.5px}
+}
