@@ -10,4 +10,4 @@
 - 画面は `src/components/Find.tsx`、送る所は `src/lib/answer.ts`。`VITE_ANSWER_URL`（中継の場所）がなければ、ボタンは出ない
 - 呼べるのは `wrangler.jsonc` の `ORIGINS` のサイトだけ。1人1分8問まで。Cloudflare の無料プランのままなら、1日の無料分を使い切った所で止まり、料金はかからない
 
-この `worker` フォルダで `npx wrangler login`（最初だけ）、`npx wrangler deploy`。出てきたURLを、リポジトリの `.env.production` に `VITE_ANSWER_URL=…` と書く。
+この `worker` フォルダで `npx wrangler login`（最初だけ）、`npx wrangler deploy`。出てきたURLは、リポジトリには書かず、`gh secret set ANSWER_URL` で入れる。公開の手順（`.github/workflows/pages.yml`）が、サイトを作るときに読む。
