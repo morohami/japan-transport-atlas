@@ -9,7 +9,7 @@ import { artId, postArt, second } from '../../data/postArt';
 import { PostPicture } from '../PostArt';
 import { Town } from '../Town';
 import { Walk } from '../map/Walk';
-import { Roads, seen } from './roads';
+import { seen } from './roads';
 import { StopDots } from './StopDots';
 import { Rich, Sources } from '../Rich';
 const HizaView = lazy(() => import('./HizaView').then((m) => ({ default: m.HizaView })));
@@ -35,7 +35,7 @@ function RoadView() {
   /* 地図は道の全体を出したまま動かさない。寄るのは「選んだ所を拡大」を押したときだけ */ const whole = useMemo(() => boxOf(r.stops.map((q) => q.at)), [r]);
   const leg = (x?: Stop) => (x && x.km !== undefined && s.km !== undefined && Math.abs(x.km - s.km) > 0 ? `${Math.abs(x.km - s.km).toFixed(1).replace(/\.0$/, '')}km` : ''); const nth = s.post && s.post.road === r.id ? `${r.stops.slice(0, i + 1).filter((q) => q.post?.road === r.id).length}番目の宿場` : s.act;
   const special = r.stops.map((q, j) => ({ q, j })).filter(({ q }) => q.mark);
-  return <div className="jn"><header className="jn-h"><h2 className="sr-only">{r.name}</h2><Roads /></header>
+  return <div className="jn"><h2 className="sr-only">{r.name}</h2>
     <article className="jn-card" aria-live="polite" ref={card}><div className={`jn-sign${s.mark ? ' mk-s' : ''}`}><button disabled={!a} onClick={() => go(i - 1)} aria-label={a ? `前へ戻る。${a.name}` : '出発点'}><ArrowLeft size={18} /><span>{a ? bare(a.name) : ''}<small>{leg(a)}</small></span></button><h3>{s.name}</h3><button disabled={!b} onClick={() => go(i + 1)} aria-label={b ? `次へ進む。${b.name}` : 'ここで終わり'}><span>{b ? bare(b.name) : ''}<small>{leg(b)}</small></span><ArrowRight size={18} /></button></div>
       <p className="jn-k">{nth}{s.km !== undefined && s.km > 0 && r.id !== 'oshu' && <span>日本橋から{s.km}km</span>}</p>
       <div className="jn-text"><PostPicture key={artId(r.id, s.id)} id={artId(r.id, s.id)} onOpen={() => setPlay(false)} />{second(s.id) && <PostPicture key={second(s.id)} id={second(s.id)!} also onOpen={() => setPlay(false)} />}<p><Rich text={s.text} /></p>

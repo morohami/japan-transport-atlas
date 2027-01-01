@@ -12,7 +12,7 @@ import { Sources } from '../Rich';
 import { Talk } from '../Talk';
 import { Walk } from '../map/Walk';
 import { StopDots } from './StopDots';
-import { Roads, seen, standAt } from './roads';
+import { seen, standAt } from './roads';
 const none: MapRoute[] = []; const tk = roadShape('edo-tokaido')!, ise = roadShape('edo-ise')!, yodo = roadShape('edo-yodo')!;
 /** 街道と川の場面は、点を線の上に置く */
 const scenes: Scene[] = raw.map((x) => { const w = x.part === 'tokaido' ? tk : x.part === 'ise' && x.id !== 'daidai' && x.id !== 'ujibashi' ? ise : ['枚方', '淀川の堤', '伏見'].includes(x.spot) ? yodo : null; return w ? { ...x, at: w.on(x.at) } : x; }); const last = scenes.length - 1;
@@ -34,7 +34,7 @@ export function HizaView() {
   const all = useMemo(() => walked(last), []), gone = useMemo(() => walked(i), [i]); const art = s.stop && postArt[s.stop] ? s.stop : null;
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,select,dialog')) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   useEffect(() => { card.current?.scrollTo(0, 0); const e = strip.current; if (e && e.scrollWidth > e.clientWidth) e.scrollTo({ left: ((i + 0.5) / scenes.length) * e.scrollWidth - e.clientWidth / 2, behavior: 'smooth' }); }, [i]);
-  return <div className="jn hz"><header className="jn-h"><h2 className="sr-only">東海道中膝栗毛</h2><Roads /></header>
+  return <div className="jn hz"><h2 className="sr-only">東海道中膝栗毛</h2>
     <article className="jn-card" aria-live="polite" ref={card}>
       {first && <p className="hz-lead">{part.lead}</p>}
       <p className="hz-k">{s.place}</p><h3>{s.title}</h3>

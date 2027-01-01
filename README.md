@@ -1,6 +1,6 @@
 # 日本の交通網と道の成り立ち
 
-古代から現代までの交通網を、目次・地図・道筋・地形・コラム・宿場・速さ・技術と制度のツリー・年表・出典で見る教材。
+古代から現代までの交通網を、目次・地図・地形・道筋（移り変わり・宿場・速さ）・技術と制度のツリー・コラム・年表・出典で見る教材。
 
 ## 見る
 
@@ -25,7 +25,7 @@
 - 概略の線（古代の官道・航路など）の経由地を変えたら `npx tsx scripts/data-build/avoid.ts` で `route-approx.json` を作り直す。陸の線は海へ、海の線は陸へ出ない形に引き直す
 - 駅の並びと、快速などが停まる駅は `src/data/stops.json`。鉄道会社の案内との照合は `scripts/data-build/stop-checks.json` に書き、`stops-apply.ts` で重ねる（手順は scripts/data-build/README.md）。`npx tsx scripts/data-build/stops.ts <作業フォルダ>` で Wikipedia の各路線の「駅一覧」から作り直す（1分10回までの制限があるので時間がかかる）。画面の部品は `src/components/map/LineWalk.tsx`
 - あとから加えた鉄道の線形は `npx tsx scripts/data-build/from-net.ts` で `route-geo.json` に足す
-- 宿場を順に進む画面は `src/components/lab/JourneyView.tsx`。関所や渡しをどの宿場の前後に置くかは、`src/data/journeys.ts` の `weave` で決める
+- 「道筋」の画面は `src/components/dictionary/WayView.tsx`。宿場と速さはこの中で開き、どの道に何を並べるかは `src/lib/ways.ts` で決める。宿場を順に進む画面は `src/components/lab/JourneyView.tsx`。関所や渡しをどの宿場の前後に置くかは、`src/data/journeys.ts` の `weave` で決める
 - 文章の中の名前（道・峠・宿場・関所・町・制度）は、`src/components/Rich.tsx` が自動でリンクにする。名前と飛び先の対応は `src/lib/links.ts`。飛び先があるかは `npm run check` が調べる
 - 左上の「← 戻る」の履歴は `src/lib/store.tsx`。いま見ている所（`where`）が変わるたびに、前の画面とスクロールの位置を40件まで覚える
 - 時代を替えたときに線が年の順に延びる動きは、時間割が `src/lib/sweep.ts`、絵が `src/components/map/NetSweep.tsx`、街道と航路の線が `AtlasMap.tsx` の `RouteLine`。直す人とAIへの決まりは `AGENTS.md`

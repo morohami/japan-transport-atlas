@@ -6,6 +6,7 @@ import { stories, storyById, type Do } from '../../data/stories';
 import { netData } from '../../lib/net';
 import { actOf, beatOf, useStore, type State } from '../../lib/store';
 import { calm } from '../../lib/sweep';
+import { topOf } from '../../lib/ways';
 import { fromStart } from '../../lib/seen';
 import { Sources } from '../Rich';
 import { Stage } from '../Stage';
@@ -15,7 +16,7 @@ const spotOf = (x: Do, s: State): string => { const shut = '.layers.shut:not(.gr
   case 'route': return `.rt[data-route="${x.id}"] .rt-glow`; case 'nr': return `.nr-tag[data-nr="${x.id}"] path`; case 'mark': return `[data-mark="${x.id}"] .unscale>*`; case 'node': return `[data-node="${x.id}"] .nd-halo`; case 'sta': return '.beacon circle:last-child';
   case 'era': return `.erabar>ol>li:nth-child(${x.era}) button`; case 'year': return x.drag ? '.yb-track input,.yb-goal' : x.fast ? '.yb-play,.yb-fast,.yb-goal' : '.yb-play'; case 'scale': return `.scale-switch [data-scale="${x.scale}"]`;
   case 'mode': return `${shut},.layers-m [data-mode="${x.mode}"]`; case 'only': return `${shut},${s.modes.size ? '.layers-all' : `.layers-m [data-mode="${x.mode}"]`}`; case 'layer': return `${shut},[data-layer="${x.layer}"]`;
-  case 'tab': return `.top nav [data-tab="${x.tab}"]`; case 'tree': return `[data-tree="${x.id}"].tnode,[data-tree="${x.id}"] .tnode`; case 'did': return inside[x.id]; case 'plan': return '.story-go'; } };
+  case 'tab': return `.top nav [data-tab="${topOf(x.tab)}"]`; case 'tree': return `[data-tree="${x.id}"].tnode,[data-tree="${x.id}"] .tnode`; case 'did': return inside[x.id]; case 'plan': return '.story-go'; } };
 const kind = (x: Do) => (x.k === 'route' ? 'line' : x.k === 'nr' || x.k === 'mark' || x.k === 'node' || x.k === 'sta' ? 'dot' : 'box');
 /** 線を押したら、その道を旅人が走り、通ったあとが色で残る */
 function run(id: string, color: string) {
@@ -36,7 +37,7 @@ export function Story() {
   /* しばらく押されなければ、代わりに押すボタンを出す */ const turn = r && !r.done ? `${r.id}.${r.step}.${r.at}` : ''; const [late, setLate] = useState(''); useEffect(() => { if (!turn) return; let t = 0; /* 何か押しているあいだは、待つ */ const wait = () => { clearTimeout(t); t = window.setTimeout(() => setLate(turn), 12000); }; wait(); document.addEventListener('pointerdown', wait); return () => { clearTimeout(t); document.removeEventListener('pointerdown', wait); }; }, [turn]);
   /** 話が続いている画面。それ以外の画面では、戻る札だけにする */ const upto = r && b ? b.do.slice(0, r.done ? undefined : r.at) : []; const last0 = upto.filter((q) => q.k === 'tab').at(-1), home = last0?.k === 'tab' ? last0.tab : 'map'; const here = s.tab === home;
   /* 押す所が隠れていれば、見える所まで送る。画面の中で一手進むと押す所も動くので、そのたびに確かめる */ const spot = x && here ? spotOf(x, s) : ''; useEffect(() => { if (!spot || home === 'map') return; let t = 0; const look = () => { clearTimeout(t); t = window.setTimeout(() => { const e = document.querySelector(spot); if (!e) return; const q = e.getBoundingClientRect(), at = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (!at || !(e.contains(at) || at.contains(e) && at !== document.body && !at.contains(card.current))) e.scrollIntoView({ block: mobile ? 'end' : 'center', inline: 'center', behavior: calm() ? 'auto' : 'smooth' }); }, 450); }; look(); document.addEventListener('click', look); return () => { clearTimeout(t); document.removeEventListener('click', look); }; }, [spot, home, mobile, late]);
-  useEffect(() => { const e = x?.k === 'tab' ? document.querySelector(`.top nav [data-tab="${x.tab}"]`) : null, n = e?.parentElement; if (e && n) n.scrollTo({ left: (e as HTMLElement).offsetLeft - n.clientWidth / 2 + (e as HTMLElement).offsetWidth / 2, behavior: 'smooth' }); }, [x]);
+  useEffect(() => { const e = x?.k === 'tab' ? document.querySelector(`.top nav [data-tab="${topOf(x.tab)}"]`) : null, n = e?.parentElement; if (e && n) n.scrollTo({ left: (e as HTMLElement).offsetLeft - n.clientWidth / 2 + (e as HTMLElement).offsetWidth / 2, behavior: 'smooth' }); }, [x]);
   /* 携帯のほかの画面では、札の高さだけ画面を縮める */ useEffect(() => { const e = card.current, app = document.querySelector<HTMLElement>('.app'); if (!e || !app) return; const ro = new ResizeObserver(() => app.style.setProperty('--card', e.offsetHeight + 'px')); ro.observe(e); return () => { ro.disconnect(); app.style.removeProperty('--card'); }; }, [here, r?.id]);
   /* 答えが出たら、断面図を見える所へ送る */ useEffect(() => { if (!r?.done || home !== 'terr') return; const t = setTimeout(() => document.querySelector(mobile ? '.case-card .sec svg' : '.case-card .sec')?.scrollIntoView({ block: mobile ? 'end' : 'center', behavior: calm() ? 'auto' : 'smooth' }), 700); return () => clearTimeout(t); }, [r?.done, home, mobile]);
   if (!r) return null; const end = () => d({ t: 'story', id: null });

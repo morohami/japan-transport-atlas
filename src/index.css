@@ -596,3 +596,13 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 @media(prefers-reduced-motion:reduce){.pl-t>li,.pl-t>li::before,.pl-t .sec{transition:none}}
 .zk-g .zk-t{grid-column:1/-1}.zk-g .zk-t ol{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.zk-g .zk-t li button{height:clamp(150px,19vh,220px)}.zk-g li .gp-c.big{inset:10px 28% 40px 28%;padding:0;mask-image:none;animation:none}.zk-g li .gp-c.big .n{stroke-width:4px}.zk-t li button::after{display:none}
 .pl-n p:last-child{border-right:0}
+
+/* ── 道筋の中：移り変わり・宿場・速さ ── */
+.way{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--board)}.way>.cor-strip{flex:none}.way-b{position:relative;flex:1;min-height:0;background:#fff}
+.way-n{flex:none;display:flex;gap:4px;padding:8px 14px 0;background:var(--board);overflow-x:auto;scrollbar-width:none}.way-n button{flex:none;padding:7px 20px 8px;border-radius:8px 8px 0 0;color:#d5e2e8;font-size:15px;line-height:1.5;white-space:nowrap}.way-n button:hover{background:var(--board-3);color:#fff}.way-n button[aria-current]{background:#fff;color:var(--ink);font-weight:700}
+.way .cor{grid-template-rows:minmax(0,1fr)}.way .jn{grid-template-rows:minmax(0,1fr) auto}.way .jn-card .art{width:min(100%,calc((100dvh - 580px)*1.52),680px)}
+/* 低い画面と携帯では、宿場と速さのときだけ形の絵をしまい、中身に場所をゆずる */
+@media(max-height:820px),(max-width:767px){.way:not(.at-cor) .cor-strip svg{display:none}.way:not(.at-cor) .cor-strip b{margin-top:0}.way:not(.at-cor) .jn-card .art{width:min(100%,calc((100dvh - 500px)*1.52),680px)}}
+@media(max-width:900px) and (min-height:561px){.way .jn{grid-template:minmax(150px,27%) minmax(0,1fr) auto/minmax(0,1fr)}.way .jn-map{grid-row:1}.way .jn-card{grid-row:2}.way .jn-line{grid-row:3}}
+@media(max-width:767px){.way-n{padding:4px 10px 0}.way-n button{padding:7px 14px 8px}.way .cor-strip{padding-top:4px}.way:not(.at-cor) .cor-strip li{flex:0 0 auto}.way:not(.at-cor) .cor-strip button{white-space:nowrap;padding:6px 10px}}
+.ix-in .ix-zk{margin:0 0 14px}.ix-in .ix-zk::after{display:none}.ix-cor+.ix-top{margin-top:22px;padding-top:16px;border-top:1px solid var(--sheet-line)}
