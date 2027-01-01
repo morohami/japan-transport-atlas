@@ -1,9 +1,9 @@
+import { useEffect, useState } from 'react';
 import { curveCatmullRom, line } from 'd3-shape';
 import { feature, mesh } from 'topojson-client';
 import type { LngLat, Route, ScaleId } from '../types/atlas';
 import topo from '../data/japan-prefectures.topo.json';
 import approx from '../data/route-approx.json';
-import real from '../data/route-geo.json';
 import waterRaw from '../data/water.json';
 /** 地図の内部座標（メルカトル。経度1度＝S単位）。画面の大きさに依存しない */
 export const S = 1000 / 24; const W0 = 122, N0 = 46;
@@ -21,24 +21,51 @@ const smooth = line<LngLat>().x((d) => toXY(d)[0]).y((d) => toXY(d)[1]).curve(cu
 const cache = new Map<string, string>();
 const un = (a: readonly number[]): LngLat[] => { const o: LngLat[] = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push([x / 1e5, y / 1e5]); } return o; };
 const poly = (p: LngLat[], z = false) => 'M' + p.map((q) => { const [x, y] = toXY(q); return x.toFixed(3) + ',' + y.toFixed(3); }).join('L') + (z ? 'Z' : '');
-const realGeo = real as unknown as Record<string, number[]>;
+let realGeo: Record<string, number[]> | null = null;
+let realPromise: Promise<Record<string, number[]>> | null = null;
+const geoListeners = new Set<() => void>();
+/** 江戸〜現代の詳しい線形（route-geo.json）は必要になってから読む */
+export function loadRealGeo(): Promise<Record<string, number[]>> {
+  if (realGeo) return Promise.resolve(realGeo);
+  if (!realPromise) {
+    realPromise = import('../data/route-geo.json').then((m) => {
+      realGeo = m.default as unknown as Record<string, number[]>;
+      cache.clear();
+      geoListeners.forEach((fn) => fn());
+      return realGeo;
+    });
+    realPromise.catch(() => { realPromise = null; });
+  }
+  return realPromise;
+}
+export function useRealGeo(need = false): boolean {
+  const [ready, setReady] = useState(() => !!realGeo);
+  useEffect(() => {
+    if (realGeo) { if (!ready) setReady(true); return; }
+    const on = () => setReady(true);
+    geoListeners.add(on);
+    if (need) loadRealGeo().catch(() => {});
+    return () => { geoListeners.delete(on); };
+  }, [need, ready]);
+  return ready;
+}
 /** 経由地を結んだ概略の線。陸の線は海へ出ず、海の線は陸へ乗らないように引いてある（scripts/data-build/avoid.ts） */
 const approxGeo = approx as unknown as Record<string, number[]>;
 /** 実際の線路・道路・川の形があるか。無いものは経由地を結んだ概略 */
-export const isReal = (id: string) => id in realGeo;
+export const isReal = (id: string) => !!realGeo && id in realGeo;
 const W = waterRaw as unknown as { rivers: [string, number[][]][]; lakes: [string, number[]][] };
 export const riverPaths = W.rivers.map(([name, l]) => ({ name, d: l.map((a) => poly(un(a))).join('') })); export const lakePaths = W.lakes.map(([name, a]) => ({ name, d: poly(un(a), true) }));
 export function routePath(r: Pick<Route, 'id' | 'mode' | 'coordinates'>): string {
   let d = cache.get(r.id); if (d) return d;
   if (r.mode === 'air') { const [a, b] = [toXY(r.coordinates[0]), toXY(r.coordinates[1])]; const dx = b[0] - a[0], dy = b[1] - a[1], s = dx < 0 ? 1 : -1; d = `M${a}Q${(a[0] + b[0]) / 2 - s * dy * 0.18},${(a[1] + b[1]) / 2 + s * dx * 0.18} ${b}`; }
-  else if (isReal(r.id)) d = r.id === 'nr-1885' ? smooth(un(realGeo[r.id])) ?? '' : poly(un(realGeo[r.id]));
+  else if (realGeo && r.id in realGeo) d = r.id === 'nr-1885' ? smooth(un(realGeo[r.id])) ?? '' : poly(un(realGeo[r.id]));
   else d = r.id in approxGeo ? poly(un(approxGeo[r.id])) : smooth(r.coordinates) ?? '';
   cache.set(r.id, d); return d;
 }
 export const linePath = (pts: LngLat[], close = false) => (smooth(pts) ?? '') + (close ? 'Z' : '');
 /** 街道の線を、宿場ごとに切れるようにした形。cut は、a から b までの道 */
 export function roadShape(id: string) {
-  const raw = realGeo[id] ?? approxGeo[id]; if (!raw) return null; const l = un(raw); const near = (p: LngLat) => { const c = Math.cos((p[1] * Math.PI) / 180); let k = 0, m = Infinity; l.forEach((q, i) => { const d = ((q[0] - p[0]) * c) ** 2 + (q[1] - p[1]) ** 2; if (d < m) { m = d; k = i; } }); return k; };
+  const raw = realGeo?.[id] ?? approxGeo[id]; if (!raw) return null; const l = un(raw); const near = (p: LngLat) => { const c = Math.cos((p[1] * Math.PI) / 180); let k = 0, m = Infinity; l.forEach((q, i) => { const d = ((q[0] - p[0]) * c) ** 2 + (q[1] - p[1]) ** 2; if (d < m) { m = d; k = i; } }); return k; };
   return { near, /** いちばん近い、道の上の点 */ on: (p: LngLat): LngLat => l[near(p)], cut: (a: LngLat, b: LngLat) => { const i = near(a), j = near(b); return poly(i <= j ? l.slice(i, j + 1) : l.slice(j, i + 1).reverse()); } };
 }
 export type Box = [number, number, number, number]; // 西南東北

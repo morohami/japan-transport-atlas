@@ -1,4 +1,3 @@
-import { terrainCases } from '../data/terrainCases';
 import { landmarks } from '../data/landmarks';
 import { posts } from '../data/posts';
 import { routeById, routes } from '../data/routes';
@@ -16,7 +15,7 @@ for (const p of posts) if (p.name.length > 2) put(p.name, 'post', p.id);
 say('node', { nihonbashi: '日本橋', shinjuku: '新宿', shibuya: '渋谷', shinagawa: '品川', ikebukuro: '池袋', yokohama: '横浜', omiya: '大宮', musashikosugi: '武蔵小杉', nagareyama: '流山おおたかの森 流山', kyoto: '京都', osaka: '大阪', nagoya: '名古屋', hakata: '博多', sapporo: '札幌', kanazawa: '金沢', 'sakata-niigata': '酒田 新潟', haneda: '羽田空港 羽田' });
 /** 古代の話の中では、同じ名前でも古代の官道へ飛ぶ */
 export const ancient = new Map<string, Go>(Object.entries({ 東海道: 'anc-tokaido', 東山道: 'anc-tosando', 北陸道: 'anc-hokurikudo', 山陰道: 'anc-sanindo', 山陽道: 'anc-sanyodo', 南海道: 'anc-nankaido', 西海道: 'anc-saikaido' }).map(([n, id]) => [n, { k: 'route' as const, id }]));
-export const linkNames = dict; export const caseIds = new Set(terrainCases.map((b) => b.id));
+export const linkNames = dict;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); let re: RegExp | undefined;
 const word = /[一-龠々ヶァ-ヴー]/;
 /** 文を、飛べる言葉とそれ以外に分ける。同じ行き先は、ひとつの文の中で最初の1回だけ */

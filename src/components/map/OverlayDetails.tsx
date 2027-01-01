@@ -1,5 +1,4 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import hanText from '../../data/han-text.json';
 import { netData } from '../../lib/net';
 import { byName, kmOf, neighbors } from '../../lib/stations';
 import { stopData } from '../../lib/stops';
@@ -48,12 +47,15 @@ export function LineDetail({ id }: { id: string }) {
     <section><h3>駅{best ? '' : '（順不同）'}</h3><div className="stlist">{list.map((p) => <button key={p.name} disabled={!p.sta} onClick={() => p.sta && d({ t: 'select', sel: { type: 'sta', id: String(p.sta.id) } })}>{p.name}</button>)}</div></section>
     {r && <section><button className="btn wide" onClick={() => d({ t: 'select', sel: { type: 'route', id: r.id } })}>この路線ができたわけを見る<ArrowRight size={14} /></button></section>}</>;
 }
-const HT = hanText as unknown as Record<string, [string, string, string, string, string]>;
+type HanTextMap = Record<string, [string, string, string, string, string]>;
+let hanTextPromise: Promise<HanTextMap> | null = null;
+const loadHanText = () => (hanTextPromise ??= import('../../data/han-text.json').then((m) => m.default as unknown as HanTextMap));
 /** 藩ごとに足した出典 */
 const hanMore: Record<string, SourceId[]> = { 遠江浜松藩: ['SRC-38d'], 遠江掛川藩: ['SRC-38e'], 肥前福江藩: ['SRC-38f'], 陸奥会津藩: ['SRC-38g'], 陸奥二本松藩: ['SRC-38h'], 伊勢桑名藩: ['SRC-38i'], 相模小田原藩: ['SRC-38j'], 下野宇都宮藩: ['SRC-38k'], 出羽山形藩: ['SRC-38l'], 信濃松本藩: ['SRC-38m'], 出羽松山藩: ['SRC-38n'], 伊勢久居藩: ['SRC-38o'], 陸奥磐城平藩: ['SRC-38p'], 陸奥白河藩: ['SRC-38q'], 豊前小倉藩: ['SRC-38r'], 石見浜田藩: ['SRC-38s'], 長門清末藩: ['SRC-38t'], 下総古河藩: ['SRC-38u'], 常陸土浦藩: ['SRC-38v'], 大和柳生藩: ['SRC-38w'], 三河西大平藩: ['SRC-38x'], 陸奥黒石藩: ['SRC-38y'], 出羽庄内藩: ['SRC-38z'] };
 const kindText: Record<string, string> = { 幕領: '幕府が直接治めた土地。年貢は幕府の収入になり、代官や、近くの大名への預けによって治めた。', 旗本領分: '将軍に仕える旗本の領地。一つひとつが小さいので、まとめて一つの色にしてある。', 相給: '一つの村を、複数の領主が分け合っていた所。関東や畿内に多い。', 不明: '元のデータで領主が分からない所。' };
 export function HanDetail({ id }: { id: string }) {
-  const { d } = useStore(); const d2 = (p: string) => d({ t: 'jumpPost', id: p }); const { data } = useLazy(true, hanShapes); const h = data?.list.find((x) => x.name === id); if (!h || !data) return null; const t = HT[id]; const hans = data.list.filter((x) => x.type === 'han'); const rank = hans.filter((x) => x.area > h.area).length + 1; const post = posts.map((p) => ({ p, km: kmOf(h.at, p.at) })).sort((a, b) => a.km - b.km)[0]; const color = h.type === 'baku' ? '#8a5b00' : h.type === 'han' ? '#0b6b60' : '#4a5f6b';
+  const { d } = useStore(); const d2 = (p: string) => d({ t: 'jumpPost', id: p }); const { data } = useLazy(true, hanShapes); const { data: HT } = useLazy(true, loadHanText); const h = data?.list.find((x) => x.name === id); if (!h || !data) return null; const t = HT?.[id]; const hans = data.list.filter((x) => x.type === 'han'); const rank = hans.filter((x) => x.area > h.area).length + 1; const post = posts.map((p) => ({ p, km: kmOf(h.at, p.at) })).sort((a, b) => a.km - b.km)[0]; const color = h.type === 'baku' ? '#8a5b00' : h.type === 'han' ? '#0b6b60' : '#4a5f6b';
+  if (!HT) return <><Sign k="1868年1月の領分" h={h.name} color={color} /><section><p className="small">読み込み中…</p></section></>;
   if (!t) return <><Sign k="1868年1月の領分" h={h.name} color={color} /><section><p className="lead-p">{kindText[id] ?? (h.type === 'baku' ? '徳川家の一族や、幕府に仕える家の領地。' : '大名・幕府・旗本のほかの領主が治めた所。')}</p><p className="gap">約{h.area.toLocaleString()}km²。</p></section><section><Sources ids={['SRC-37b']} /></section></>;
   return <><Sign k="1868年1月の藩" h={h.name} p={[t[2] === 'なし' ? '' : t[2], t[0]].filter(Boolean).join('・') || undefined} color={color} />
     <section><p className="lead-p"><Rich text={t[3]} /></p></section>
