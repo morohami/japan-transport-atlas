@@ -12,7 +12,7 @@ function r(id: string, name: string, cor: CorridorId | 'metro', eraId: EraId, mo
 }
 
 /* ───── Turn 1 古代 ───── */
-const A: Opt = { t: ['tech_ekisei'], c: ['civ_ritsuryo'], s: ['SRC-01'], solved: '畿内から地方国府への行政命令・租税輸送・軍事動員の伝達ネットワークを確立。', why: '律令国家の七道のひとつ。後の街道・国道・幹線鉄道の骨格の原型になった。' };
+const A: Opt = { t: ['tech_ekisei'], c: ['civ_ritsuryo'], s: ['SRC-01'], solved: '畿内から全国の国府へ、政令や税を運ぶための官道を通した。', why: '律令国家の七道のひとつ。後の街道・国道・幹線鉄道の骨格の原型になった。' };
 r('anc-tokaido', '東海道（七道）', 'tokaido', 1, 'ancient_road', '平安京 近江国府 鈴鹿関 三河国府 遠江国府 駿河国府 足柄峠 相模国府 下総国府 常陸国府', { ...A, s: ['SRC-01', 'SRC-01e', 'SRC-01h'], solved: '都から太平洋側の国々を、常陸国府までつないだ。約1,000km。', why: '律令国家の後半から、日本で最も重い幹線になった。江戸の東海道、東海道本線、東海道新幹線がこの道筋を受けつぐ。' });
 r('anc-tosando', '東山道', 'nakasendo', 1, 'ancient_road', '平安京 近江国府 不破関 恵那 神坂峠 信濃国府 碓氷峠 上野国府 下野国府 白河 郡山 多賀城', { ...A, s: ['SRC-01', 'SRC-01e', 'SRC-01h'], solved: '都から山の中を抜け、東北の多賀城まで兵と物を送った。約1,400kmは本州の道でいちばん長い。', why: '「征夷の道」として北へ延びた。神坂峠と碓氷峠を越えるこの道筋は、のちの中山道と中央道のもとになる。' });
 r('anc-hokurikudo', '北陸道（七道）', 'hokuriku', 1, 'ancient_road', '平安京 大津 愛発 敦賀 越前国府 金沢 越中国府 親不知 越後国府', { ...A, s: ['SRC-01', 'SRC-01e', 'SRC-01h'], solved: '都から日本海沿いに越後まで。約620km。', why: '律令国家の初めごろは、北の蝦夷に向き合う最前線の道だった。愛発・親不知の難所は、いまも北陸線と北陸道が越えている。' });
@@ -75,7 +75,7 @@ r('edo-matsumae', '仙台・松前道', 'oshu', 2, 'edo_road', '白河宿 福島
 
 /* ───── Turn 3 明治〜戦前 ───── */
 const NR = { c: ['civ_meiji_road'], s: ['SRC-03', 'SRC-04'] as SourceId[] };
-r('nr-1885', '明治18年の国道（日本橋〜横浜港・大阪港・神戸港）', 'tokaido', 3, 'national_road', '日本橋 品川 川崎 横浜 藤沢 大磯 小田原 箱根 三島 沼津 富士 静岡 島田 掛川 浜松 豊橋 岡崎 宮宿 桑名 四日市 亀山 鈴鹿峠 草津 大津 京都 枚方 大坂 大阪港 神戸港', { ...NR, until: 1952, openedYear: '1885年（明治18年）', solved: '江戸の街道を近代国家の法制上の幹線道路へ再編。', why: '1号＝横浜港、2号＝大阪港、3号＝神戸港。すべて日本橋が起点。' });
+r('nr-1885', '明治18年の国道（日本橋〜横浜港・大阪港・神戸港）', 'tokaido', 3, 'national_road', '日本橋 品川 川崎 横浜 藤沢 大磯 小田原 箱根 三島 沼津 富士 静岡 島田 掛川 浜松 豊橋 岡崎 宮宿 桑名 四日市 亀山 鈴鹿峠 草津 大津 京都 枚方 大坂 大阪港 神戸港', { ...NR, until: 1952, openedYear: '1885年（明治18年）', solved: '江戸の街道を、国の法律で定めた幹線道路に組み直した。', why: '1号は横浜港、2号は大阪港、3号は神戸港へ。すべて日本橋を起点にした。' });
 const RL: Opt = { t: ['tech_rail_narrow'], c: ['civ_rail_law'], s: ['SRC-03b'], solved: '舟運と徒歩が担っていた中長距離の大量輸送を引き受けた。', why: '都市の賑わいを河岸・宿場町から駅前へ移した。' };
 r('rl-shimbashi', '新橋〜横浜（鉄道開業）', 'tokaido', 3, 'conventional', '新橋 品川 川崎 横浜', { ...RL, openedYear: '1872年（明治5年）', solved: '新橋〜横浜の29kmを鉄道で結んだ。', why: '日本で最初の鉄道開業。翌年には貨物輸送も始まった。' });
 r('rl-tokaido', '東海道本線', 'tokaido', 3, 'conventional', '東京駅 品川 川崎 横浜 戸塚 藤沢 大磯 国府津 大井松田 御殿場 沼津 富士 静岡 藤枝 島田 掛川 浜松 豊橋 岡崎 名古屋 岐阜 大垣 関ヶ原 米原 彦根 草津 大津 京都 茨木 大坂 神戸', { ...RL, openedYear: '1889年 全通', s: ['SRC-03b', 'SRC-03t'], solved: '新橋〜神戸を鉄道で結んだ。はじめは箱根・丹那の山を避けて、御殿場を回った。', why: '1889年に全通し、東京と京阪神が鉄道でつながった。' });
@@ -109,12 +109,12 @@ r('rl-yamanote', '山手線', 'metro', 3, 'conventional', '品川 恵比寿 渋�
 
 /* ───── Turn 4 高度成長期 ───── */
 const SK = { t: ['tech_shinkansen'], c: ['civ_shinkansen_law'] };
-r('sk-tokaido', '東海道新幹線', 'tokaido', 4, 'shinkansen', '東京駅 品川 新横浜 小田原 熱海 三島 富士 静岡 掛川 浜松 豊橋 名古屋 岐阜 米原 京都 新大阪', { t: ['tech_shinkansen'], c: ['civ_rail_law'], s: ['SRC-05', 'SRC-06', 'SRC-07'], openedYear: '1964年10月1日', solved: '東海道本線の輸送力の限界を突破。東京〜新大阪は4時間から、いまは最短2時間21分。', why: '東京〜大阪を「泊まり」から「日帰り」へ変えた。' });
+r('sk-tokaido', '東海道新幹線', 'tokaido', 4, 'shinkansen', '東京駅 品川 新横浜 小田原 熱海 三島 富士 静岡 掛川 浜松 豊橋 名古屋 岐阜 米原 京都 新大阪', { t: ['tech_shinkansen'], c: ['civ_rail_law'], s: ['SRC-05', 'SRC-06', 'SRC-07'], openedYear: '1964年10月1日', solved: '東海道本線の輸送力の限界を打ち破った。東京〜新大阪は開業時の4時間から、いまは最短2時間21分になった。', why: '東京〜大阪を「泊まり」から「日帰り」へ変えた。' });
 r('sk-sanyo', '山陽新幹線', 'sanyo', 4, 'shinkansen', '新大阪 三宮 姫路 岡山 福山 広島 徳山 新山口 新下関 小倉 博多', { ...SK, openedYear: '1975年 博多開業', solved: '新幹線を九州の入口まで延ばした。', why: '新関門トンネルで海峡も一気に抜ける。', s: ['SRC-03b', 'SRC-03f'] });
-r('sk-tohoku', '東北新幹線', 'oshu', 4, 'shinkansen', '東京駅 上野 大宮 小山 宇都宮 那須塩原 郡山 福島 仙台 一関 北上 盛岡', { ...SK, s: ['SRC-05'], solved: '東北と首都圏を高速で直結。', why: '大宮で上越・北陸方面と分かれる。' });
-r('sk-joetsu', '上越新幹線', 'hokuriku', 4, 'shinkansen', '大宮 熊谷 高崎 越後湯沢 長岡 新潟', { ...SK, s: ['SRC-05'], solved: '豪雪の三国山脈を越えて新潟へ。', why: '日本海側と首都圏を結ぶ。' });
+r('sk-tohoku', '東北新幹線', 'oshu', 4, 'shinkansen', '東京駅 上野 大宮 小山 宇都宮 那須塩原 郡山 福島 仙台 一関 北上 盛岡', { ...SK, s: ['SRC-05'], solved: '東北と首都圏を高速で直結した。', why: '大宮で上越・北陸方面と分かれる。' });
+r('sk-joetsu', '上越新幹線', 'hokuriku', 4, 'shinkansen', '大宮 熊谷 高崎 越後湯沢 長岡 新潟', { ...SK, s: ['SRC-05'], solved: '豪雪の三国山脈を越えて新潟へ抜ける。', why: '日本海側と首都圏を結ぶ。' });
 const XP = { t: ['tech_expressway'] };
-r('ex-meishin', '名神高速道路', 'tokaido', 4, 'expressway', '小牧 一宮JCT 関ヶ原IC 八日市 栗東 京都南 茨木 吹田 尼崎 西宮', { ...XP, s: ['SRC-13', 'SRC-14'], openedYear: '1965年7月1日 全線開通', solved: '1963年7月16日の栗東〜尼崎が日本初の高速道路。戦前の道路整備の遅れを挽回。', why: '太平洋ベルト地帯を自動車専用道で直結した。' });
+r('ex-meishin', '名神高速道路', 'tokaido', 4, 'expressway', '小牧 一宮JCT 関ヶ原IC 八日市 栗東 京都南 茨木 吹田 尼崎 西宮', { ...XP, s: ['SRC-13', 'SRC-14'], openedYear: '1965年7月1日 全線開通', solved: '1963年7月16日に開いた栗東〜尼崎が日本初の高速道路。戦前からの道路整備の遅れを取り戻した。', why: '太平洋ベルト地帯を自動車専用道で直結した。' });
 r('ex-tomei', '東名高速道路', 'tokaido', 4, 'expressway', '用賀 東名町田 海老名JCT 秦野 大井松田 足柄 御殿場 長泉沼津 富士IC 静岡 焼津 袋井 浜松 三ヶ日 音羽 岡崎 豊田JCT 小牧', { ...XP, s: ['SRC-14'], openedYear: '1969年5月26日 全線開通', solved: '東京〜名古屋〜大阪をトラック幹線物流でつないだ。', why: '箱根を避けて御殿場へ回る。古代の足柄峠に近い道筋。' });
 r('ex-chuo', '中央自動車道', 'nakasendo', 4, 'expressway', '高井戸 府中 八王子JCT 大月 笹子峠 甲府 韮崎 茅野 上諏訪 塩尻', { ...XP, solved: '甲州道中・中央本線の谷筋をたどる内陸の高速軸。', why: '笹子峠を越えて信州へ。', s: ['SRC-13e', 'SRC-13f'] });
 r('ex-kanetsu', '関越自動車道', 'hokuriku', 4, 'expressway', '練馬IC 鶴ヶ島JCT 東松山 藤岡JCT 高崎 越後湯沢 長岡', { ...XP, solved: '関東平野と越後平野を結ぶ。', why: '1985年に関越トンネルが開き、谷川岳の下をくぐって首都圏と日本海側が高速道路でつながった。', s: ['SRC-13g', 'SRC-42b'] });
@@ -135,13 +135,13 @@ r('nr-8', '国道8号', 'hokuriku', 4, 'national_road', '新潟 三条 長岡 �
 r('nr-9', '国道9号', 'sanin', 4, 'national_road', '京都 亀岡 園部 福知山 和田山 八鹿 鳥取 米子 松江 出雲 大田 江津 浜田 益田 津和野 山口 新山口 下関', { ...KD, solved: '京都から鳥取、松江を通って下関まで。山陰の県庁のある町を結ぶ。', why: '鳥取から益田まで日本海に沿って進み、津和野で山を越えて瀬戸内の側へ出る。' });
 r('nr-4', '国道4号', 'oshu', 4, 'national_road', '日本橋 千住 草加 越谷 春日部 幸手 栗橋 古河 小山 石橋 宇都宮 氏家 那須塩原 白河 郡山 福島 仙台 一関 盛岡 八戸 青森', { c: ['civ_meiji_road'], openedYear: '1952年（一級国道）', solved: '東京から仙台、盛岡を通って青森まで。日光・奥州道中の道筋を引き継いだ。', why: '久喜・古河・小山・宇都宮の旧市街地を通るため、のちに渋滞が限界に達した。', s: ['SRC-02', 'SRC-11c', 'SRC-52', 'SRC-52c'] });
 r('nr-shin4', '新4号国道', 'oshu', 4, 'national_road', '越谷 吉川 春日部 幸手 五霞 境古河 古河東 小山東 上三川 宇都宮東', { t: ['tech_expressway'], c: ['civ_meiji_road'], s: ['SRC-11'], openedYear: '1992年度までに全線を暫定2車線で供用', aside: true, lengthKm: 80.5, solved: '拡幅できない現国道4号の慢性渋滞を、市街地の外へ逃がした。', why: '通過交通を市街地から分ける典型的なバイパス。' });
-r('nr-shizuoka-bp', '国道1号バイパス（藤枝・島田金谷）', 'tokaido', 4, 'national_road', '静岡 焼津 藤枝 島田 金谷 掛川', { t: ['tech_expressway'], aside: true, s: ['SRC-22'], openedYear: '1981年4月 内谷IC〜野田IC', solved: '旧市街地の混雑と大井川の渡河ボトルネックを解消。', why: 'かつての「越すに越されぬ大井川」を橋で越える。' });
+r('nr-shizuoka-bp', '国道1号バイパス（藤枝・島田金谷）', 'tokaido', 4, 'national_road', '静岡 焼津 藤枝 島田 金谷 掛川', { t: ['tech_expressway'], aside: true, s: ['SRC-22'], openedYear: '1981年4月 内谷IC〜野田IC', solved: '旧市街の混雑と、大井川を渡る場所の渋滞をやわらげた。', why: 'かつての「越すに越されぬ大井川」を橋で越える。' });
 
 /* ───── Turn 5 平成 ───── */
 const RG: Opt = { metro: true, t: ['tech_shield_deep'], c: ['civ_deep_act', 'civ_nexco'], s: ['SRC-09'] };
-r('ring-c1', '首都高速都心環状線（C1）', 'metro', 4, 'expressway', '日本橋 新橋 品川 渋谷 初台 秋葉原 日本橋', { metro: true, t: ['tech_expressway'], solved: '都心の高速ネットワークの結節点。', why: '通過交通が集中し、のちに外側の3環状が必要になった。', s: ['SRC-09h'] });
+r('ring-c1', '首都高速都心環状線（C1）', 'metro', 4, 'expressway', '日本橋 新橋 品川 渋谷 初台 秋葉原 日本橋', { metro: true, t: ['tech_expressway'], solved: '都心の高速道路が集まる環状線。', why: '通り抜けの車が集中し、のちに外側の3環状が必要になった。', s: ['SRC-09h'] });
 out.at(-1)!.coordinates = [[139.774, 35.684], [139.772, 35.670], [139.757, 35.655], [139.738, 35.657], [139.739, 35.672], [139.745, 35.690], [139.762, 35.692], [139.774, 35.684]];
-r('ring-c2', '首都高速中央環状線（C2）', 'metro', 5, 'expressway', '大井JCT 大橋JCT 初台 熊野町 板橋JCT 江北 小菅 葛西 有明 大井JCT', { ...RG, s: ['SRC-09', 'SRC-17b'], openedYear: '全線開通（計画約47kmの100%）', lengthKm: 47, solved: 'C1に集中する通過交通を外周へ分散。', why: '山手トンネルは地下シールドで都心の用地の壁を越えた。' });
+r('ring-c2', '首都高速中央環状線（C2）', 'metro', 5, 'expressway', '大井JCT 大橋JCT 初台 熊野町 板橋JCT 江北 小菅 葛西 有明 大井JCT', { ...RG, s: ['SRC-09', 'SRC-17b'], openedYear: '全線開通（計画約47kmの100%）', lengthKm: 47, solved: '都心環状線（C1）に集まる通り抜けの車を、外側の輪へ逃がした。', why: '山手トンネルは地下シールドで都心の用地の壁を越えた。' });
 r('ring-c3', '東京外かく環状道路（C3）', 'metro', 5, 'expressway', '大泉JCT 美女木 川口JCT 三郷JCT 松戸 高谷JCT', { ...RG, openedYear: '計画約85kmのうち約50km開通（60%）', lengthKm: 50, solved: '都心を通らずに放射高速をつなぐ。', why: '都心に近く、用地と環境の課題で西側・南側が残る。' });
 r('ring-c3-plan', '東京外かく環状道路（関越〜東名・東名〜湾岸）', 'metro', 5, 'expressway', '大泉JCT 中央JCT 東名JCT 川崎浮島', { ...RG, status: 'planned', openedYear: '計画・事業中', solved: '環を閉じるために残る区間。', why: '大深度地下使用法の枠組みが使われる都市部。' });
 r('ring-c4', '首都圏中央連絡自動車道（C4・圏央道）', 'metro', 5, 'expressway', '茅ヶ崎 海老名JCT 相模原愛川 高尾山IC 八王子JCT 青梅 鶴ヶ島JCT 桶川北本 久喜白岡JCT 五霞 境古河 つくば中央IC つくばJCT 稲敷 大栄JCT', { ...RG, s: ['SRC-09', 'SRC-10b'], openedYear: '計画約300kmのうち約278km開通（93%）', lengthKm: 278, solved: '都心を通らずに放射高速を外周でつなぐ。', why: '沿線の大型物流施設（主要4社）は7件から27件へ。' });
@@ -186,15 +186,15 @@ r('ex-shintomei-1', '新東名高速道路（静岡県区間）', 'tokaido', 6, 
 r('ex-shintomei-2', '新東名高速道路（愛知県区間）', 'tokaido', 6, 'expressway', '浜松いなさ 新城 岡崎東 豊田東JCT', { ...XP, c: ['civ_nexco'], s: ['SRC-13b'], openedYear: '2016年2月', lengthKm: 55, solved: '御殿場JCT〜豊田JCTで、渋滞によって失われる時間が約9割減り、所要時間も約22分短くなった。', why: '静岡県区間とあわせて約200kmがつながり、東名と2本で支え合う形になった。' });
 r('ring-nagoya', '名古屋環状2号線（名二環）', 'metro', 6, 'expressway', '飛島JCT 名古屋西JCT 清洲JCT 楠JCT 上社JCT 高針JCT 名古屋南JCT', { metro: true, t: ['tech_expressway', 'tech_container_jet'], s: ['SRC-14b'], solved: '小牧〜飛島ふ頭の物流が1日2往復から3往復へ。', why: '港と内陸の工業地を環状で直結する。' });
 r('ex-isewangan', '伊勢湾岸自動車道', 'metro', 6, 'expressway', '豊田東JCT 豊田JCT 名古屋南JCT 飛島JCT 四日市JCT', { metro: true, t: ['tech_expressway'], s: ['SRC-14b'], solved: '名古屋港の上を横切り、東名と三重側をつなぐ。', why: '名古屋環状2号線の南辺を担う。' });
-r('ring-osaka', '大阪都市再生環状道路', 'metro', 6, 'expressway', '北港 天保山 三宝 松原JCT 東大阪JCT 門真JCT', { metro: true, t: ['tech_expressway'], s: ['SRC-14c'], solved: '阪神高速の環状線への集中を外周へ分散。', why: '阪神港と内陸のコンテナ陸送を支える。' });
+r('ring-osaka', '大阪都市再生環状道路', 'metro', 6, 'expressway', '北港 天保山 三宝 松原JCT 東大阪JCT 門真JCT', { metro: true, t: ['tech_expressway'], s: ['SRC-14c'], solved: '阪神高速の都心環状線に集まる車を、外側の輪へ逃がす。', why: '阪神港と内陸のコンテナ陸送を支える。' });
 r('ring-osaka-plan', '淀川左岸線（延伸部など）', 'metro', 6, 'expressway', '北港 海老江 豊崎 門真JCT', { metro: true, status: 'planned', t: ['tech_shield_deep'], c: ['civ_deep_act'], s: ['SRC-14c'], openedYear: '整備中', solved: '環を閉じる北側の区間。', why: '通行規制のときの迂回路としても期待される。' });
-r('pt-kushiro', '国際フィーダー航路（釧路〜京浜港）', 'hokkaido', 6, 'sea_route', '釧路 釧路沖 襟裳沖 三陸沖 金華山沖 犬吠埼沖 勝浦沖 野島崎沖 浦賀水道 横浜港', { t: ['tech_container_jet'], c: ['civ_strategic_port'], s: ['SRC-26', 'SRC-26b'], openedYear: '2024年に新規開設', solved: '長距離の陸送を海上のフィーダー輸送へ移す。', why: '2024年には、釧路のほか新潟と直江津でも同じような航路が始まった。地図のつなぎ先の港は、模式的に描いた。' });
+r('pt-kushiro', '国際フィーダー航路（釧路〜京浜港）', 'hokkaido', 6, 'sea_route', '釧路 釧路沖 襟裳沖 三陸沖 金華山沖 犬吠埼沖 勝浦沖 野島崎沖 浦賀水道 横浜港', { t: ['tech_container_jet'], c: ['civ_strategic_port'], s: ['SRC-26', 'SRC-26b'], openedYear: '2024年に新規開設', solved: '長い距離をトラックで運ぶ代わりに、船で大きな港へ運ぶ。', why: '2024年には、釧路のほか新潟と直江津でも同じような航路が始まった。地図のつなぎ先の港は、模式的に描いた。' });
 r('pt-niigata', '国際フィーダー航路（新潟・直江津〜阪神港）', 'hokuriku', 6, 'sea_route', '新潟 新潟沖 直江津 輪島沖 福浦沖 経ヶ岬沖 隠岐南 浜田沖 角島沖 響灘 周防灘 伊予灘 安芸灘 備後灘 播磨灘 明石海峡 神戸港', { t: ['tech_container_jet'], c: ['civ_strategic_port'], s: ['SRC-26', 'SRC-26b'], openedYear: '2024年に新規開設', solved: '日本海側の貨物を戦略港湾へ集める。', why: '北前船の航路が現代に戻ってきた形。つなぎ先の港は模式的に描いた。' });
 const AR = (pax: number): Opt => ({ t: ['tech_container_jet'], s: ['SRC-27'], pax, openedYear: `令和6年度 ${pax.toLocaleString('ja-JP')}人`, solved: '離れた主要都市どうしを空で結ぶ。', why: '令和6年度の国内線で、旅客数が上位8位までに入る路線。' });
 r('air-cts', '羽田―新千歳（1位）', 'hokkaido', 6, 'air', '羽田 新千歳', { ...AR(9859940), solved: '津軽海峡をはさむ約820kmを結ぶ。', why: '国内線でいちばん乗られている路線で、前の年度より7.7%増えた。7位の成田―新千歳と合わせると、およそ1,189万人になる。' });
 r('air-fuk', '羽田―福岡（2位）', 'kyushu', 6, 'air', '羽田 福岡空港', { ...AR(9056475), solved: '約880km。山陽新幹線と九州新幹線がつながる博多まで、空からも結ぶ。', why: '2番目に多い906万人。福岡空港は博多駅から地下鉄で2駅の近さにある。' });
 r('air-oka', '羽田―那覇（3位）', 'kyushu', 6, 'air', '羽田 那覇', { ...AR(6723868), solved: '約1,550km。陸の道がない沖縄と東京を結ぶ。', why: '上位8路線のうち、いちばん遠い。座席の83.9%が埋まり、その割合でも上位に入る。' });
-r('air-itm', '羽田―大阪・伊丹（4位）', 'tokaido', 6, 'air', '羽田 伊丹', { ...AR(5098354), solved: '新幹線2時間21分と競い合う短距離路線。', why: '東京―大阪は新幹線と航空の棲み分けが起きている。' });
+r('air-itm', '羽田―大阪・伊丹（4位）', 'tokaido', 6, 'air', '羽田 伊丹', { ...AR(5098354), solved: '最速2時間21分の新幹線と競い合う路線。', why: '東京―大阪では、新幹線と飛行機が客を分け合っている。' });
 r('air-koj', '羽田―鹿児島（5位）', 'kyushu', 6, 'air', '羽田 鹿児島空港', { ...AR(2512846), solved: '約940km。九州新幹線の終点がある鹿児島と東京を、直接結ぶ。', why: '5位の251万人。前の年度より2.9%増と、上位の中では伸びがゆるやか。' });
 r('air-fukoka', '福岡―那覇（6位）', 'kyushu', 6, 'air', '福岡空港 那覇', { ...AR(2184093), solved: '約860km。東京を通らずに、九州と沖縄を直接結ぶ。', why: '8路線の中で、東京の空港を使わないのはこの1本だけ。前の年度より6.0%増えた。' });
 r('air-nrtcts', '成田―新千歳（7位）', 'hokkaido', 6, 'air', '成田空港 新千歳', { ...AR(2026919), solved: '成田からの便で、羽田とは別に北海道へ人を運ぶ。', why: '座席の87.2%が埋まり、その割合は上位8路線で最も高い。旅客数は前の年度より8.3%減った。' });
