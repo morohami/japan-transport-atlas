@@ -603,3 +603,4 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 @media(max-width:900px) and (min-height:561px){.way .jn{grid-template:minmax(150px,27%) minmax(0,1fr) auto/minmax(0,1fr)}.way .jn-map{grid-row:1}.way .jn-card{grid-row:2}.way .jn-line{grid-row:3}}
 @media(max-width:767px){.way-n{padding:4px 10px 0}.way-n button{padding:7px 14px 8px}.way .cor-strip{padding-top:4px}.way:not(.at-cor) .cor-strip li{flex:0 0 auto}.way:not(.at-cor) .cor-strip button{white-space:nowrap;padding:6px 10px}}
 .ix-in .ix-zk{margin:0 0 14px}.ix-in .ix-zk::after{display:none}.ix-cor+.ix-top{margin-top:22px;padding-top:16px;border-top:1px solid var(--sheet-line)}
+.ta-go:has(+.ta-go2){margin-bottom:12px}.ta-go2{margin:0 0 26px;padding:9px 0;background:none;color:#cfe2ec;font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:4px}.ta-go2:hover{background:none;color:#fff}
