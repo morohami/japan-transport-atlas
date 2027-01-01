@@ -1,9 +1,9 @@
 import { select } from 'd3-selection';
 import { reach } from '../../lib/net';
 import 'd3-transition';
-import { Focus } from 'lucide-react';
+import { Focus, MoveHorizontal } from 'lucide-react';
 import { zoom, zoomIdentity, zoomTransform, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
-import { createContext, memo, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, memo, useCallback, useContext, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import chukyo from '../../assets/relief-chukyo-kansai.webp';
 import kanto from '../../assets/relief-kanto.webp';
 import national from '../../assets/relief-national.webp';
@@ -16,7 +16,7 @@ import type { AtlasNode } from '../../data/nodes';
 import type { LngLat, Route } from '../../types/atlas';
 import { GsiTiles } from './GsiTiles';
 
-export type RouteState = 'now' | 'ghost' | 'hl' | 'dim' | /** まだ開いていない */ 'next';
+export type RouteState = 'now' | 'ghost' | 'hl' | 'dim' | /** まだ開いていない */ 'next' | /** もしなかったらで抜いた線 */ 'cut';
 /** wait・span・back・sprout は、線を引き直すときだけ使う。wait=延びはじめるまで(ms)、span=延びきるまで(ms)、back=終点の側から、sprout=破線の線も延ばす */
 export interface MapRoute { route: Route; state: RouteState; wait?: number; span?: number; back?: boolean; sprout?: boolean }
 export interface MapNode { node: AtlasNode; locked: boolean }
@@ -25,7 +25,7 @@ export interface View { x: number; y: number; k: number; w: number; h: number }
 const ViewCtx = createContext<View>({ x: 0, y: 0, k: 1, w: 0, h: 0 }); export const useView = () => useContext(ViewCtx);
 interface Props {
   /** 空いた所を押したとき。地図の単位の位置と、押した点とみなす半径。何かを選んだら true */ onPoint?: (x: number, y: number, r: number, k: number, on?: Element) => boolean;
-  routes: MapRoute[]; nodes?: MapNode[]; selected?: string | null; box: Box; fitKey: string; /** 「表示範囲を戻す」で戻る範囲。なければ box */ home?: Box; /** 倍率は変えず、この点が見えないときだけ地図をずらす。margin は端からの余白（画面に対する割合） */ follow?: { at: LngLat; key: string | number; margin?: number }; /** 「選んだ所を拡大」で寄る範囲 */ spot?: Box | null; terrain?: boolean; gsi?: boolean; /** この場所だけの細かい陰影。中は全国の陰影を出さない */ detail?: { href: string; box: Box; full?: boolean };
+  routes: MapRoute[]; nodes?: MapNode[]; selected?: string | null; box: Box; fitKey: string; /** 「表示範囲を戻す」で戻る範囲。なければ box */ home?: Box; /** 倍率は変えず、この点が見えないときだけ地図をずらす。margin は端からの余白（画面に対する割合） */ follow?: { at: LngLat; key: string | number; margin?: number }; /** 「選んだ所を拡大」で寄る範囲 */ spot?: Box | null; terrain?: boolean; gsi?: boolean; /** いまの地図をめくり棒で左右に見比べる */ gsiSwipe?: boolean; /** この場所だけの細かい陰影。中は全国の陰影を出さない */ detail?: { href: string; box: Box; full?: boolean };
   /** ドロワーなどで隠れる余白(px) */ inset?: { top?: number; right?: number; bottom?: number; left?: number };
   /** 町なかまで寄ってよい */ near?: boolean; onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null };   /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string; /** 最初から関東・中京関西の細かい陰影も出す（宿場など） */ hiRelief?: boolean;
 }
@@ -73,7 +73,7 @@ const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait =
   const live = state === 'now' || state === 'hl';
   /* 破線は、実線のまま延ばしてから破線に替える */ const [drawing, setDrawing] = useState(!!sprout || (live && !!r.status)); const one = drawing || (live && !r.status) ? 1 : undefined;
   return <g className={`rt rt-${r.mode} rt-${state}${isReal(r.id) ? ' rt-real' : ''}${r.status ? ' rt-plan' : ''}${drawing ? ' rt-sprout' : ''}${on ? ' rt-on' : ''}`} style={v} data-route={r.id}>
-    {state === 'ghost' && <path className="rt-under" d={d} />}{live && <><path className="rt-case" d={d} pathLength={one} /><path className="rt-glow" d={d} pathLength={one} /></>}
+    {(state === 'ghost' || state === 'cut') && <path className="rt-under" d={d} />}{live && <><path className="rt-case" d={d} pathLength={one} /><path className="rt-glow" d={d} pathLength={one} /></>}
     <path className="rt-line" d={d} pathLength={one} onAnimationEnd={drawing ? () => setDrawing(false) : undefined} />
     {onRoute && state !== 'dim' && <path className="rt-hit" d={d} onClick={(e) => { e.stopPropagation(); onRoute(r.id); }}><title>{r.name}</title></path>}
   </g>;
@@ -82,8 +82,25 @@ const born0 = {}; const major = new Set(majorNodeIds);
 const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], aqualine: [12, 24, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
 /** 名前を出す段階の境目（倍率） */
 export const zoomSteps = [6, 12, 20, 30, 44, 62, 110, 200];
-export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false, near }: Props) {
+export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, gsiSwipe = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false, near }: Props) {
   const wrap = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), g = useRef<SVGGElement>(null), zb = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
+  const clipId = useId(), clipRect = useRef<SVGRectElement>(null), barRef = useRef<HTMLDivElement>(null), splitRef = useRef(0.5);
+  const [split, setSplit] = useState(0.5);
+  const swipeOn = gsi && gsiSwipe;
+  const applyClip = useCallback((f: number, t: { x: number; y: number; k: number }) => {
+    const { w, h } = size.current, r = clipRect.current; if (!w || !h || !r) return;
+    r.setAttribute('x', String((f * w - t.x) / t.k));
+    r.setAttribute('y', String(-t.y / t.k - 4000));
+    r.setAttribute('width', String(Math.max(0, ((1 - f) * w) / t.k + 4000)));
+    r.setAttribute('height', String(h / t.k + 8000));
+  }, []);
+  const setSwipe = useCallback((next: number) => {
+    const f = Math.min(0.95, Math.max(0.05, next));
+    splitRef.current = f;
+    if (barRef.current) barRef.current.style.left = `${f * 100}%`;
+    if (wrap.current) applyClip(f, zoomTransform(wrap.current));
+    setSplit(f);
+  }, [applyClip]);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 }); const size = useRef({ w: 0, h: 0 }); const boxRef = useRef(box); boxRef.current = box; const insRef = useRef(inset); insRef.current = inset;
   const goal = useRef<ZoomTransform | null>(null); const keyRef = useRef(fitKey); keyRef.current = fitKey;
   const go2 = useCallback((t: ZoomTransform, ms: number) => {
@@ -99,16 +116,17 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   }, [go2]);
   useEffect(() => {
     const el = svg.current!, box = wrap.current!; let raf = 0, drawn = 0, at = zoomIdentity;
-    const z = zoom<HTMLDivElement, unknown>().filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.target as Element).closest('.zoomer')).scaleExtent([0.35, 2600]).translateExtent([[-500, -400], [1700, 1500]]).on('zoom', (e: D3ZoomEvent<HTMLDivElement, unknown>) => {
+    const z = zoom<HTMLDivElement, unknown>().filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.target as Element).closest('.zoomer,.swipe-bar')).scaleExtent([0.35, 2600]).translateExtent([[-500, -400], [1700, 1500]]).on('zoom', (e: D3ZoomEvent<HTMLDivElement, unknown>) => {
       const t = e.transform; if (keep) { keep.t = t; keep.key = keyRef.current; } /* 動いているあいだは、描いてある絵を1枚のまま動かす。線の太さと文字は、合間に描き直す。毎コマ描き直すと、都市圏で引っかかる */
-      const draw = () => { clearTimeout(raf); drawn = performance.now(); at = t; el.style.transform = ''; const n = g.current!; n.setAttribute('transform', t.toString()); n.style.setProperty('--k', String(t.k)); el.dataset.tier = t.k < 2.6 ? 'n' : t.k < 7 ? 'm' : 'c'; if (t.k >= 26) el.dataset.near = ''; else delete el.dataset.near; el.dataset.z = String(zoomSteps.filter((q) => t.k >= q).length); setView({ x: t.x, y: t.y, k: t.k }); drawn = performance.now(); };
+      const draw = () => { clearTimeout(raf); drawn = performance.now(); at = t; el.style.transform = ''; const n = g.current!; n.setAttribute('transform', t.toString()); n.style.setProperty('--k', String(t.k)); applyClip(splitRef.current, t); el.dataset.tier = t.k < 2.6 ? 'n' : t.k < 7 ? 'm' : 'c'; if (t.k >= 26) el.dataset.near = ''; else delete el.dataset.near; el.dataset.z = String(zoomSteps.filter((q) => t.k >= q).length); setView({ x: t.x, y: t.y, k: t.k }); drawn = performance.now(); };
       const f = t.k / at.k, x = t.x - at.x * f, y = t.y - at.y * f, { w, h } = size.current; const far = f < 0.6 || f > 1.8 || (f > 0.95 && f < 1.05 && (Math.abs(x) > w * 0.2 || Math.abs(y) > h * 0.2));
       clearTimeout(raf); if (!drawn || (far && performance.now() - drawn > 250)) { draw(); return; } el.style.transform = `translate(${x}px,${y}px) scale(${f})`; raf = window.setTimeout(draw, 120);
     });
     zb.current = z; const s = select(box); s.call(z).on('dblclick.zoom', null);
     const ro = new ResizeObserver(([e]) => { const p = size.current, w = e.contentRect.width, h = e.contentRect.height; size.current = { w, h }; /* 画面の大きさが少し変わっただけなら、倍率も中心も保つ */ if (p.w && w && Math.abs(w - p.w) < p.w * 0.2 && !goal.current) { const t = zoomTransform(box); go2(zoomIdentity.translate(t.x + (w - p.w) / 2, t.y + (h - p.h) / 2).scale(t.k), 0); } else if (!p.w && keep?.t && keep.key === keyRef.current) go2(keep.t, 0); else fit(0); }); ro.observe(wrap.current!);
     return () => { ro.disconnect(); clearTimeout(raf); s.interrupt(); s.on('.zoom', null); };
-  }, [fit, go2]); // eslint-disable-line
+  }, [fit, go2, applyClip]); // eslint-disable-line
+  useEffect(() => { if (swipeOn && wrap.current) applyClip(splitRef.current, zoomTransform(wrap.current)); }, [swipeOn, view, applyClip]);
   /* 選んだ拠点がドロワーやシートの下に隠れるときだけ、見える範囲の中央へ寄せる */
   useEffect(() => {
     const n = nodes.find((x) => x.node.id === selected)?.node; const { w, h } = size.current; if (!n || !w || !svg.current) return;
@@ -123,16 +141,28 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   }, [follow?.key]); // eslint-disable-line
   const press = (e: React.MouseEvent) => { if (!onPoint || !svg.current || (e.target as Element).closest('.nd,.mk,.post')) return; const r = wrap.current!.getBoundingClientRect(), t = zoomTransform(wrap.current!); if (onPoint((e.clientX - r.left - t.x) / t.k, (e.clientY - r.top - t.y) / t.k, reach(e.target) / t.k, t.k, e.target as Element)) e.stopPropagation(); };
   const by = (f: number) => { if (svg.current && zb.current) select(wrap.current!).transition().duration(220).call(zb.current.scaleBy, f); };
-  const order = useMemo(() => { const p = { dim: 0, next: 0, ghost: 1, now: 2, hl: 3 }; return [...routes].sort((a, b) => p[a.state] - p[b.state]); }, [routes]);
+  const order = useMemo(() => { const p = { dim: 0, next: 0, cut: 1, ghost: 1, now: 2, hl: 3 }; return [...routes].sort((a, b) => p[a.state] - p[b.state]); }, [routes]);
   /* 延びる順番は、引き直すときに決めて、あとは変えない。あとから加わった線は、すぐに延びる */ const born = useRef<{ key: unknown; m: Map<string, Pick<MapRoute, 'wait' | 'span' | 'back' | 'sprout'>> }>({ key: born0, m: new Map() }); if (born.current.key !== drawKey) born.current = { key: drawKey, m: new Map(routes.map(({ route, wait, span, back, sprout }) => [route.id, { wait, span, back, sprout }])) };
   /* いま見ている所を知らせる。動きが止まってから */
   const areaRef = useRef(onArea); areaRef.current = onArea; useEffect(() => { const t = setTimeout(() => { const { w, h } = size.current; if (!w || !areaRef.current) return; const i = insRef.current ?? {}; areaRef.current(view.k, fromXY(((i.left ?? 0) + (w - (i.right ?? 0) - (i.left ?? 0)) / 2 - view.x) / view.k, ((i.top ?? 0) + (h - (i.bottom ?? 0) - (i.top ?? 0)) / 2 - view.y) / view.k)); }, 140); return () => clearTimeout(t); }, [view]);
   const geoReady = useRealGeo(false);
   const zoomed = view.k >= 2.6;
   const ctx = useMemo<View>(() => ({ ...view, w: size.current.w, h: size.current.h }), [view]);
+  const clipX = size.current.w ? (split * size.current.w - view.x) / view.k : 0;
+  const clipY = -view.y / view.k - 4000;
+  const clipW = size.current.w ? Math.max(0, ((1 - split) * size.current.w) / view.k + 4000) : 0;
+  const clipH = size.current.h ? size.current.h / view.k + 8000 : 10000;
+  const topI = inset?.top ?? 0, botI = inset?.bottom ?? 0;
+  const knobY = size.current.h ? Math.round(topI + Math.min(72, Math.max(32, (size.current.h - topI - botI) * 0.18))) : undefined;
+  const dragFrom = (clientX: number) => {
+    const r = wrap.current?.getBoundingClientRect(); if (!r || !r.width) return;
+    setSwipe((clientX - r.left) / r.width);
+  };
   return <ViewCtx.Provider value={ctx}><div ref={wrap} className="atlas">
     <svg ref={svg} role="group" aria-label={label} onClickCapture={press} onClick={() => onBackground?.()}>
-      <g ref={g}><g className="base"><Base terrain={terrain} detail={detail} hi={hiRelief || zoomed} /></g>{under}{gsi && <GsiTiles view={view} size={size.current} />}<Labels hide={hide} zoomed={zoomed} />
+      <g ref={g}>
+        {swipeOn && <defs><clipPath id={clipId}><rect ref={clipRect} x={clipX} y={clipY} width={clipW} height={clipH} /></clipPath></defs>}
+        <g className="base"><Base terrain={terrain} detail={detail} hi={hiRelief || zoomed} /></g>{under}{gsi && <GsiTiles view={view} size={size.current} clipId={swipeOn ? clipId : undefined} />}<Labels hide={hide} zoomed={zoomed} />
         <g key={drawKey}>{order.map((r) => <RouteLine key={r.route.id} route={r.route} state={r.state} {...born.current.m.get(r.route.id)} on={selected === r.route.id} onRoute={onRoute} geoReady={geoReady} />)}</g>
         {children}
         {nodes.map(({ node: n, locked }) => { const [x, y] = toXY(n.coordinates); const [lx, ly, ta] = anchor[n.id] ?? [11, 4, 'start']; const go = (e: React.SyntheticEvent) => { e.stopPropagation(); onNode?.(n.id); };
@@ -140,6 +170,25 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
             <g className="unscale"><circle className="nd-hit" r={17} /><circle className="nd-halo" r={11} />{n.category === 'bottleneck_town' ? <path className="nd-dot" d="M0,-7.5L7.5,0L0,7.5L-7.5,0Z" /> : <circle className="nd-dot" r={6} />}<text x={lx} y={ly} textAnchor={ta as 'start'}>{n.name}</text></g></g>; })}
       </g>
     </svg>
+    {swipeOn && <div ref={barRef} className="swipe-bar" role="slider" tabIndex={0} aria-label="昔の地図といまの地図の境目" aria-orientation="horizontal" aria-valuemin={5} aria-valuemax={95} aria-valuenow={Math.round(split * 100)} style={{ left: `${split * 100}%` }}
+      onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); dragFrom(e.clientX); }}
+      onPointerMove={(e) => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; e.stopPropagation(); dragFrom(e.clientX); }}
+      onPointerUp={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); }}
+      onPointerCancel={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); }}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); setSwipe(splitRef.current - (e.shiftKey ? 0.1 : 0.03)); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); setSwipe(splitRef.current + (e.shiftKey ? 0.1 : 0.03)); }
+        else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); setSwipe(0.05); }
+        else if (e.key === 'End') { e.preventDefault(); e.stopPropagation(); setSwipe(0.95); }
+      }}>
+      <span className="swipe-line" aria-hidden />
+      <span className="swipe-knob" style={knobY ? { top: knobY } : undefined} aria-hidden>
+        <span className="swipe-tag swipe-l">昔の地図</span>
+        <span className="swipe-grip"><MoveHorizontal size={16} /></span>
+        <span className="swipe-tag swipe-r">いまの地図</span>
+      </span>
+    </div>}
     {controls && <div className="zoomer" role="group" aria-label="拡大・縮小">{spot && <button onClick={() => fit(700, spot)} aria-label="選んだ所を拡大" title="選んだ所を拡大"><Focus size={18} /></button>}<button onClick={() => by(1.6)} aria-label="拡大">＋</button><button onClick={() => by(1 / 1.6)} aria-label="縮小">−</button><button onClick={() => fit(500, home)} aria-label="表示範囲を戻す" title="表示範囲を戻す">⟲</button></div>}
   </div></ViewCtx.Provider>;
 }
