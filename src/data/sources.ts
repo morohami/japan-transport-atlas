@@ -2009,6 +2009,13 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-42k",
+  "title": "親不知コミュニティロードと親不知の災害（国道8号 親不知に道をつくる・道を守る No.2）",
+  "publisher": "国土交通省 北陸地方整備局 高田河川国道事務所",
+  "url": "https://www.hrr.mlit.go.jp/takada/wp-content/uploads/2020/12/oyashirazu_michiwotukuru2.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-43",
   "title": "松本街道（千国街道・塩の道）",
   "publisher": "文化庁（文化遺産オンライン）",

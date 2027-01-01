@@ -10,7 +10,9 @@ import { techTree } from '../../data/techTree';
 import { landPath, routePath, toXY } from '../../lib/geo';
 import { useStore, type Tab } from '../../lib/store';
 import type { EraId } from '../../types/atlas';
-import { terrain } from '../lab/TerrainView';
+import { terrainTops } from '../lab/terrainTops';
+import { reliefOf } from '../lab/TerrainCase';
+import { sheets } from '../../data/zukan';
 import { parts, scenes } from '../../data/hiza';
 import { openScene } from '../lab/roads';
 import { pairs } from '../lab/SpeedView';
@@ -35,9 +37,10 @@ export function IndexView() {
   return <div className="ix"><svg width={0} height={0} aria-hidden className="cor-defs"><defs><path id="ix-land" d={landPath} /></defs></svg>
     <header className="ix-h"><h2>目次</h2><p>古代の官道から、いまの新幹線・高速道路・空港まで。どの項目からでも読める。</p></header>
     <section className="ix-tales" aria-label="物語">{stories.map((x) => <button key={x.id} style={{ background: x.color, color: x.ink }} onClick={() => d({ t: 'story', id: x.id })}><Stage story={x} /><small>{x.span}</small><strong>{x.title}</strong><span>{x.who}</span></button>)}</section>
+    <button className="ix-zk" onClick={() => go('zukan')}><span aria-hidden>{sheets.map((x) => <img key={x.id} src={reliefOf(x.id)} alt="" />)}</span><strong>図鑑</strong><small>道と地形の、{sheets.length}の問い。1から通しで読める</small></button>
     <Row n={1} tab="map" name="地図" by="時代を選ぶ" q="いつ、どこに道と線路ができたか。年を動かすと、線が駅の順に延びる。"><ol className="ix-eras">{eras.map((e) => <li key={e.id}><button onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: e.id as EraId }); go('map'); }}><b>{e.short}</b><span>{e.periodLabel}</span></button></li>)}</ol><p className="ix-l ix-film"><button onClick={() => d({ t: 'film' })}>タイムラプス<small>明治から未来まで、線路と高速道路が延びる</small></button></p><NRoadIndex /></Row>
     <Row n={2} tab="cor" name="道筋" by="道筋を選ぶ" q="同じ谷と海沿いを、時代ごとに何が通ったか。"><ul className="ix-cor">{corridors.map((c, i) => <li key={c.id}><button onClick={() => d({ t: 'pick', key: 'cor', id: c.id, tab: 'cor' })}><svg viewBox={VB} aria-hidden><use href="#ix-land" />{line[i].map((l) => <path key={l.id} d={l.d} />)}</svg><b>{small(c.name)}</b></button></li>)}</ul></Row>
-    <Row n={3} tab="terr" name="地形" by="場所を選ぶ" q="川の流れをどう変え、山と海をどう越えたか。港と国境は、なぜそこなのか。"><dl className="ix-dl">{terrain.map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((x) => <button key={x.id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id, tab: 'terr' })}>{x.name}</button>)}</dd></div>)}</dl></Row>
+    <Row n={3} tab="terr" name="地形" by="場所を選ぶ" q="川の流れをどう変え、山と海をどう越えたか。港と国境は、なぜそこなのか。">{terrainTops.map(([top, gs]) => <section key={top} className="ix-top"><h4>{top}</h4><dl className="ix-dl">{gs.map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((x) => <button key={x.id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id, tab: 'terr' })}>{x.name}</button>)}</dd></div>)}</dl></section>)}</Row>
     <Row n={4} tab="sta" name="宿場" by="街道を選ぶ" q="江戸の街道を、宿場から次の宿場へ1つずつ進む。関所や渡しも通る順に出る。東海道と中山道は、どの宿場にも江戸時代の絵がある。"><p className="ix-l">{journeys.map((t) => <button key={t.id} onClick={() => d({ t: 'pick', key: 'trip', id: t.id, tab: 'sta' })}>{t.name}<small>{t.from}→{t.to}</small></button>)}</p><p className="ix-by">『東海道中膝栗毛』の{scenes.length}場面。弥次さん喜多さんと江戸から大坂へ</p><p className="ix-l">{parts.map((p) => <button key={p.id} onClick={() => { openScene(scenes.findIndex((x) => x.part === p.id)); d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' }); }}>{p.name}<small>{scenes.filter((x) => x.part === p.id).length}</small></button>)}</p></Row>
     <Row n={5} tab="speed" name="速さ" by="比べるものを選ぶ" q="江戸から上方まで、15日が2時間半になるまで。"><p className="ix-l">{pairs.map((p) => <button key={p.t} onClick={() => d({ t: 'pick', key: 'pair', id: p.ab.join('|'), tab: 'speed' })}>{p.t}</button>)}</p></Row>
     <Row n={6} tab="tree" name="技術と制度" by="項目を選ぶ" q="何ができるようになり、誰が決めたから、次の道が開いたか。"><dl className="ix-dl">{([['技術', techTree], ['制度', civicsTree]] as const).map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((n) => <button key={n.id} onClick={() => d({ t: 'go', go: { k: 'tree', id: n.id } })}>{small(n.name)}</button>)}</dd></div>)}</dl></Row>

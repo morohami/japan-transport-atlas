@@ -1,6 +1,6 @@
 # 日本の交通網と道の成り立ち
 
-古代から現代までの交通網を、目次・地図・道筋・地形・宿場・速さ・技術と制度のツリー・年表・出典で見る教材。
+古代から現代までの交通網を、目次・地図・道筋・地形・図鑑・宿場・速さ・技術と制度のツリー・年表・出典で見る教材。
 
 ## 見る
 
@@ -13,6 +13,7 @@
 
 - **文章・数値・出典の正本は `docs/spec.md`**。直したら `npm run gen` で `src/data/`（`sources.ts` `generated.ts` `statsRaw.ts`）を作り直す。この3つは手で直さない
 - 路線の経由地は `src/data/places.ts` と `routes.ts`、拠点は `nodes.ts`。地形の画面の場所は、橋・港・国境もふくめて `terrain-cases.json`（文はここを直してよい。作り直しは `terrain-pack.ts`）、国道459路線は `nroads.json`
+- 「地形」の画面は `src/components/lab/TerrainPick.tsx`、右の年表は `TerrainCase.tsx` の `PlaceCard`、分け方と並び順は `terrainTops.ts`。「図鑑」の一覧は `ZukanView.tsx`、1枚ずつの画面は `Reading.tsx`、文は `src/data/zukan.ts` と `src/data/read/`。13番（山手線）の入口は `terrainCases.ts` の `towns`
 - 関所・大木戸・渡し・橋・駅家は `landmarks.ts`、宿場と新幹線の駅は `posts.ts`、運ぶ速さは `speeds.ts`
 - 宿場ごとの一文と家数・旅籠などは `post-text.json`、藩ごとの一言・藩主家・その後は `han-text.json`
 - 年のつまみで動く鉄道・高速の線と駅は `net-lines.json` `net-stations.json`、路線の実際の線形は `route-geo.json`、年ごとの開通の割合は `route-years.json`
