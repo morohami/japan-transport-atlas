@@ -9,6 +9,7 @@ import type { LngLat } from '../../types/atlas';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
 import { PostPicture } from '../PostArt';
 import { Sources } from '../Rich';
+import { Talk } from '../Talk';
 import { Walk } from '../map/Walk';
 import { StopDots } from './StopDots';
 import { Roads, seen, standAt } from './roads';
@@ -38,8 +39,10 @@ export function HizaView() {
       {first && <p className="hz-lead">{part.lead}</p>}
       <p className="hz-k">{s.place}</p><h3>{s.title}</h3>
       {art && <PostPicture key={art} id={art} brief />}
-      <div className={`hz-b${s.poem ? '' : ' solo'}`}><div><p>{s.text}</p>{s.note && <p className="hz-n">{s.note}</p>}</div>{s.poem && <blockquote lang="ja"><p>{s.poem[0]}</p><p>{s.poem[1]}</p></blockquote>}</div>
-      {s.gloss && <p className="hz-g">{s.gloss}</p>}
+      <p className="hz-b">{s.text}</p>
+      <Talk lines={s.talk} />
+      {s.poem && <div className="hz-poem"><p>ここで一首</p><strong>{s.yaku}</strong><blockquote lang="ja">{s.poem[0]}<wbr />　{s.poem[1]}</blockquote></div>}
+      {s.note && <p className="hz-n">{s.note}</p>}
       <div className="jn-foot"><Sources ids={[...sourcesOf(s), ...(art ? postArt[art].sourceIds : [])]} />{s.stop && <button className="mini-btn" onClick={() => { standAt('tokaido', s.stop!); d({ t: 'pick', key: 'trip', id: 'tokaido' }); }}><Footprints size={14} />{journeys[0].stops.find((q) => q.id === s.stop)!.name}を見る</button>}</div></article>
     <div className="jn-map"><AtlasMap label={`弥次さん喜多さんの旅の地図。いまは${s.place}`} routes={none} box={whole} inset={{ top: 44, left: 34, right: 34, bottom: 20 }} spot={boxAt(s.at)} fitKey="hiza" drawKey="hiza"><path className="jn-road" d={all} /><Walk className="jn-road walked" d={gone} /><StopDots list={dots.map((q) => ({ key: q.spot, at: q.at, name: q.spot, on: q.spot === s.spot, past: q.from < i, go: () => go(q.from) }))} /></AtlasMap></div>
     <footer className="jn-line hz-line"><button className="hz-go" disabled={!a} onClick={() => go(i - 1)} aria-label={a ? `前の場面。${a.title}` : '最初の場面'}><ArrowLeft size={20} /></button><button className="hz-go nx" onClick={() => (b ? go(i + 1) : d({ t: 'pick', key: 'trip', id: 'nakasendo' }))} aria-label={b ? `次の場面。${b.title}` : '中山道を歩く'}><span>{b ? <><small>{b.part !== s.part ? parts.find((p) => p.id === b.part)!.name + 'へ' : b.spot}</small>{b.title}</> : <><small>木曽路は</small>中山道を歩く</>}</span><ArrowRight size={20} /></button>

@@ -49,7 +49,7 @@ function Boxes({ c }: { c: TerrCase }) {
 }
 function Table({ t }: { t: NonNullable<TerrCase['table']> }) {
   const { d } = useStore();
-  return <section className="tt"><h3>{t.cap}</h3><table><thead><tr>{t.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((x, j) => (j ? <td key={j}>{x}</td> : <th key={j} scope="row">{t.go?.[i] ? <button className="lk" onClick={() => d({ t: 'pick', key: 'terr', id: t.go![i]! })}>{x}</button> : x}</th>))}</tr>)}</tbody></table><Sources ids={t.src} /></section>;
+  return <section className="tt"><h3>{t.cap}</h3><table><thead><tr>{t.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((x, j) => (j ? <td key={j}>{x}</td> : <th key={j} scope="row">{t.go?.[i] ? <button className="lk" onClick={() => d({ t: 'pick', key: 'terr', id: t.go![i]! })}>{x}</button> : x}</th>))}</tr>)}</tbody></table></section>;
 }
 /** 地形の画面の、場所ひとつ分（地図と説明） */
 export function TerrainCase({ id }: { id: string }) {
@@ -60,7 +60,7 @@ export function TerrainCase({ id }: { id: string }) {
     <article className="case-card"><p className="case-k">{c.name}</p><h2>{c.headline}</h2><p className="case-lead"><Rich text={c.before} /></p>
       <dl className="figs">{c.figures.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {!!c.pass?.prof.length && <Section c={c} year={until} />}
-      <ol className="steps">{c.steps.map((x, i) => <li key={i} className={i === step ? 'on' : ''}>{i === step ? <><div className="st-open"><span>{x.year}</span><b><Rich text={x.what} /></b></div><div><p><Rich text={x.effect} /></p>{x.routeIds.length > 0 && <ul className="legend">{x.routeIds.map((r) => { const y = routeById.get(r)!; return <li key={r}><button className="lg" onClick={() => d({ t: 'jump', routeIds: [r], label: y.name })}><i style={{ background: modeById[y.mode].ink }} />{y.name}<ArrowRight size={13} /></button></li>; })}</ul>}<Sources ids={x.src} text={x.what + x.effect} />{!last && <button className="btn st-next" onClick={() => go(i + 1)}>次の{c.steps[i + 1].year}へ<ArrowRight size={14} /></button>}</div></> : <button onClick={() => go(i)}><span>{x.year}</span><b>{x.what}</b></button>}</li>)}</ol>
-      {c.table && <Table t={c.table} />}<Compare c={c} /><Boxes c={c} /><Sources ids={c.src} text={c.before} />
+      <ol className="steps">{c.steps.map((x, i) => <li key={i} className={i === step ? 'on' : ''}>{i === step ? <><div className="st-open"><span>{x.year}</span><b><Rich text={x.what} /></b></div><div><p><Rich text={x.effect} /></p>{x.routeIds.length > 0 && <ul className="legend">{x.routeIds.map((r) => { const y = routeById.get(r)!; return <li key={r}><button className="lg" onClick={() => d({ t: 'jump', routeIds: [r], label: y.name })}><i style={{ background: modeById[y.mode].ink }} />{y.name}<ArrowRight size={13} /></button></li>; })}</ul>}{!last && <button className="btn st-next" onClick={() => go(i + 1)}>次の{c.steps[i + 1].year}へ<ArrowRight size={14} /></button>}</div></> : <button onClick={() => go(i)}><span>{x.year}</span><b>{x.what}</b></button>}</li>)}</ol>
+      {c.table && <Table t={c.table} />}<Compare c={c} /><Boxes c={c} /><Sources ids={[...c.src, ...c.steps.flatMap((x) => x.src), ...(c.table?.src ?? [])]} text={c.before + c.steps.map((x) => x.what + x.effect).join('')} />
     </article></>;
 }

@@ -101,7 +101,7 @@ src/
 │   ├── civicsTree.ts     # 政府・会社・法律ツリー（Civics Tree）
 │   ├── terrain-cases.json # 地形の画面の全部の場所（terrain-pack.ts が書く）
 │   ├── stats.ts          # 第5部の一次統計テーブルデータ
-│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-136（全592件））
+│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-136（全597件））
 ├── components/
 │   ├── layout/           # AppShell, TopTabBar (4タブ), EraSlider
 │   ├── map/              # StrategyMap, LayerControls, ScaleSwitcher, NodeStatusDrawer
@@ -702,7 +702,7 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 
 ---
 
-## 第6部：出典・一次情報リファレンス一覧（全592件）
+## 第6部：出典・一次情報リファレンス一覧（全597件）
 
 SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアクセスし、関係箇所を確認した公的機関・公式事業者の資料である。SRC-54〜SRC-97 の108件は「地形」を作り直したときに集めたもので、使った箇所だけを読んだ。SRC-98〜SRC-132 の154件は、橋・港・国境を作り直したときに同じやり方で集めた。SRC-133〜SRC-136 の13件は、宿場の絵と『東海道中膝栗毛』の場面のもの（枝番つきの出典は関係箇所だけを確認。図書館の調査回答2件と知事会見1件を含む。`SRC-37b` は大学共同利用機関のデータ、`SRC-37c`・`SRC-38` は Wikipedia で、名称・案内色・宿場の位置だけに使う）（確認日：**2026年12月30日 JST**）。アプリ実装時は `src/data/sources.ts` としてそのまま取り込むこと。
 
@@ -773,6 +773,11 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-07h` | 鹿児島ルートの役割と経緯 | 鹿児島県 | https://www.pref.kagoshima.jp/ac08/infra/kotu/shinkansen/gaiyou/gaiyo_enkaku.html | — |
 | `SRC-07i` | 九州新幹線（西九州ルート）これまでの経緯の概要 | 国土交通省 鉄道局 | https://www.mlit.go.jp/tetudo/content/001849452.pdf | — |
 | `SRC-07j` | 北海道新幹線（新函館北斗・札幌間）の整備に関する報告書（令和8年報告） | 国土交通省 有識者会議 | https://www.mlit.go.jp/tetudo/content/002048258.pdf | 2026年11月 |
+| `SRC-07k` | リニア中央新幹線の概要 | 国土交通省 鉄道局 | https://www.mlit.go.jp/tetudo/content/001973592.pdf | — |
+| `SRC-07l` | 中央新幹線品川・名古屋間の総工事費に関するお知らせ | 東海旅客鉄道 | https://jr-central.co.jp/news/release/_pdf/000044731.pdf | 2025年10月29日 |
+| `SRC-07m` | 北陸新幹線（敦賀・新大阪間）小委員会 中間的な整理 | 国土交通省 交通政策審議会の小委員会 | https://www.mlit.go.jp/policy/shingikai/content/002051332.pdf | 2026年12月18日 |
+| `SRC-07n` | 説明資料（北陸新幹線 敦賀・新大阪間の駅位置とルートの案） | 国土交通省 鉄道局 | https://www.mlit.go.jp/policy/shingikai/content/001972696.pdf | 2025年12月11日 |
+| `SRC-07o` | リニア開業時期、提示延期（共同通信） | 四国新聞社 | http://www.shikoku-np.co.jp/national/economy/article.aspx?id=20261118000352 | 2026年11月18日 |
 | `SRC-08` | 国土交通白書 平成28年版 コラム「バスタ新宿」 | 国土交通省 | https://www.mlit.go.jp/hakusyo/mlit/h27/hakusho/h28/html/n2423c01.html | 2016年 |
 | `SRC-08b` | 新宿駅周辺の現状と課題（第5回 新宿の拠点再整備検討委員会 資料1） | 東京都新宿区 | https://www.city.shinjuku.lg.jp/content/000233873.pdf | — |
 | `SRC-08c` | 観光シーズンにおける観光課題対策（資料5） | 京都市 | https://www.city.kyoto.lg.jp/tokei/cmsfiles/contents/0000325/325031/06_siryou5.pdf | — |

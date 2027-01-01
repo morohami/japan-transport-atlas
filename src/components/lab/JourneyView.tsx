@@ -1,14 +1,13 @@
 import { ArrowLeft, ArrowRight, Map as MapIcon, Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { journeys, type Road, type Stop } from '../../data/journeys';
-import { posts, staffOf } from '../../data/posts';
 import { boxOf, linePath, roadShape, type Box } from '../../lib/geo';
 import type { LngLat } from '../../types/atlas';
 import { useStore } from '../../lib/store';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
 import { artId, postArt, second } from '../../data/postArt';
-import { HizaHere } from '../HizaHere';
 import { PostPicture } from '../PostArt';
+import { Town } from '../Town';
 import { HizaView } from './HizaView';
 import { Walk } from '../map/Walk';
 import { Roads, seen } from './roads';
@@ -23,7 +22,7 @@ const none: MapRoute[] = [];
 export function JourneyView() { return useStore().s.pick.trip === 'hiza' ? <HizaView /> : <RoadView />; }
 function RoadView() {
   const { s: st, d } = useStore(); const r = journeys.find((x) => x.id === st.pick.trip) ?? journeys[0]; const [n, set] = useState(seen.get(r.id) ?? 0); const setN = (x: number) => { seen.set(r.id, x); set(x); }; const [play, setPlay] = useState(false); const i = Math.min(n, r.stops.length - 1); const s = r.stops[i], a = r.stops[i - 1], b = r.stops[i + 1]; const strip = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null);
-  const at = useMemo(() => spots(r), [r]); const inns = useMemo(() => Math.max(...posts.filter((p) => p.road === r.id).map((p) => p.inns)), [r]);
+  const at = useMemo(() => spots(r), [r]);
   const shape = useMemo(() => roadShape('edo-' + r.id), [r]); /* 中山道の線は草津まで。その先は東海道の線を借りる */ const j = r.id === 'nakasendo' ? r.stops.findIndex((q) => q.name.startsWith('草津')) : -1; const path = (n: number) => (!shape ? linePath(r.stops.slice(0, n + 1).map((q) => q.at)) : j > 0 && n > j ? shape.cut(r.stops[0].at, r.stops[j].at) + roadShape('edo-tokaido')!.cut(r.stops[j].at, r.stops[n].at) : shape.cut(r.stops[0].at, r.stops[n].at)); const road = useMemo(() => path(r.stops.length - 1), [r]), gone = useMemo(() => (i ? path(i) : ''), [r, i]); // eslint-disable-line
   const go = (x: number) => { setPlay(false); setN(Math.max(0, Math.min(r.stops.length - 1, x))); };
   useEffect(() => { set(seen.get(r.id) ?? 0); setPlay(false); }, [r.id]);
@@ -39,9 +38,9 @@ function RoadView() {
   return <div className="jn"><header className="jn-h"><h2 className="sr-only">{r.name}</h2><Roads /></header>
     <article className="jn-card" aria-live="polite" ref={card}><div className={`jn-sign${s.mark ? ' mk-s' : ''}`}><button disabled={!a} onClick={() => go(i - 1)} aria-label={a ? `前へ戻る。${a.name}` : '出発点'}><ArrowLeft size={18} /><span>{a ? bare(a.name) : ''}<small>{leg(a)}</small></span></button><h3>{s.name}</h3><button disabled={!b} onClick={() => go(i + 1)} aria-label={b ? `次へ進む。${b.name}` : 'ここで終わり'}><span>{b ? bare(b.name) : ''}<small>{leg(b)}</small></span><ArrowRight size={18} /></button></div>
       <p className="jn-k">{nth}{s.km !== undefined && s.km > 0 && r.id !== 'oshu' && <span>日本橋から{s.km}km</span>}</p>
-      <div className="jn-text"><PostPicture key={artId(r.id, s.id)} id={artId(r.id, s.id)} onOpen={() => setPlay(false)} />{second(s.id) && <PostPicture key={second(s.id)} id={second(s.id)!} onOpen={() => setPlay(false)} />}<div className="jn-two"><div><p><Rich text={s.text} /></p>
-        {s.post && <div className="jn-inn"><p>旅籠（宿屋）<b>{s.post.inns}</b>軒</p><div className="innbar"><i style={{ width: (s.post.inns / inns) * 100 + '%' }} /></div><p className="small">右端は{r.name}で最多の{inns}軒。家数は{s.post.houses.toLocaleString()}軒、備える人馬は{staffOf(s.post)}。</p></div>}
-        {s.mark && <p className="small">{s.mark.year}</p>}</div>{r.id === 'tokaido' && <HizaHere id={s.id} />}</div>
+      <div className="jn-text"><PostPicture key={artId(r.id, s.id)} id={artId(r.id, s.id)} onOpen={() => setPlay(false)} />{second(s.id) && <PostPicture key={second(s.id)} id={second(s.id)!} also onOpen={() => setPlay(false)} />}<p><Rich text={s.text} /></p>
+        {s.post && <Town p={s.post} />}
+        {s.mark && <p className="small">{s.mark.year}</p>}
         <div className="jn-foot"><Sources ids={[...s.ids, ...(postArt[artId(r.id, s.id)]?.sourceIds ?? [])]} />{(s.post || s.mark) && <button className="mini-btn" onClick={() => d(s.post ? { t: 'jumpPost', id: s.post.id } : { t: 'jumpMark', id: s.id })}><MapIcon size={14} />地図の画面で見る</button>}</div></div></article>
     <div className="jn-map"><AtlasMap label={`${r.name}の地図。いまは${s.name}`} routes={none} box={whole} inset={{ top: 44, left: 34, right: 34, bottom: 20 }} spot={box} fitKey={r.id} drawKey={r.id}><path className="jn-road" d={road} /><Walk key={r.id} className="jn-road walked" d={gone} /><StopDots list={r.stops.map((q, j) => ({ key: q.id + j, at: q.at, name: bare(q.name), on: j === i, past: j < i, mark: !!q.mark, go: () => go(j) }))} /></AtlasMap></div>
     <footer className="jn-line"><button className="du-play" onClick={() => { if (!play && i >= r.stops.length - 1) setN(0); setPlay(!play); }} aria-label={play ? '止める' : '歩く'}>{play ? <Pause size={20} /> : <Play size={20} />}</button>

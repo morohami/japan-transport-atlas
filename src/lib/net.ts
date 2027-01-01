@@ -12,11 +12,12 @@ const off = offs as unknown as Record<string, [number, number]>;
 export const staOpen = (s: Sta, year: number) => s.from <= year && s.to > year && !(off[s.id] && year >= off[s.id][0] && year <= off[s.id][1]);
 export interface Net { segs: Seg[]; cells: Map<string, Seg[]>; stations: Sta[]; staCells: Map<string, Sta[]>; /** 駅が開いた日。「駅の番号:年」→ 月日（(月−1)×31＋日） */ days: Map<string, number>; /** 駅の開業日から分からない区間（高速道路と一部の鉄道）が開いた日。区間 → 月日 */ segDays: Map<Seg, number> }
 export const CELL = 40; export const cellOf = (x: number, y: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
-export const YEAR0 = 1872, YEAR1 = 2025; export const eraEnd: Record<number, number> = { 3: 1945, 4: 1988, 5: 2019, 6: YEAR1 }; export const eraOfYear = (y: number) => (y <= 1945 ? 3 : y <= 1988 ? 4 : y <= 2019 ? 5 : 6);
+/** YEAR1 は鉄道と高速のデータがある最後の年。その先は「未来」で、YEARX まで進める */
+export const YEAR0 = 1872, YEAR1 = 2025, YEARX = 2053; export const eraEnd: Record<number, number> = { 3: 1945, 4: 1988, 5: 2019, 6: YEAR1, 7: YEARX }; export const eraOfYear = (y: number) => (y <= 1945 ? 3 : y <= 1988 ? 4 : y <= 2019 ? 5 : y <= YEAR1 ? 6 : 7);
 /** 路線の大半が開いた年 */ export const since = years as Record<string, number>;
 /** 別の線に置きかわって、もう地図に出さない年か */ export const isPast = (r: { until?: number }, era: number, year: number) => !!r.until && era >= 3 && year >= r.until;
-/** その時代・その年に、もう開いている路線か。右端の年では、そのあとの線も出す */
-export const isOpen = (r: { id: string; eraId: number; until?: number }, era: number, year: number) => r.eraId <= era && !isPast(r, era, year) && (era < 3 || year === YEAR1 || (since[r.id] ?? 0) <= year);
+/** その時代・その年に、もう開いている路線か。2025年より先では、工事中の道路なども出す。「未来」の線は、見込みの年から */
+export const isOpen = (r: { id: string; eraId: number; until?: number }, era: number, year: number) => r.eraId <= era && !isPast(r, era, year) && (era < 3 || (year >= YEAR1 && r.eraId < 7) || (since[r.id] ?? 0) <= year);
 const n3 = (v: number) => v.toFixed(3); type Raw = [number, number, number, number, number[]];
 export function unpack(a: readonly number[]): LngLat[] { const o: LngLat[] = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push([x / 1e5, y / 1e5]); } return o; }
 /** 折れ線が通る升目。長い区間は、真ん中が画面の外でも描けるように、通る升目すべてに入れる */
@@ -54,7 +55,7 @@ export function totals(n: Net, year: number) { let r = memo.get(year); if (r) re
 /** 近い駅を探す（地図の単位） */
 export function nearest(n: Net, x: number, y: number, r: number, ok: (s: Sta) => boolean): Sta | undefined { let best: Sta | undefined, m = r; const c = Math.ceil(r / CELL) || 1; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let i = -c; i <= c; i++) for (let j = -c; j <= c; j++) for (const s of n.staCells.get(`${cx + i},${cy + j}`) ?? []) { const d = Math.hypot(s.x - x, s.y - y); if (d < m && ok(s)) { m = d; best = s; } } return best; }
 /** 年のつまみに添える一言。出典IDは spec.md の一覧にあるもの */
-export const moments: readonly [number, string][] = [[1872, '新橋〜横浜で日本最初の鉄道が開業'], [1880, '小樽の手宮〜札幌が開通。幌内炭山の石炭を運ぶ'], [1889, '東海道線が全通。東京と京阪神がつながる'], [1891, '上野〜青森が全通'], [1901, '山陽鉄道が神戸〜馬関（下関）を全通'], [1911, '中央線が全通。東京と名古屋が内陸でもつながる'], [1927, '湯浦〜水俣が開き、川内まわりの鹿児島本線が完成'], [1933, '山陰本線が全通。本州を一周する幹線がそろう'], [1942, '関門鉄道トンネルが開通'], [1964, '東海道新幹線が開業'], [1965, '名神高速道路が全線開通'], [1969, '東名高速道路が全線開通'], [1975, '山陽新幹線が博多まで開業'], [1987, '東北自動車道が全線開通'], [1988, '青函トンネルと瀬戸大橋が開通'], [1997, '北陸新幹線が長野まで開業。アクアラインも開通'], [2005, 'つくばエクスプレスが開業'], [2011, '九州新幹線が全線開業'], [2012, '新東名の静岡県区間が開通'], [2015, '北陸新幹線が金沢まで延びる'], [2016, '北海道新幹線が新函館北斗まで開業'], [2024, '北陸新幹線が敦賀まで延びる']];
+export const moments: readonly [number, string][] = [[1872, '新橋〜横浜で日本最初の鉄道が開業'], [1880, '小樽の手宮〜札幌が開通。幌内炭山の石炭を運ぶ'], [1889, '東海道線が全通。東京と京阪神がつながる'], [1891, '上野〜青森が全通'], [1901, '山陽鉄道が神戸〜馬関（下関）を全通'], [1911, '中央線が全通。東京と名古屋が内陸でもつながる'], [1927, '湯浦〜水俣が開き、川内まわりの鹿児島本線が完成'], [1933, '山陰本線が全通。本州を一周する幹線がそろう'], [1942, '関門鉄道トンネルが開通'], [1964, '東海道新幹線が開業'], [1965, '名神高速道路が全線開通'], [1969, '東名高速道路が全線開通'], [1975, '山陽新幹線が博多まで開業'], [1987, '東北自動車道が全線開通'], [1988, '青函トンネルと瀬戸大橋が開通'], [1997, '北陸新幹線が長野まで開業。アクアラインも開通'], [2005, 'つくばエクスプレスが開業'], [2011, '九州新幹線が全線開業'], [2012, '新東名の静岡県区間が開通'], [2015, '北陸新幹線が金沢まで延びる'], [2016, '北海道新幹線が新函館北斗まで開業'], [2024, '北陸新幹線が敦賀まで延びる'], [2026, 'ここから先は見込み'], [2037, '早ければ、リニアが名古屋へ'], [2039, 'このころ、北海道新幹線が札幌へ'], [2053, '早ければ、北陸新幹線が新大阪へ']];
 
 /** 駅とみなす半径(px)。路線の上では狭くして、路線も押せるようにする */
 export const reach = (t: EventTarget | null) => ((t as Element | null)?.closest?.('.rt') ? 5 : 11);

@@ -1,7 +1,8 @@
 import type { SourceId } from '../data/sources';
 import type { PlaceName } from '../data/places';
 
-export type EraId = 1 | 2 | 3 | 4 | 5 | 6;
+/** 7は「未来」。まだ開いていない線だけが入る */
+export type EraId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type TransportMode =
   | 'ancient_road' | 'edo_road' | 'river_boat' | 'sea_route' | 'national_road'
   | 'conventional' | 'shinkansen' | 'expressway' | 'air';

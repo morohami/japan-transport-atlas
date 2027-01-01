@@ -39,7 +39,7 @@ export function IndexView() {
     <Row n={5} tab="speed" name="速さ" by="比べるものを選ぶ" q="江戸から上方まで、15日が2時間半になるまで。"><p className="ix-l">{pairs.map((p) => <button key={p.t} onClick={() => d({ t: 'pick', key: 'pair', id: p.ab.join('|'), tab: 'speed' })}>{p.t}</button>)}</p></Row>
     <Row n={6} tab="tree" name="技術と制度" by="項目を選ぶ" q="何ができるようになり、誰が決めたから、次の道が開いたか。"><dl className="ix-dl">{([['技術', techTree], ['制度', civicsTree]] as const).map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((n) => <button key={n.id} onClick={() => d({ t: 'go', go: { k: 'tree', id: n.id } })}>{small(n.name)}</button>)}</dd></div>)}</dl></Row>
     <h2 className="ix-sub">調べる</h2>
-    <Row n={7} tab="chron" name="年表" by="時代を選ぶ" q="路線と施設の、年・長さ・役わり。"><p className="ix-l">{eras.map((e) => <button key={e.id} onClick={() => chron(e.id)}>{e.short}<small>{facts.filter((f) => f.eraId === e.id && f.sourceIds.length).length}</small></button>)}</p></Row>
+    <Row n={7} tab="chron" name="年表" by="時代を選ぶ" q="路線と施設の、年・長さ・役わり。"><p className="ix-l">{eras.slice(0, 6).map((e) => <button key={e.id} onClick={() => chron(e.id)}>{e.short}<small>{facts.filter((f) => f.eraId === e.id && f.sourceIds.length).length}</small></button>)}</p></Row>
     <Row n={8} tab="src" name="出典" by="資料を見る" q="数字と名前を確かめた資料。"><p className="ix-l"><button onClick={() => go('src')}>{sources.length}件の一覧</button></p></Row>
   </div>;
 }

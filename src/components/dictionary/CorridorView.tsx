@@ -10,7 +10,7 @@ import { since } from '../../lib/net';
 import { useStore } from '../../lib/store';
 import type { Route } from '../../types/atlas';
 import { AtlasMap, Pin, type MapRoute } from '../map/AtlasMap';
-import { Rich, SourceBadge } from '../Rich';
+import { Rich, Sources } from '../Rich';
 type C = (typeof corridors)[number]; const ages: [string, (e: number) => boolean, 'ancient' | 'edo' | 'meiji' | 'modern'][] = [['古代', (e) => e === 1, 'ancient'], ['江戸', (e) => e === 2, 'edo'], ['明治〜戦前', (e) => e === 3, 'meiji'], ['高度成長〜現代', (e) => e >= 4, 'modern']];
 const linesOf = (c: C) => c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air');
 /** 陸の線があれば、その範囲に合わせる（船の線は長くはみ出すため） */
@@ -19,7 +19,7 @@ const TW = 96, TH = 60;
 const thumbs = (corridors as readonly C[]).map((c) => { const l = landOf(linesOf(c)); const b = boxOf(l.flatMap((r) => [...r.coordinates])); const [x0, y0] = toXY([b[0], b[3]]), [x1, y1] = toXY([b[2], b[1]]); const k = Math.min((TW - 16) / (x1 - x0), (TH - 16) / (y1 - y0)); const w = TW / k, h = TH / k; return { id: c.id, name: c.name.replace(/（.*/, ''), vb: `${(x0 + x1 - w) / 2} ${(y0 + y1 - h) / 2} ${w} ${h}`, d: l.map(routePath) }; });
 /** 押すと開く話。数字のちがいは、棒の長さの比で見せる */
 function Story({ x }: { x: CorStory }) { const max = Math.max(...(x.bars ?? []).map((b) => b[1]));
-  return <details className="story"><summary>{x.title}</summary><p><Rich text={x.text} /></p>{x.bars && <ul className="bars">{x.bars.map(([l, v, t]) => <li key={l}><span>{l}</span><i style={{ width: `${(v / max) * 100}%` }} /><b>{t}</b></li>)}</ul>}<p className="src-row">{x.sourceIds.map((id) => <SourceBadge key={id} id={id} />)}</p></details>; }
+  return <details className="story"><summary>{x.title}</summary><p><Rich text={x.text} /></p>{x.bars && <ul className="bars">{x.bars.map(([l, v, t]) => <li key={l}><span>{l}</span><i style={{ width: `${(v / max) * 100}%` }} /><b>{t}</b></li>)}</ul>}</details>; }
 /** 選んだ時代は、道筋を替えても残す */
 let kept: number | null = null;
 /** 道筋を形で選び、1枚の地図の上で時代を重ねていく */
@@ -43,5 +43,5 @@ export function CorridorView() {
         {j === i && by[j].length > 0 && <div><ul className="legend">{by[j].filter((r) => !r.branch).map((r) => <li key={r.id}><button className="lg" onClick={() => jump(r)}><i style={{ background: modeById[r.mode].ink }} />{r.name}{r.openedYear && <small>{r.openedYear.replace(/（.*/, '')}</small>}<ArrowRight size={13} /></button></li>)}</ul>{by[j].some((r) => r.branch) && <p className="cor-br">{by[j].map((r) => r.branch && <button key={r.id} className="mini-btn" onClick={() => jump(r)}>{r.name.replace(/^.*（|）$/g, '')}</button>)}</p>}</div>}</li>)}</ol>
       {tales.length > 0 && <section className="cor-tales"><h3>この道の話</h3>{tales.map((x) => <Story key={x.title} x={x} />)}</section>}
       {hard.length > 0 && <section className="cor-hard"><h3>この道で越えた地形</h3><p>{hard.map((b) => <button key={b.id} className="mini-btn" onClick={() => d({ t: 'pick', key: 'terr', id: b.id, tab: 'terr' })}>{b.name}</button>)}</p></section>}
-      <details className="cor-src"><summary>この道筋の出典 {c.sourceIds.length}件</summary><p className="src-row">{c.sourceIds.map((x) => <SourceBadge key={x} id={x} />)}</p></details></article></div>;
+      <Sources ids={[...c.sourceIds, ...tales.flatMap((x) => x.sourceIds)]} /></article></div>;
 }

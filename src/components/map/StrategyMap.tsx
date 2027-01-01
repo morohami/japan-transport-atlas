@@ -1,5 +1,4 @@
 import { Castle, Landmark as LandmarkIcon, Layers, Lock, Map as MapIcon, Mountain, Palette, TrainFront, X } from 'lucide-react';
-import { sourceById } from '../../data/sources';
 import type { ZoomTransform } from 'd3-zoom';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { modes } from '../../data/modes';
@@ -20,11 +19,11 @@ import { NRoadLines, NRoadMarks } from './NRoadLayer';
 import { nroadAt, nroadData } from '../../lib/nroads';
 import { NetSweep, NRoadGrow } from './NetSweep';
 import { GrewBox } from './YearBar';
+import { FutureNames, FutureWay } from './FutureLayer';
 import { calm, runYears, startOf, stopYears, TAIL, type Sweep } from '../../lib/sweep';
 import { growth } from '../../lib/grow';
 import { HanLabels, HanLayer, MarkLayer, PostLayer, RailLayer, ShinLayer, useLazy } from './Overlays';
 const scales: [ScaleId, string][] = [['national', '全国'], ['kanto', '首都圏'], ['chukyo', '中京'], ['kansai', '関西']];
-const src = (id: string) => sourceById.get(id)!.url;
 export function useMobile() { const q = '(max-width: 767px)'; const [m, set] = useState(() => matchMedia(q).matches); useEffect(() => { const l = matchMedia(q); const f = () => set(l.matches); l.addEventListener('change', f); return () => l.removeEventListener('change', f); }, []); return m; }
 /** その範囲に駅がある会社だけの、色の一覧 */
 function LineLegend({ data, box, selected, onPick, mobile }: { data: RailData; box: readonly number[]; selected?: string; onPick: (id: string) => void; mobile: boolean }) {
@@ -61,12 +60,12 @@ export function StrategyMap() {
     const open = (r: Route) => isOpen(r, s.era, s.year);
     /* 道筋を選んでいるあいだは、その道筋だけ。まだ開いていない線は細く */ if (hl.length) { const l = routes.filter((r) => hl.includes(r.id) || r.id === selRoute); /* 古い道から順に */ const order = [...l].sort((a, b) => a.eraId - b.eraId || (since[a.id] ?? 0) - (since[b.id] ?? 0)), gap = Math.min(380, 3600 / l.length); return l.map((r) => ({ route: r, state: open(r) || isPast(r, s.era, s.year) ? 'hl' : 'next', wait: order.indexOf(r) * gap })); }
     const again = back.current === s.draw;
-    return routes.filter((r) => r.id === selRoute || (open(r) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost', ...(again ? {} : timing(r, s.sweep)), sprout: !again && s.draw > 0 && r.eraId < s.era && r.eraId > s.era0 }));
+    return routes.filter((r) => r.id === selRoute || ((open(r) || (s.era === 7 && r.eraId === 7)) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost', ...(again ? {} : timing(r, s.sweep)), sprout: !again && s.draw > 0 && r.eraId < s.era && r.eraId > s.era0 }));
   }, [s.era, s.era0, s.draw, s.sweep, s.year, s.modes, hl, city, selRoute]);
   const selNode = s.sel?.type === 'node' ? s.sel.id : undefined;
   const shownNodes = useMemo<MapNode[]>(() => { const near = hl.length ? along(hl) : null; return nodes.filter((n) => !near || n.id === selNode || near(...toXY(n.coordinates))).map((n) => ({ node: n, locked: n.from > s.era })); }, [s.era, hl, selNode]);
   const unlocked = useMemo(() => new Set(routes.filter((r) => r.eraId <= s.era).map((r) => r.mode)), [s.era]);
-  const canLines = s.era >= 3, latest = s.year === YEAR1; const showLines = canLines && city && !hl.length && s.lines && s.modes.has('conventional'); const showHan = s.era === 2 && s.han;
+  const canLines = s.era >= 3, latest = s.year >= YEAR1; const showLines = canLines && city && !hl.length && s.lines && s.modes.has('conventional'); const showHan = s.era === 2 && s.han;
   const rail = useLazy(showLines, railData), han = useLazy(showHan, hanShapes); const pick = useCallback((type: SelType) => (id: string) => d({ t: 'select', sel: { type, id } }), [d]);
   const pickPost = useMemo(() => pick('post'), [pick]), pickShin = useMemo(() => pick('shin'), [pick]), pickMark = useMemo(() => pick('mark'), [pick]), pickLine = useMemo(() => pick('line'), [pick]), pickHan = useMemo(() => pick('han'), [pick]);
   const zoomLine = (id: string) => { const l = rail.data?.lines.find((x) => x.id === id); if (l) { const [a, b, c, e] = l.box, px = Math.max(0.01, (c - a) * 0.08), py = Math.max(0.01, (e - b) * 0.08); d({ t: 'zoomTo', sel: { type: 'line', id }, box: [a - px, b - py, c + px, e + py] }); } };
@@ -84,6 +83,7 @@ export function StrategyMap() {
   useLayoutEffect(() => { const w = s.sweep; if (!w || !netOn || calm()) { stopYears(); setRun(null); return; } if (!net.data) return; if (begun.id !== w.id) { begun.id = w.id; begun.at = performance.now(); } const late = performance.now() - begun.at, all = w.ms + TAIL + 250; if (late > all) { setRun(null); return; } setRun({ w, end: false }); runYears(w, begun.at); const a = setTimeout(() => setRun({ w, end: true }), all - late), b = setTimeout(() => setRun(null), all - late + 600); return () => { clearTimeout(a); clearTimeout(b); stopYears(); }; }, [s.sweep, netOn, net.data]);
   const moving = !!run && !run.end, baseYear = moving ? run.w.from : s.year, on = { rail: s.modes.has('conventional'), shin: s.modes.has('shinkansen'), road: s.modes.has('expressway') };
   /** 1年ずつ進めるときの国道 */ const step = growing && !run;
+  const soon = s.era === 7 && !hl.length && s.modes.has('shinkansen');
   const markWhy = s.era <= 3 ? '' : '古代・江戸・明治で使える';
   const home = hl.length && s.cam === 'hl' ? boxOf(hl.flatMap((id) => routeById.get(id)!.coordinates)) : scaleBoxes[s.scale], f = s.focus;
   const drawer = !!s.sel; const inset = mobile ? { top: hl.length ? (s.era >= 3 ? 236 : 130) : 110, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 310 : 130) : 200) : 0, bottom: hl.length ? 60 : 10 };
@@ -92,7 +92,7 @@ export function StrategyMap() {
       {colored && !moving && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && !moving && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
       {!hl.length && (selOf('post') || (s.stations && s.era === 2 && s.modes.has('edo_road'))) && <PostLayer only={!(s.stations && s.era === 2 && s.modes.has('edo_road'))} selected={selOf('post')} onPick={pickPost} />}{growing && net.data && <NetGrow key={s.year} net={net.data} year={s.year} ms={s.grow} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} stations={s.stations} />}{netOn && net.data && s.stations && <NetStations net={net.data} year={s.year} grow={growing} hideIn={colored ? inMetro : undefined} selected={selOf('sta')} />}{!hl.length && s.stations && s.era >= 4 && s.modes.has('shinkansen') && <ShinLayer year={s.year} selected={selOf('shin')} onPick={pickShin} />}
       {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} selected={selOf('nr')} />}
-      {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}
+      {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} />}{soon && <FutureNames onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
     </AtlasMap>
     <EraSlider net={net.data}>{s.era >= 3 && !hl.length && <GrewBox net={net.data} open={grew} onOpen={openGrew} />}</EraSlider>
     <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
@@ -102,14 +102,14 @@ export function StrategyMap() {
     {showLines && !legend && <div className="han-key"><b>路線の色</b><em>{rail.failed || past.failed ? '読み込めなかった。「路線の色」を押し直すと再び読む。' : '読み込み中…'}</em></div>}
     {showHan && <div className="han-key"><b>幕末の領分</b><span><i className="k-han" />藩</span><span><i className="k-baku" />幕領・旗本</span><span><i className="k-other" />相給・寺社ほか</span><em>1868年1月{han.failed ? '読み込めなかった。押し直すと再び読む。' : han.data ? '' : '読み込み中…'}</em></div>}
     <section className={`layers${open ? '' : ' shut'}`} aria-label="道">
-      <button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>
+      <div className="layers-t"><button className="layers-h" onClick={() => openLayers(!open)} aria-expanded={open}><Layers size={15} />道</button>{open && !hl.length && <button className="layers-all" onClick={() => d({ t: 'modesAll', on: s.modes.size < modes.length })}>{s.modes.size < modes.length ? 'すべて選択' : 'すべて選択解除'}</button>}</div>
       {open && !hl.length && <><div className="layers-m">{modes.map((m) => { const lock = !unlocked.has(m.id as TransportMode); const on = s.modes.has(m.id); return <button key={m.id} data-mode={m.id} disabled={lock} aria-pressed={on} onClick={() => d({ t: 'mode', mode: m.id })} title={lock ? 'まだ開かれていない交通手段' : ''}>{lock ? <Lock size={12} /> : <i style={{ background: m.color }} />}{m.label}</button>; })}</div>
         <h3 className="layers-k">レイヤー</h3>
         <div className="layers-x"><button aria-pressed={s.stations} onClick={() => d({ t: 'toggle', key: 'stations' })}><TrainFront size={13} />駅・宿</button><button disabled={!!markWhy} aria-pressed={s.marks && !markWhy} title={markWhy} onClick={() => d({ t: 'toggle', key: 'marks' })}><LandmarkIcon size={13} />関所・橋</button><button disabled={s.era !== 2} aria-pressed={showHan} title={s.era === 2 ? '' : '江戸で使える'} onClick={() => d({ t: 'toggle', key: 'han' })}><Castle size={13} />藩</button><button disabled={!canLines} aria-pressed={canLines && s.lines} title={canLines ? '' : '明治からあとで使える'} onClick={() => d({ t: 'toggle', key: 'lines' })}><Palette size={13} />路線の色</button></div>
-        <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="通信が必要。読めなくても下の地図は表示されたまま"><MapIcon size={13} />地理院地図を重ねる</button><button onClick={() => d({ t: 'modesAll', on: s.modes.size < modes.length })}>{s.modes.size < modes.length ? 'すべて選択' : 'すべて選択解除'}</button></div>
-        <p className="gsi-msg">地理院タイルを読めないため、同梱の地図だけで表示中</p></>}
+        <div className="layers-f"><button aria-pressed={s.terrain} onClick={() => d({ t: 'toggle', key: 'terrain' })}><Mountain size={13} />地形</button><button aria-pressed={s.gsi} onClick={() => d({ t: 'toggle', key: 'gsi' })} title="国土地理院の、いまの道路や町名が入った地図を重ねる。通信が必要"><MapIcon size={13} />いまの地図を重ねる</button></div>
+        <p className="gsi-msg">いまの地図を読み込めなかった</p></>}
     </section>
-    <p className="credit">{s.era === 1 && <>古代の駅：<a href={src('SRC-01h')} target="_blank" rel="noreferrer">『延喜式』ほか</a>／</>}地形：国土地理院／海岸線・<a href={src('SRC-39c')} target="_blank" rel="noreferrer">県境</a>{netOn && <>・<a href={src('SRC-39')} target="_blank" rel="noreferrer">鉄道</a>・<a href={src('SRC-39b')} target="_blank" rel="noreferrer">高速</a></>}：国土数値情報（国土交通省）を加工{netOn && <>／開業日：<a href={src('SRC-39f')} target="_blank" rel="noreferrer">Wikipedia</a>・<a href={src('SRC-39g')} target="_blank" rel="noreferrer">Wikidata</a>・<a href={src('SRC-39i')} target="_blank" rel="noreferrer">道路台帳</a>ほか</>}／国道・川ほか：<a href={src('SRC-39d')} target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{showHan && '／領分：『幕末期近世村領域データセット』（CODH作成）を加工（CC BY-SA 4.0）'}</p>
+    <p className="credit">© OpenStreetMap contributors・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'}を加工<button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>
     <Drawer />
   </div>;
 }

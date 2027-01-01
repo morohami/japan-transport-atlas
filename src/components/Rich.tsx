@@ -1,4 +1,3 @@
-import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { Fragment } from 'react';
 import { auditFor } from '../data/sourceAudit';
 import { sourceById } from '../data/sources';
@@ -11,13 +10,8 @@ export function Rich({ text, era }: { text: string; /** 話の時代。1なら�
   const run = (p: string) => linkify(p, here, seen, era).map((x, i) => (typeof x === 'string' ? x : <button key={i} type="button" className="lk" onClick={() => d({ t: 'go', go: x.go })}>{x.t}</button>));
   return <>{text.split('<br>').map((l, i) => <Fragment key={i}>{i > 0 && <br />}{l.split(/\*\*(.+?)\*\*/g).map((p, j) => (j % 2 ? <strong key={j}>{run(p)}</strong> : <Fragment key={j}>{run(p)}</Fragment>))}</Fragment>)}</>;
 }
-export function SourceBadge({ id, text = '', all = [] }: { id: string; text?: string; all?: readonly string[] }) {
-  const s = sourceById.get(id); if (!s) return null; const a = auditFor(id, text, all);
-  return <a className={a ? 'src src-warn' : 'src'} href={s.url} target="_blank" rel="noreferrer" title={`${s.publisher}「${s.title}」${a ? '\n要確認: ' + a.note : ''}`}>{a && <AlertTriangle size={11} aria-label="要確認" />}{id}<ExternalLink size={10} aria-hidden /></a>;
-}
-/** 出典バッジの並び。出典IDが無ければ「出典なし」、照合で食い違ったものは理由を添える */
+/** 出典。本文には「出典」の一言だけを置き、押すと資料の名前が開く。1つの画面に1か所だけ。照合で食い違ったものは、開いた中に理由を添える */
 export function Sources({ ids, text = '', notes = true }: { ids: readonly string[]; text?: string; notes?: boolean }) {
-  if (!ids.length) return <p className="src-row"><span className="src src-none" title="確かめられた出典がまだ付いていない項目">出典なし</span></p>;
-  const warn = notes ? ids.map((id) => ({ id, a: auditFor(id, text, ids) })).filter((x) => x.a) : [];
-  return <div><p className="src-row">{ids.map((id) => <SourceBadge key={id} id={id} text={text} all={ids} />)}</p>{warn.map(({ id, a }) => <p key={id} className="src-note">{id}：{a!.note}</p>)}</div>;
+  const l = [...new Set(ids)]; if (!l.length) return <p className="cite">出典なし</p>;
+  return <details className="cite"><summary>出典</summary><ul>{l.map((id) => { const s = sourceById.get(id), a = notes ? auditFor(id, text, l) : undefined; return s && <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> {s.publisher}{a && <p>{a.note}</p>}</li>; })}</ul></details>;
 }

@@ -32,7 +32,7 @@ function reducer(s: State, a: Action): State {
     case 'pick': return { ...s, tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
     /* 時代や年を動かしても、開いている説明は閉じない */
     case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId };
-    case 'era': { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: sweepMs(to - from) } : null, focus: a.era === s.era ? s.focus : null }; }
+    case 'era': { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: a.era === 7 ? 5200 : sweepMs(to - from) } : null, focus: a.era === s.era ? s.focus : null }; }
     case 'scale': return { ...s, scale: a.scale, cam: 'scale', focus: null, fit: s.fit + 1 };
     case 'mode': { const m = new Set(s.modes); if (m.has(a.mode)) m.delete(a.mode); else m.add(a.mode); return { ...s, modes: m }; }
     case 'modesAll': return { ...s, modes: a.on ? all() : new Set() };
@@ -43,7 +43,7 @@ function reducer(s: State, a: Action): State {
     case 'tree': return { ...s, treeSel: a.id };
     case 'source': return { ...s, tab: 'src', dictSource: a.id };
     case 'jump': {
-      const rs = a.routeIds.map((id) => routeById.get(id)!); const era = a.era ?? (Math.max(...rs.map((r) => r.eraId)) as EraId);
+      const rs = a.routeIds.map((id) => routeById.get(id)!); /* 道筋ごと開くときは、現代まで。未来の線は点線で出る */ const top = Math.max(...rs.map((r) => r.eraId)), era = a.era ?? ((rs.length > 1 ? Math.min(6, top) : top) as EraId);
       /* 地図の中で押したときは、時代も出すものも変えない。選んだ路線は、設定にかかわらず描く */
       if (s.tab === 'map' && rs.length === 1) { const [x0, y0, x1, y1] = boxOf(rs[0].coordinates); return { ...s, sel: { type: 'route', id: rs[0].id }, focus: [x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1], hop: s.hop + 1 }; }
       if (s.tab === 'map') return { ...s, draw: s.draw + 1, sweep: null, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };

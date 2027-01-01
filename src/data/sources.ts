@@ -477,6 +477,45 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-07k",
+  "title": "リニア中央新幹線の概要",
+  "publisher": "国土交通省 鉄道局",
+  "url": "https://www.mlit.go.jp/tetudo/content/001973592.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-07l",
+  "title": "中央新幹線品川・名古屋間の総工事費に関するお知らせ",
+  "publisher": "東海旅客鉄道",
+  "url": "https://jr-central.co.jp/news/release/_pdf/000044731.pdf",
+  "publishedOrUpdated": "2025年10月29日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-07m",
+  "title": "北陸新幹線（敦賀・新大阪間）小委員会 中間的な整理",
+  "publisher": "国土交通省 交通政策審議会の小委員会",
+  "url": "https://www.mlit.go.jp/policy/shingikai/content/002051332.pdf",
+  "publishedOrUpdated": "2026年12月18日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-07n",
+  "title": "説明資料（北陸新幹線 敦賀・新大阪間の駅位置とルートの案）",
+  "publisher": "国土交通省 鉄道局",
+  "url": "https://www.mlit.go.jp/policy/shingikai/content/001972696.pdf",
+  "publishedOrUpdated": "2025年12月11日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-07o",
+  "title": "リニア開業時期、提示延期（共同通信）",
+  "publisher": "四国新聞社",
+  "url": "http://www.shikoku-np.co.jp/national/economy/article.aspx?id=20261118000352",
+  "publishedOrUpdated": "2026年11月18日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-08",
   "title": "国土交通白書 平成28年版 コラム「バスタ新宿」",
   "publisher": "国土交通省",

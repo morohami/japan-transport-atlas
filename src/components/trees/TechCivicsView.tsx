@@ -36,7 +36,7 @@ function TreeList({ sel }: { sel: string | null }) {
   useEffect(() => { const e = list.current!; if (at) e.querySelector(`[data-tree=${at}]`)?.scrollIntoView({ block: 'nearest' }); else e.scrollTo(0, 0); const b = tabs.current?.querySelector<HTMLElement>('[aria-current]'); if (b) tabs.current!.scrollTo({ left: b.offsetLeft - (tabs.current!.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }, [at, era]);
   const go = (id: string) => { d({ t: 'tree', id: null }); setEra(all.get(id)!.tier); setAt(id); }; const links = (t: string, ids: readonly string[]) => ids.length > 0 && <p><b>{t}</b>{ids.map((x) => <button key={x} className={x.startsWith('civ') ? 'civ' : 'tech'} onClick={() => go(x)}>{face[x][1]}</button>)}</p>;
   const part = (l: readonly (TechNode | CivicNode)[], c: string) => l.filter((n) => n.tier === era).map((n) => <li key={n.id} data-tree={n.id} className={at === n.id ? 'at' : ''}><button className={`tnode ${c}${sel === n.id ? ' on' : ''}`} onClick={() => { setAt(n.id); d({ t: 'tree', id: n.id }); }}><Face id={n.id} /></button><div className="tl-go">{links('前提', n.prerequisites)}{links('次へ開く', kids(n.id))}</div></li>);
-  return <div className="treeview tlist"><nav className="tl-tabs" ref={tabs} aria-label="時代">{eras.map((e) => <button key={e.id} aria-current={e.id === era ? 'true' : undefined} onClick={() => { setAt(null); setEra(e.id); d({ t: 'tree', id: null }); }}>{e.short}</button>)}</nav>
+  return <div className="treeview tlist"><nav className="tl-tabs" ref={tabs} aria-label="時代">{eras.slice(0, 6).map((e) => <button key={e.id} aria-current={e.id === era ? 'true' : undefined} onClick={() => { setAt(null); setEra(e.id); d({ t: 'tree', id: null }); }}>{e.short}</button>)}</nav>
     <div className="tl-body" ref={list}><h2><Pickaxe size={17} />技術</h2><ul>{part(techTree, 'tech')}</ul><h2><Gavel size={17} />制度</h2><ul>{part(civicsTree, 'civ')}</ul></div>{sel && <TreeDetail id={sel} />}</div>;
 }
 /** PC。拡大縮小せず、全体を一目で見せる */
@@ -51,7 +51,7 @@ function TreeBoard({ sel }: { sel: string | null }) {
   return <div className={`treeview${sel ? ' has-sel' : ''}`}>
     <div className="tree-wrap" ref={wrap} onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) d({ t: 'tree', id: null }); }}>
       <div className="tree-board" style={{ width: W, height: H }}>
-        {eras.map((e) => <div key={e.id} className="tier" style={{ left: LEFT + (e.id - 1) * CW - 8, width: NW + 16, height: H }}><b>{e.id}</b>{e.short}</div>)}
+        {eras.slice(0, 6).map((e) => <div key={e.id} className="tier" style={{ left: LEFT + (e.id - 1) * CW - 8, width: NW + 16, height: H }}><b>{e.id}</b>{e.short}</div>)}
         <h2 className="tree-h t" style={{ top: TOP - 36 }}><Pickaxe size={17} />技術<small>地形をどう越えたか</small></h2><h2 className="tree-h c" style={{ top: CIV - 34 }}><Gavel size={17} />制度<small>誰が、どの決まりとお金で実現したか</small></h2>
         <ul className="tree-key" aria-label="開く交通手段の印"><li>開くもの</li>{modes.filter((m) => m.id !== 'ancient_road').map((m) => { const B = badge[m.id]; return <li key={m.id}><i style={{ background: m.color }}><B size={12} /></i>{m.short === '街道' ? '官道・街道' : m.short}</li>; })}</ul>
         <svg width={W} height={H} aria-hidden>{edges.map(({ a, b }) => { const lit = rel && ((b === sel || rel.u.has(b)) && rel.u.has(a) ? 'up' : (a === sel || rel.w.has(a)) && rel.w.has(b) ? 'down' : ''); return <path key={a + b} d={curve(pos.get(a)!, pos.get(b)!)} className={`edge ${a.startsWith('civ') ? 'c' : 't'} ${lit || (rel ? 'off' : '')}`} />; })}

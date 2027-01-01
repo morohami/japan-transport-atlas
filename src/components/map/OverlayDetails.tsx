@@ -5,13 +5,13 @@ import { byName, kmOf, neighbors } from '../../lib/stations';
 import { stopData } from '../../lib/stops';
 import { LineWalk } from './LineWalk';
 import { kindLabel, landmarkById } from '../../data/landmarks';
-import { postById, posts, roads, shinStations, staffOf } from '../../data/posts';
+import { postById, posts, roads, shinStations } from '../../data/posts';
 import { routeById } from '../../data/routes';
 import type { SourceId } from '../../data/sources';
 import { colorData, hanShapes, lineOpen, railData } from '../../lib/lazyData';
 import { useStore } from '../../lib/store';
-import { HizaHere } from '../HizaHere';
 import { PostPicture } from '../PostArt';
+import { Town } from '../Town';
 import { postArt, second } from '../../data/postArt';
 import { Rich, Sources } from '../Rich';
 import { useLazy } from './Overlays';
@@ -20,21 +20,11 @@ export function MarkDetail({ id }: { id: string }) {
   const l = landmarkById.get(id); if (!l) return null;
   return <><Sign k={kindLabel[l.kind]} h={l.name} p={l.road} color="#8a3d12" /><section><dl className="metrics"><div><dt>時期</dt><dd>{l.year}</dd></div><div><dt>{l.kind === 'hashi' && l.road === '隅田川' ? '川' : '道'}</dt><dd>{l.road}</dd></div></dl></section><section><p className="lead-p"><Rich text={l.text} era={l.eraId} /></p><Sources ids={l.sourceIds} /></section></>;
 }
-const inTen = (a: number, b: number) => { const r = Math.round((a / b) * 10); return r < 1 ? '1割に満たない' : `およそ${r}割`; };
-/** その街道の中で、何が目立つ宿場かを数字から一つ選ぶ */
-function standing(id: string): string {
-  const p = postById.get(id)!; const l = posts.filter((x) => x.road === p.road); const rk = (k: 'houses' | 'inns') => l.filter((x) => x[k] > p[k]).length + 1; const h = rk('houses'), i = rk('inns'), n = l.length; const r = roads[p.road].name;
-  const saidInn = /旅籠/.test(p.note), saidHouse = /家数|軒の町/.test(p.note); if (saidInn && saidHouse) return ''; if (saidInn) return h === 1 ? `家数は${r}で1位。` : `家数は${r}${n}宿のうち${h}番目。`; if (saidHouse) return `旅籠の数は${r}${n}宿のうち${i}番目。`;
-  if (i === 1) return `旅籠の数は${r}で1位。`; if (h === 1) return `家数は${r}で1位。`; if (i <= 5) return `旅籠の数は${r}${n}宿のうち${i}番目に多い。`; if (h <= 5) return `家数は${r}${n}宿のうち${h}番目に多い。`; if (h >= n - 3) return `家数は${r}${n}宿のうち、少ない方から${n - h + 1}番目。`;
-  if (p.inns && p.inns / p.houses > 0.3) return `家の${inTen(p.inns, p.houses)}が旅籠。泊まりで成り立つ町だった。`; if (p.inns / p.houses < 0.03) return `家数のわりに旅籠はわずか${p.inns}軒。泊まるより、荷の継ぎ立てや商いの町だった。`; return `家数は${r}${n}宿のうち${h}番目、旅籠は${i}番目。`;
-}
 export function PostDetail({ id }: { id: string }) {
-  const { d } = useStore(); const p = postById.get(id); if (!p) return null; const r = roads[p.road]; const a = p.prev ? postById.get(p.prev) : undefined, b = p.next ? postById.get(p.next) : undefined; const step = (x?: typeof p) => (x && x.dist && p.dist ? Math.abs(x.dist - p.dist) : 0); const max = Math.max(...posts.filter((x) => x.road === p.road).map((x) => x.inns)); const other = posts.filter((x) => x.name === p.name && x.id !== p.id && Math.hypot(x.at[0] - p.at[0], x.at[1] - p.at[1]) < 0.05);
-  return <><Sign k={`${r.name} ${p.no}番目の宿場`} h={p.name} p={`${p.dist ? `日本橋から${p.dist}km　` : ''}継ぎ立ての人馬 ${staffOf(p)}`} color="#8a5b00" />
-    <section><PostPicture key={p.id} id={p.id} />{second(p.id) && <PostPicture key={second(p.id)} id={second(p.id)!} />}<p className="lead-p"><Rich text={p.note} /></p></section>
-    <HizaHere id={p.id} />
-    <section><h3>1843年ごろの町</h3><div className="town"><div><strong>{p.houses.toLocaleString()}</strong><span>家数</span></div><div><strong>{p.inns}</strong><span>旅籠</span></div><div><strong>{p.honjin}</strong><span>本陣</span></div><div><strong>{p.waki ?? '—'}</strong><span>脇本陣</span></div></div>
-      <div className="innbar" role="img" aria-label={`旅籠${p.inns}軒。この街道で最も多い宿場は${max}軒`}><i style={{ width: `${(p.inns / max) * 100}%` }} /></div><p className="small">旅籠の数。右端は{r.name}で最多の{max}軒</p><p className="gap">{standing(p.id)}</p></section>
+  const { d } = useStore(); const p = postById.get(id); if (!p) return null; const r = roads[p.road]; const a = p.prev ? postById.get(p.prev) : undefined, b = p.next ? postById.get(p.next) : undefined; const step = (x?: typeof p) => (x && x.dist && p.dist ? Math.abs(x.dist - p.dist) : 0); const other = posts.filter((x) => x.name === p.name && x.id !== p.id && Math.hypot(x.at[0] - p.at[0], x.at[1] - p.at[1]) < 0.05);
+  return <><Sign k={`${r.name} ${p.no}番目の宿場`} h={p.name} p={p.dist ? `日本橋から${p.dist}km` : undefined} color="#8a5b00" />
+    <section><PostPicture key={p.id} id={p.id} />{second(p.id) && <PostPicture key={second(p.id)} id={second(p.id)!} also />}<p className="lead-p"><Rich text={p.note} /></p></section>
+    <section><Town p={p} /></section>
     <section className="step"><button disabled={!a} onClick={() => a && d({ t: 'jumpPost', id: a.id })}><ArrowLeft size={14} /><span>{a ? a.name : '起点はここまで'}{step(a) > 0 && <small>{step(a).toFixed(1)}km</small>}</span></button><button disabled={!b} onClick={() => b && d({ t: 'jumpPost', id: b.id })}><span>{b ? b.name : 'この先はなし'}{step(b) > 0 && <small>{step(b).toFixed(1)}km</small>}</span><ArrowRight size={14} /></button></section>
     {other.length > 0 && <section><p>{other.map((o) => roads[o.road].name).join('・')}の宿場も兼ねる。</p></section>}
     <section><Sources ids={['SRC-38b', 'SRC-38', 'SRC-02', ...(postArt[p.id]?.sourceIds ?? [])]} /></section></>;
