@@ -74,7 +74,6 @@ function RouteDetail({ id }: { id: string }) {
     <section><p className="lead-p"><Rich text={r.problemSolved} era={r.eraId} /></p><p className="gap"><Rich text={r.historicalSignificance} era={r.eraId} /></p><Sources ids={r.sourceIds} text={text} /></section>
     {(trip || sp || r.corridorId !== 'metro') && <section className="dr-actions">
       {trip && <button className="btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: trip, tab: 'sta' })}>宿場を1つずつ歩く<ArrowRight size={14} /></button>}
-      {r.id === 'edo-tokaido' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' })}>『東海道中膝栗毛』を読む<ArrowRight size={14} /></button>}
       {sp && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'pair', id: sp[0], tab: 'speed' })}>{sp[1]}<ArrowRight size={14} /></button>}
       {r.corridorId !== 'metro' && <button className="mini-btn wide" onClick={() => d({ t: 'pick', key: 'cor', id: r.corridorId, tab: 'cor' })}>道筋の画面で見る<ArrowRight size={14} /></button>}
     </section>}

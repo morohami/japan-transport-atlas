@@ -1,5 +1,6 @@
 import { ArrowLeft, BookOpen, CalendarDays, Footprints, GitFork, List, Map as MapIcon, Mountain, Route as RouteIcon, Timer } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Boundary } from './components/Boundary';
 import { StrategyMap } from './components/map/StrategyMap';
 import { loadRealGeo } from './lib/geo';
 import { StoreProvider, useStore, type Tab } from './lib/store';
@@ -27,6 +28,6 @@ const page = (t: Tab) => {
 function Shell() {
   const { s, d, back, past } = useStore(); const nav = useRef<HTMLElement>(null); useEffect(() => { const n = nav.current, b = n?.querySelector<HTMLElement>('[aria-current]'); if (n && b) n.scrollTo({ left: b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2 }); }, [s.tab]);
   return <div className="app"><header className="top">{past && <button className="back" onClick={back} aria-label={`${past}に戻る`}><ArrowLeft size={17} /><span>{past}</span></button>}<h1><button onClick={() => d({ t: 'tab', tab: 'index' })}>日本の交通網と道の成り立ち</button></h1><nav ref={nav} aria-label="画面の切り替え">{tabs.map(([id, l, I]) => <button key={id} className={id === 'chron' ? 'ref first' : id === 'src' ? 'ref' : undefined} aria-current={s.tab === id ? 'page' : undefined} onClick={() => d({ t: 'tab', tab: id })}><I size={16} />{l}</button>)}</nav></header>
-    <main><Suspense fallback={<p className="view-wait" role="status"><i />読み込み中…</p>}>{page(s.tab)}</Suspense></main></div>;
+    <main><Boundary key={s.tab}><Suspense fallback={<p className="view-wait" role="status"><i />読み込み中…</p>}>{page(s.tab)}</Suspense></Boundary></main></div>;
 }
 export default function App() { return <StoreProvider><Shell /></StoreProvider>; }

@@ -14,18 +14,18 @@ let srcCache: SrcMod | null = null;
 let srcPromise: Promise<SrcMod> | null = null;
 const loadSources = (): Promise<SrcMod> => {
   if (srcCache) return Promise.resolve(srcCache);
-  return (srcPromise ??= Promise.all([import('../data/sources'), import('../data/sourceAudit')]).then(([a, b]) => (srcCache = { sourceById: a.sourceById, auditFor: b.auditFor })));
+  return (srcPromise ??= Promise.all([import('../data/sources'), import('../data/sourceAudit')]).then(([a, b]) => (srcCache = { sourceById: a.sourceById, auditFor: b.auditFor }), (e) => { srcPromise = null; throw e; }));
 };
 /** 出典。本文には「出典」の一言だけを置き、押すと資料の名前が開く。1つの画面に1か所だけ。照合で食い違ったものは、開いた中に理由を添える */
 export function Sources({ ids, text = '', notes = true }: { ids: readonly string[]; text?: string; notes?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [mod, setMod] = useState<SrcMod | null>(() => srcCache);
+  const [mod, setMod] = useState<SrcMod | null>(() => srcCache); const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!open || mod) return;
-    let live = true;
-    loadSources().then((m) => { if (live) setMod(m); }, () => {});
+    let live = true; setFailed(false);
+    loadSources().then((m) => { if (live) setMod(m); }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [open, mod]);
   const l = [...new Set(ids)]; if (!l.length) return <p className="cite">出典なし</p>;
-  return <details className="cite" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>出典（{l.length}件）</summary>{open && (mod ? <ul>{l.map((id) => { const s = mod.sourceById.get(id), a = notes ? mod.auditFor(id, text, l) : undefined; return s && <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> {s.publisher}{a && <p>{a.note}</p>}</li>; })}</ul> : <p className="small">読み込み中…</p>)}</details>;
+  return <details className="cite" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>出典</summary>{open && (mod ? <ul>{l.map((id) => { const s = mod.sourceById.get(id), a = notes ? mod.auditFor(id, text, l) : undefined; return s && <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> {s.publisher}{a && <p>{a.note}</p>}</li>; })}</ul> : <p className="small">{failed ? '読み込めなかった。開き直すと、もう一度読む。' : '読み込み中…'}</p>)}</details>;
 }

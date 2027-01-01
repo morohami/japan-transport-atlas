@@ -1,4 +1,4 @@
-import { Castle, Footprints, Landmark as LandmarkIcon, Layers, Map as MapIcon, Mountain, Palette, Timer, TrainFront, X } from 'lucide-react';
+import { Castle, Landmark as LandmarkIcon, Layers, Map as MapIcon, Mountain, Palette, TrainFront, X } from 'lucide-react';
 import type { ZoomTransform } from 'd3-zoom';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { modes } from '../../data/modes';
@@ -49,15 +49,13 @@ function timing(r: Route, w: Sweep | null): Pick<MapRoute, 'wait' | 'span' | 'ba
 /** 年ごとに延びる順を、手の空いたときに先に計算しておく。前に済んだ年は、すぐ終わる */
 function warm(net: Net) { let y = YEAR0, id = 0; const step = () => { growth(net, y++); if (y <= YEAR1) id = window.setTimeout(step, 12); }; id = window.setTimeout(step, 300); return () => clearTimeout(id); }
 const camera: { key: string; t: ZoomTransform | null } = { key: '', t: null };
-let guideDismissed = false;
+/** 一度でも線や点を押したら、押せることの案内は出さない */ let touched = false;
 export function StrategyMap() {
   const { s, d } = useStore(); const mobile = useMobile(); const [open, setOpen] = useState(() => !matchMedia('(max-width: 767px)').matches);
-  const [guideOff, setGuideOff] = useState(() => guideDismissed);
   /* 画面が低いと二つの小窓が重なるので、片方だけを開く */ const [grew, setGrew] = useState(() => !mobile && innerHeight >= 900); const low = mobile || innerHeight < 900; const openGrew = (v: boolean) => { setGrew(v); if (v && low) setOpen(false); }, openLayers = (v: boolean) => { setOpen(v); if (v && low) setGrew(false); };
   const hl = s.highlight; const [zone, setZone] = useState<ScaleId | 'city' | null>(null);
   useRealGeo(s.era >= 2 || hl.length > 0);
-  const dismissGuide = () => { guideDismissed = true; setGuideOff(true); };
-  useEffect(() => { if (s.era > 1 || s.sel || hl.length) { guideDismissed = true; setGuideOff(true); } }, [s.era, s.sel, hl.length]);
+  if (s.sel || hl.length) touched = true;
   /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const onArea = useCallback((k: number, at: LngLat) => setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'), []); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
   const selRoute = s.sel?.type === 'route' ? s.sel.id : undefined;
   const back = useRef(drawnAt); useEffect(() => { drawnAt = s.draw; }, [s.draw]);
@@ -95,7 +93,7 @@ export function StrategyMap() {
   const onRoutePick = useCallback((id: string) => d({ t: 'select', sel: { type: 'route', id } }), [d]);
   const onBgPick = useCallback(() => d({ t: 'select', sel: null }), [d]);
   const home = hl.length && s.cam === 'hl' ? boxOf(hl.flatMap((id) => routeById.get(id)!.coordinates)) : scaleBoxes[s.scale], f = s.focus;
-  const drawer = !!s.sel; const inset = mobile ? { top: s.era >= 3 ? (hl.length ? 240 : 212) : (hl.length ? 156 : 146), left: 8, right: 8, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : (!guideOff && !hl.length ? 128 : 66) } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 290 : 120) : 190) : 0, bottom: hl.length ? 60 : 14 };
+  const drawer = !!s.sel; const inset = mobile ? { top: s.era >= 3 ? (hl.length ? 236 : 166) : (hl.length ? 130 : 110), left: 8, right: 8, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 290 : 120) : 190) : 0, bottom: hl.length ? 60 : 14 };
   return <div className={`stage${showHan ? " show-han" : ""}`}>
     <AtlasMap label="日本の交通網の地図" routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={step ? s.year - 1 : baseYear} />}{nrOn && nr.data && step && <NRoadGrow key={s.year} data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={baseYear} grow={growing} own={moving ? undefined : old?.own} hideIn={colored && !moving ? inMetro : undefined} {...on} />}{run && net.data && <NetSweep key={run.w.id} net={net.data} nr={nrOn ? nr.data : null} w={run.w} begun={begun.at} end={run.end} {...on} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.draw} onNode={onNodePick} onRoute={onRoutePick} onBackground={onBgPick}>
       {colored && !moving && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && !moving && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
@@ -103,7 +101,7 @@ export function StrategyMap() {
       {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} selected={selOf('nr')} />}
       {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}{soon && <FutureWay year={s.year} />}{soon && <FutureNames onPick={(id) => d({ t: 'select', sel: { type: 'route', id } })} />}
     </AtlasMap>
-    <EraSlider net={net.data}>{s.era >= 3 && !hl.length && <Suspense fallback={null}><GrewBox net={net.data} open={grew} onOpen={openGrew} /></Suspense>}</EraSlider>
+    <EraSlider net={net.data} hint={!touched}>{s.era >= 3 && !hl.length && <Suspense fallback={null}><GrewBox net={net.data} open={grew} onOpen={openGrew} /></Suspense>}</EraSlider>
     <div className="scale-switch" role="group" aria-label="ズーム"><span>ズーム</span>{scales.map(([id, l]) => <button key={id} aria-pressed={zone === id} onClick={() => d({ t: 'scale', scale: id })}>{l}</button>)}</div>
     {hl.length > 0 && <div className="hl-chip"><span>{s.highlightLabel}</span>{shown.some((r) => r.state === 'next') && <small>点線＝まだない</small>}<button onClick={() => { d({ t: 'clearHighlight' }); }} aria-label="絞り込みを解除"><X size={14} />解除</button></div>}
     {netOn && !net.data && <p className="net-wait" role="status">{net.failed ? <>鉄道網を読み込めなかった<button onClick={net.again}>もう一度読む</button></> : <><i />鉄道網を読み込み中</>}</p>}
@@ -125,11 +123,6 @@ export function StrategyMap() {
           {mobile && <p className="credit-m">© OpenStreetMap・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'} <button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>}</>}
       </section>;
     })()}
-    {!guideOff && !s.sel && !hl.length && (!mobile || !open) && <aside className="map-guide" aria-label="案内">
-      <p>線や点を押すと、詳しい話が開く。</p>
-      <div className="guide-go"><button className="guide-primary" onClick={() => d({ t: 'era', era: 2 })}>江戸を見る</button><button onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}><Footprints size={14} />東海道の宿場</button><button onClick={() => d({ t: 'tab', tab: 'speed' })}><Timer size={14} />速さを比べる</button></div>
-      <button className="guide-x" onClick={dismissGuide} aria-label="案内を閉じる"><X size={15} /></button>
-    </aside>}
     <p className="credit">© OpenStreetMap contributors・国土地理院・国土数値情報{s.gsi && '・地理院タイル'}{showHan && '・CODH（CC BY-SA 4.0）'}を加工<button onClick={() => d({ t: 'tab', tab: 'src' })}>出典</button></p>
     {s.sel && <Suspense fallback={null}><Drawer /></Suspense>}
   </div>;

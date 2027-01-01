@@ -29,15 +29,9 @@ function NRoadIndex() {
 export function IndexView() {
   const { d } = useStore(); const go = (tab: Tab) => d({ t: 'tab', tab });
   const Row = ({ n, tab, name, by, q, children }: { n: number; tab: Tab; name: string; /** 右に並ぶものを、何で選ぶか */ by: string; q: string; children: ReactNode }) => <section className="ix-row"><p className="ix-n" aria-hidden>{n}</p><header><h3><button onClick={() => go(tab)}>{name}</button></h3><p>{q}</p></header><div className="ix-in"><p className="ix-by">{by}</p>{children}</div></section>;
-  const chron = (id: number) => { go('chron'); setTimeout(() => document.getElementById('age-' + id)?.scrollIntoView(), 60); };
+  const chron = (id: number) => { go('chron'); /* 年表の画面は開くときに読む。出るまで待ってから動かす */ let n = 0; const seek = () => { const e = document.getElementById('age-' + id); if (e) e.scrollIntoView(); else if (n++ < 100) setTimeout(seek, 60); }; setTimeout(seek, 60); };
   return <div className="ix"><svg width={0} height={0} aria-hidden className="cor-defs"><defs><path id="ix-land" d={landPath} /></defs></svg>
     <header className="ix-h"><h2>目次</h2><p>古代の官道から、いまの新幹線・高速道路・空港まで。どの項目からでも読める。</p></header>
-    <section className="ix-start" aria-label="入口">
-      <button onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: 2 }); go('map'); }}><b>江戸の地図</b><span>五街道・北前船・幕末の藩</span></button>
-      <button onClick={() => d({ t: 'pick', key: 'trip', id: 'tokaido', tab: 'sta' })}><b>東海道の宿場</b><span>日本橋から京都まで、広重の絵と53宿</span></button>
-      <button onClick={() => d({ t: 'pick', key: 'pair', id: 'walk|shin2020', tab: 'speed' })}><b>江戸と新幹線の速さ</b><span>歩き15日と2時間21分を比べる</span></button>
-      <button onClick={() => { openScene(0); d({ t: 'pick', key: 'trip', id: 'hiza', tab: 'sta' }); }}><b>東海道中膝栗毛</b><span>弥次さん喜多さんの旅、50場面</span></button>
-    </section>
     <Row n={1} tab="map" name="地図" by="時代を選ぶ" q="いつ、どこに道と線路ができたか。年を動かすと、線が駅の順に延びる。"><ol className="ix-eras">{eras.map((e) => <li key={e.id}><button onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: e.id as EraId }); go('map'); }}><b>{e.short}</b><span>{e.periodLabel}</span></button></li>)}</ol><NRoadIndex /></Row>
     <Row n={2} tab="cor" name="道筋" by="道筋を選ぶ" q="同じ谷と海沿いを、時代ごとに何が通ったか。"><ul className="ix-cor">{corridors.map((c, i) => <li key={c.id}><button onClick={() => d({ t: 'pick', key: 'cor', id: c.id, tab: 'cor' })}><svg viewBox={VB} aria-hidden><use href="#ix-land" />{line[i].map((l) => <path key={l.id} d={l.d} />)}</svg><b>{small(c.name)}</b></button></li>)}</ul></Row>
     <Row n={3} tab="terr" name="地形" by="場所を選ぶ" q="川の流れをどう変え、山と海をどう越えたか。港と国境は、なぜそこなのか。"><dl className="ix-dl">{terrain.map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((x) => <button key={x.id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id, tab: 'terr' })}>{x.name}</button>)}</dd></div>)}</dl></Row>
