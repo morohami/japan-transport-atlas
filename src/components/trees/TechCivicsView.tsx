@@ -10,6 +10,7 @@ import { actOf, useStore } from '../../lib/store';
 import type { CivicNode, EraId, TechNode, TransportMode } from '../../types/atlas';
 import { Rich, Sources } from '../Rich';
 import { useMobile } from '../map/StrategyMap';
+import { TreeMetro, TreePhone, TreeWide } from './TreePlans';
 /** 等倍で見せる。6列で幅1392px。箱と箱のあいだの32pxを線が通る */
 const CW = 228, NW = 196, NH = 104, RH = 114, TOP = 82, GAP = 38, LEFT = 28; type P = { x: number; y: number }; type I = typeof Anchor;
 /** 段。線が関係のないカードの下を通らないように並べてある */
@@ -28,7 +29,11 @@ const down = (id: string, s = new Set<string>()): Set<string> => { kids(id).forE
 function Face({ id }: { id: string }) {
   const n = all.get(id)!, [Icon, name] = face[id]; return <><strong>{name}</strong><p>{treeSay[id]}</p><small><Icon size={15} />{'actorType' in n ? n.year.replace(/（.*?）/g, '') : n.verifiedExamples[0].match(/\d{4}(〜\d{4})?年|7世紀/)?.[0] ?? eras[n.tier - 1].periodLabel}</small><span className="tn-o">{opens.get(id)!.map((m) => { const B = badge[m.id]; return <i key={m.id} title={m.label} style={{ background: m.color }}><B size={12} /></i>; })}</span></>;
 }
-export function TechCivicsView() { const { s } = useStore(), mobile = useMobile(); return mobile ? <TreeList sel={s.treeSel} /> : <TreeBoard sel={s.treeSel} />; }
+/** デザイン案を見くらべるあいだだけの切り替え。?plan=1 か 2 で開く。方向が決まったら消す */
+const asked = new URLSearchParams(location.search).get('plan');
+export function TechCivicsView() { const { s } = useStore(), mobile = useMobile(); const [plan, setPlan] = useState(asked);
+  if (plan !== null) return <>{plan === '0' ? mobile ? <TreeList sel={s.treeSel} /> : <TreeBoard sel={s.treeSel} /> : mobile ? <TreePhone sel={s.treeSel} /> : plan === '2' ? <TreeMetro sel={s.treeSel} /> : <TreeWide sel={s.treeSel} />}{!mobile && <nav className="plan-sw" aria-label="デザイン案">{[['0', 'いま'], ['1', '案1'], ['2', '案2']].map(([k, t]) => <button key={k} aria-pressed={plan === k} onClick={() => setPlan(k)}>{t}</button>)}</nav>}</>;
+  return mobile ? <TreeList sel={s.treeSel} /> : <TreeBoard sel={s.treeSel} />; }
 /** スマホ。時代ごとに縦に並べ、線の代わりに、前提と次の項目を押して移る */
 function TreeList({ sel }: { sel: string | null }) {
   const { s, d } = useStore(); /* 物語で押す箱があれば、その時代から */ const aim = actOf(s.story); const [era, setEra] = useState(sel ? all.get(sel)!.tier : aim?.k === 'tree' ? all.get(aim.id)!.tier : 1), [at, setAt] = useState<string | null>(sel); const list = useRef<HTMLDivElement>(null), tabs = useRef<HTMLElement>(null);
