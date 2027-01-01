@@ -580,7 +580,7 @@ svg[data-tier=c] .nr-a{stroke-opacity:.8;stroke-width:calc(2.4px/var(--k))}svg[d
 @media(max-width:1180px){.gp{--pw:322px}}@media(max-height:648px){.gp{--low:132px}}
 @media(max-width:1180px) and (min-width:861px){.pl .gp-p{grid-template-columns:150px minmax(0,1fr) minmax(0,1.9fr)}}
 @media(max-width:860px){.gp.pl{display:block;overflow:auto;background:var(--board)}.pl .gp-r{display:none}.pl .gp-map{position:sticky;top:0;z-index:3;background:#0f2d43}.pl .gp-p{position:static;display:block;height:auto;padding:12px 16px 6px;border-top:0}.pl .gp-p .co{display:none}.pl-card{position:static;width:auto;border:0;border-radius:0}.case-card.pl-card{padding:12px 16px 50px;overflow:visible}.pl-n{left:8px;right:8px;top:6px;height:40px;padding:0 2px;justify-content:space-between}.pl-n button{height:38px}.pl-n .to-list{padding:0 9px;font-size:14px;margin:0}.pl-n p svg{display:none}.pl-n p b{font-size:14px}.pl-map .zoomer{right:8px;bottom:8px}.pl .swap{left:8px;bottom:8px;width:70px;height:70px}.pl .swap.text{width:auto;height:40px}}
-.gp-pins.back{animation-delay:.95s}.gp-pfs:has(+.gp-pins.back){animation-delay:1s}
+.gp-pins.again{animation-delay:.95s}.gp-pfs:has(+.gp-pins.again){animation-delay:1s}
 @media(min-width:1200px){.story.at-terr{right:428px;bottom:186px;max-height:calc(100% - 200px)}}
 @media(prefers-reduced-motion:reduce){.pl-card,.pl-n,.pl .swap{animation:none}}
 /* 端のぼかしは重いので、地図が止まってから掛ける */
