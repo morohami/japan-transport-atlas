@@ -1,7 +1,6 @@
 import './tree.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { eras } from '../../data/eras';
-import { treeTale } from '../../data/treeStory';
 import { actOf, telling, useStore } from '../../lib/store';
 import type { EraId } from '../../types/atlas';
 import { useMobile } from '../map/StrategyMap';
@@ -43,12 +42,29 @@ function TreeMetro({ sel: pick }: { sel: string | null }) {
   </div></div>;
 }
 
-/** 携帯。上に地図、下に時代ごとの札。押すと、その場に話が開く */
-function TreePhone({ sel }: { sel: string | null }) {
-  const { s, d } = useStore(), told = telling(s); const list = useRef<HTMLDivElement>(null); const lit = useLit(sel); const [era, setEra] = useState<EraId>(1); const at = sel ? (all.get(sel)!.tier as EraId) : era;
-  /* 物語で押す札があれば、そこを見せる */ const aim = actOf(s.story), to = sel ?? (aim?.k === 'tree' ? aim.id : null);
-  useEffect(() => { if (to) { const e = list.current!, b = e.querySelector<HTMLElement>(`[data-tree=${to}]`)!; e.scrollTo({ top: e.scrollTop + b.getBoundingClientRect().top - e.getBoundingClientRect().top - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }, [to]);
-  const onScroll = () => { if (sel) return; const e = list.current!; let k: EraId = 1; e.querySelectorAll<HTMLElement>('[data-era]').forEach((x) => { if (x.offsetTop - 60 <= e.scrollTop) k = Number(x.dataset.era) as EraId; }); setEra(k); };
-  return <div className="treeview tp"><div className="tp-map"><RoadMap era={at} id={sel} near={!!sel && nearMap.has(sel)} /><p>{sixEras[at - 1].short}<small>{sixEras[at - 1].periodLabel}</small></p></div>
-    <div className="tree-wrap tp-list" ref={list} onScroll={onScroll}>{sixEras.map((e) => <section key={e.id} data-era={e.id}><h2>{e.short}</h2>{order.filter((id) => all.get(id)!.tier === e.id).map((id) => { const [Icon, name] = face[id], t = treeTale[id]; return <div key={id} className="tp-i"><button data-tree={id} aria-expanded={sel === id} className={`tnode tp-n ${isCiv(id) ? 'civ' : 'tech'}${look(lit, sel, id)}`} onClick={() => d({ t: 'tree', id: sel === id ? null : id })}><span className="tp-p"><Icon size={22} strokeWidth={1.8} /></span><strong>{name}</strong><small>{isCiv(id) ? '制度' : '技術'}</small><p><b>{t.spark[0]}</b>{t.spark[1]}</p></button>{sel === id && !told && <TreeStory id={id} />}</div>; })}</section>)}</div></div>;
+/** 携帯の路線図。時代ごとの段と、左右に分けた線。技術は左、制度は右で、線どうしは交わらない */
+const stop: Record<string, readonly [lane: number, row: number]> = { tech_ekisei: [0, 0], tech_river_eng: [2, 0], tech_kitamae: [2, 1], tech_rail_narrow: [0, 0], tech_shinkansen: [0, 0], tech_expressway: [1, 1], tech_subsea_bridge: [0, 0], tech_shield_deep: [1, 1], tech_container_jet: [2, 0], civ_ritsuryo: [0, 0], civ_bakufu: [0, 0], civ_meiji_road: [0, 0], civ_rail_law: [1, 1], civ_shinkansen_law: [1, 0], civ_jnr_reform: [2, 1], civ_deep_act: [1, 0], civ_nexco: [0, 1], civ_strategic_port: [0, 0] };
+const deep = [1, 2, 2, 2, 2, 1], HEAD = 26, STEP = 47, LANE = 17; const bandTop = (era: number) => 40 + deep.slice(0, era - 1).reduce((a, n) => a + HEAD + n * STEP, 0), NET = bandTop(7) + 10;
+
+/** 携帯。はじめは18駅の路線図。駅を押すと、その駅の話だけになる。左上の「←」で路線図へ戻る */
+function TreePhone({ sel }: { sel: string | null }) { const { s } = useStore(); return sel && !telling(s) ? <PhoneStory key={sel} sel={sel} /> : <PhoneNet sel={sel} />; }
+function PhoneNet({ sel }: { sel: string | null }) {
+  const { s, d } = useStore(); const box = useRef<HTMLDivElement>(null), { w } = useSize(box), lit = useLit(sel), half = Math.round(w * 0.525);
+  const at = (id: string): P => ({ x: (isCiv(id) ? half : 0) + 22 + stop[id][0] * LANE, y: bandTop(all.get(id)!.tier) + HEAD + stop[id][1] * STEP + 15 });
+  const line = (a: P, b: P) => { const k = Math.abs(b.x - a.x); return k ? `M${a.x},${a.y}V${b.y - k - 12}L${b.x},${b.y - 12}V${b.y}` : `M${a.x},${a.y}V${b.y}`; };
+  const rank = ['', ' off', ' then', ' was'], ways = edges.map((e) => ({ ...e, k: edgeLook(lit, sel, e.a, e.b) })).sort((a, b) => rank.indexOf(a.k) - rank.indexOf(b.k));
+  /* 話で選ばれた駅や、物語で押す駅を見せる */ const aim = actOf(s.story), to = sel ?? (aim?.k === 'tree' ? aim.id : null);
+  useEffect(() => { if (to && w) box.current!.scrollTo({ top: at(to).y - 130, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [to, w > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="treeview tp"><div className="tp-back"><RoadMap era={sel ? (all.get(sel)!.tier as EraId) : 1} id={sel} bare /></div>
+    <div className="tree-wrap tp-net" ref={box}><div className="tp-board" style={{ height: NET }}>
+      <h2 className="tp-kind t" style={{ left: 14 }}>技術</h2><h2 className="tp-kind c" style={{ left: half + 14 }}>制度</h2>
+      {sixEras.map((e) => <p key={e.id} className="tp-era" style={{ top: bandTop(e.id), height: HEAD + deep[e.id - 1] * STEP }}><b>{e.short}</b></p>)}
+      {w > 0 && <><svg width={w} height={NET} aria-hidden>{ways.map(({ a, b, k }) => <path key={a + b} d={line(at(a), at(b))} className={`${isCiv(a) ? 'c' : 't'}${k}`} />)}</svg>
+        {order.map((id) => { const p = at(id), edge = isCiv(id) || id === 'tech_ekisei' ? p.x + 16 : 22 + LANE * 2 + 16; return <button key={id} data-tree={id} aria-pressed={sel === id} className={`tnode tp-s ${isCiv(id) ? 'civ' : 'tech'}${look(lit, sel, id)}`} style={{ left: p.x - 15, top: p.y - 22, width: (isCiv(id) ? w - 4 : half) - p.x + 15, paddingLeft: edge - p.x + 15 }} onClick={() => d({ t: 'tree', id })}><i /><strong>{face[id][1].replace(/(?=鉄道整備法|戦略港湾|と大きな|とジェット)/, '\u200b')}</strong></button>; })}</>}
+    </div></div></div>;
+}
+function PhoneStory({ sel }: { sel: string }) {
+  const { d } = useStore(); const i = order.indexOf(sel), era = sixEras[all.get(sel)!.tier - 1]; const go = (k: number) => d({ t: 'tree', id: order[k] });
+  const step = (k: number, t: string) => order[k] ? <button className={isCiv(order[k]) ? 'civ' : 'tech'} onClick={() => go(k)}><small>{t}</small>{face[order[k]][1]}</button> : <span />;
+  return <div className="treeview tp"><div className={`tp-read ${isCiv(sel) ? 'civ' : 'tech'}`}><div className="tp-map"><RoadMap era={era.id as EraId} id={sel} near={nearMap.has(sel)} /><p>{era.short}</p></div><TreeStory id={sel} /><nav className="tp-step" aria-label="時代の順に読む">{step(i - 1, '前へ')}{step(i + 1, '次へ')}</nav></div></div>;
 }
