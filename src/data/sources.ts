@@ -4759,6 +4759,89 @@ const raw = [
   "publisher": "関西エアポート",
   "url": "https://www.kansai-airport.or.jp/explorekansai/kyoto/21816",
   "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142",
+  "title": "関東の道路 歴史と役割（七道駅路と現代の高速道路）",
+  "publisher": "国土交通省 関東地方整備局",
+  "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000654129.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142b",
+  "title": "箱根関所 キッズページ（京口御門・江戸口御門）",
+  "publisher": "箱根町 箱根関所",
+  "url": "https://www.hakonesekisyo.jp/kids/index.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142c",
+  "title": "日本が世界銀行から貸出を受けた31のプロジェクト：名神高速道路（一宮〜栗東、尼崎〜西宮）",
+  "publisher": "世界銀行",
+  "url": "https://www.worldbank.org/ja/country/japan/brief/31-projects-japan-highway2nd",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142d",
+  "title": "関門トンネル回数券について（通行料金変更後）",
+  "publisher": "NEXCO西日本",
+  "url": "https://www.w-nexco.co.jp/_pdf/etc/ticket/kanmon.pdf",
+  "publishedOrUpdated": "2026年6月1日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142e",
+  "title": "土木コレクション2014 HANDS 012：青函トンネル",
+  "publisher": "土木学会",
+  "url": "https://dobocolle.jsce.or.jp/archive2014/_common/uploads/archive/hands011_hakodate_port_012_seikan.pdf",
+  "publishedOrUpdated": "2014年",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142f",
+  "title": "国会会議録 第31回国会 運輸委員会（東京〜大阪のトラックの運行時間）",
+  "publisher": "国立国会図書館",
+  "url": "https://kokkai.ndl.go.jp/txt/103113830X01719590327/11",
+  "publishedOrUpdated": "1959年3月27日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142g",
+  "title": "国会会議録 第107回国会 参議院 日本国有鉄道改革に関する特別委員会（東京〜大阪のトラックの時間）",
+  "publisher": "国立国会図書館",
+  "url": "https://kokkai.ndl.go.jp/txt/110714971X00619861121/54",
+  "publishedOrUpdated": "1986年11月21日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142h",
+  "title": "国会会議録 第46回国会 衆議院 予算委員会（東海道新幹線の名古屋〜京都の道すじ）",
+  "publisher": "国立国会図書館",
+  "url": "https://kokkai.ndl.go.jp/txt/104605261X02019640602/6",
+  "publishedOrUpdated": "1964年6月2日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142i",
+  "title": "東海道Q&A：街道の並木は、なんのために植えられたの？",
+  "publisher": "国土交通省 関東地方整備局 横浜国道事務所",
+  "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index3/answer3.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142j",
+  "title": "東海道の宿場の施設：問屋場",
+  "publisher": "国土交通省 関東地方整備局 横浜国道事務所",
+  "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/03_sisetu/0601.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-142k",
+  "title": "緒明山通信14：企画展示「鉄道と横須賀」を振り返る",
+  "publisher": "横須賀市立中央図書館 郷土資料室",
+  "url": "https://www.city.yokosuka.kanagawa.jp/8150/shishi/documents/oakiyama-tsushin_14.pdf",
+  "publishedOrUpdated": "2024年6月1日",
+  "verifiedDate": "2026-12-28"
  }
 ] as const;
 export type SourceId = (typeof raw)[number]['id'];
