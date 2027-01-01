@@ -5,17 +5,17 @@ import { eraEnd, eraOfYear, moments, totals, YEAR0, YEAR1, YEARX, type Net } fro
 import { dayText, growth, yearMs, type GrowChain } from '../../lib/grow';
 import { nroadData } from '../../lib/nroads';
 import { tales } from '../../data/tale';
-import { beatOf, useStore } from '../../lib/store';
+import { beatOf, telling, useStore } from '../../lib/store';
 import { filmPending, getSweepRate, setSweepPaused, setSweepRate, stopYears, useSweepState } from '../../lib/sweep';
 const pc = (y: number) => ((y - YEAR0) / (YEARX - YEAR0)) * 100; const zones: [number, number, string][] = [[YEAR0, 1945, '明治〜戦前'], [1945, 1988, '高度成長期'], [1988, 2019, '平成'], [2019, YEAR1, '現代'], [YEAR1, YEARX, '未来']];
 /** 年を動かすと、線路・駅・高速道路がその年の姿になる */
 export function YearBar({ net }: { net: Net | null }) {
-  const { s, d } = useStore(), taleSteps = tales[s.taleId].steps; const [play, setPlay] = useState(false); const [fast, setFast] = useState(() => getSweepRate() > 1); const y = s.year; /** 物語で年を進める場面では、その年で止まる */ const stop = beatOf(s.story)?.do.find((x) => x.k === 'year'), goal = stop?.k === 'year' ? stop.year : s.tale !== null ? taleSteps.find((x, i) => i > s.tale! && x.year !== undefined && x.year > (taleSteps[s.tale!].year ?? 0))?.year ?? YEAR1 : YEARX; const big = (v: number) => moments.some((m) => m[0] === v); const ms = (v: number) => yearMs(net, v, big(v)) / (fast ? 2.5 : 1);
+  const { s, d } = useStore(), tale = telling(s) ? s.tale : null, taleSteps = tales[s.taleId].steps; const [play, setPlay] = useState(false); const [fast, setFast] = useState(() => getSweepRate() > 1); const y = s.year; /** 物語で年を進める場面では、その年で止まる */ const stop = beatOf(s.story)?.do.find((x) => x.k === 'year'), goal = stop?.k === 'year' ? stop.year : tale !== null ? taleSteps.find((x, i) => i > tale! && x.year !== undefined && x.year > (taleSteps[tale!].year ?? 0))?.year ?? YEAR1 : YEARX; const big = (v: number) => moments.some((m) => m[0] === v); const ms = (v: number) => yearMs(net, v, big(v)) / (fast ? 2.5 : 1);
   /* 時代を替えた直後や通し再生では、線が延びるのに合わせて年も進む */ const sw = useSweepState(), pending = filmPending(s.sweep, sw), filmOn = (sw.active && sw.film && !sw.end) || pending;
   const see = sw.year ?? (pending ? YEAR0 : y), seeEra = eraOfYear(see);
   const t = useMemo(() => (net ? totals(net, see) : null), [net, see]); const last = moments.filter((m) => m[0] <= see).at(-1)!;
-  /* 話を読んでいるあいだの▶は、次の段の年で止まる */ const pace = s.tale === null ? 60 : Math.min(450, 4200 / Math.max(1, goal - (taleSteps[s.tale].year ?? y))); useEffect(() => { if (s.tale !== null) setPlay(false); }, [s.tale]);
-  useEffect(() => { if (!play) return; if (y >= goal) { setPlay(false); return; } /* 話の中で何十年も進むときは、線の延びを待たずに6秒ほどで着く */ const cap = s.tale === null ? Infinity : Math.max(pace, 6000 / Math.max(1, goal - (taleSteps[s.tale].year ?? y))); const id = setTimeout(() => d({ t: 'year', year: y + 1, ms: Math.min(ms(y + 1), cap) }), Math.min(s.grow || pace, cap)); return () => clearTimeout(id); }, [play, y, d, fast, net, goal]); // eslint-disable-line
+  /* 話を読んでいるあいだの▶は、次の段の年で止まる */ const pace = tale === null ? 60 : Math.min(450, 4200 / Math.max(1, goal - (taleSteps[tale].year ?? y))); useEffect(() => { if (tale !== null) setPlay(false); }, [tale]);
+  useEffect(() => { if (!play) return; if (y >= goal) { setPlay(false); return; } /* 話の中で何十年も進むときは、線の延びを待たずに6秒ほどで着く */ const cap = tale === null ? Infinity : Math.max(pace, 6000 / Math.max(1, goal - (taleSteps[tale].year ?? y))); const id = setTimeout(() => d({ t: 'year', year: y + 1, ms: Math.min(ms(y + 1), cap) }), Math.min(s.grow || pace, cap)); return () => clearTimeout(id); }, [play, y, d, fast, net, goal]); // eslint-disable-line
   const playing = filmOn ? !sw.paused : play;
   const onPlay = () => {
     if (filmOn) { if (!pending) setSweepPaused(!sw.paused); return; }
@@ -34,12 +34,12 @@ export function YearBar({ net }: { net: Net | null }) {
     <div className="yb-ctl">
       <button className="yb-play" onClick={onPlay} aria-label={filmOn ? (sw.paused ? '再開' : '一時停止') : play ? '止める' : '1年ずつ進める'}>{playing ? <Pause size={20} /> : <Play size={20} />}</button>
       <button className="yb-fast" aria-pressed={fast} onClick={onFast} aria-label="速く進める">速く</button>
-      {!s.story && s.tale === null && <button className="yb-film" aria-pressed={filmOn} onPointerEnter={() => nroadData().catch(() => {})} onClick={onFilm} title="1872年から2053年まで一気に延ばす">{filmOn ? <><Square size={11} />止める</> : 'タイムラプス'}</button>}
+      {!s.story && tale === null && <button className="yb-film" aria-pressed={filmOn} onPointerEnter={() => nroadData().catch(() => {})} onClick={onFilm} title="1872年から2053年まで一気に延ばす">{filmOn ? <><Square size={11} />止める</> : 'タイムラプス'}</button>}
     </div>
     <output className="yb-year">{see}<small>年</small></output>
     <p className="yb-say"><span key={last[0]} className="yb-note"><b>{last[0] === see ? '' : `${last[0]}年 `}</b>{last[1]}</span></p>
     <dl className="yb-sum">{t ? <><div><dt>鉄道</dt><dd>{railKm.toLocaleString()}<small>km</small></dd></div><div className={t.road < 1 ? 'zero' : ''}><dt>高速道路</dt><dd>{roadKm.toLocaleString()}<small>km</small></dd></div><div><dt>駅</dt><dd>{t.sta.toLocaleString()}</dd></div></> : <div><dt>鉄道網</dt><dd className="wait">読み込み中</dd></div>}</dl>
-    <div className="yb-track"><div className="yb-zones" aria-hidden>{zones.map(([a, b, l]) => <i key={l} style={{ left: pc(a) + '%', width: pc(b) - pc(a) + '%' }} className={eraEnd[seeEra] === b ? 'on' : ''}><span>{l}</span></i>)}{moments.map((m) => <u key={m[0]} style={{ left: pc(m[0]) + '%' }} />)}</div>{goal < YEARX && s.tale === null && <em className="yb-goal" style={{ left: pc(goal) + '%' }} />}<input type="range" min={YEAR0} max={YEARX} value={see} aria-label="年" aria-valuetext={`${see}年`} onChange={(e) => { setPlay(false); if (sw.active) stopYears(); const n = Math.min(s.tale === null ? goal : YEAR1, +e.target.value); d({ t: 'year', year: n, ms: n === y + 1 && !sw.active ? ms(n) : 0 }); }} /></div>
+    <div className="yb-track"><div className="yb-zones" aria-hidden>{zones.map(([a, b, l]) => <i key={l} style={{ left: pc(a) + '%', width: pc(b) - pc(a) + '%' }} className={eraEnd[seeEra] === b ? 'on' : ''}><span>{l}</span></i>)}{moments.map((m) => <u key={m[0]} style={{ left: pc(m[0]) + '%' }} />)}</div>{goal < YEARX && tale === null && <em className="yb-goal" style={{ left: pc(goal) + '%' }} />}<input type="range" min={YEAR0} max={YEARX} value={see} aria-label="年" aria-valuetext={`${see}年`} onChange={(e) => { setPlay(false); if (sw.active) stopYears(); const n = Math.min(tale === null ? goal : YEAR1, +e.target.value); d({ t: 'year', year: n, ms: n === y + 1 && !sw.active ? ms(n) : 0 }); }} /></div>
   </section>;
 }
 

@@ -20,7 +20,7 @@ import { nroadData } from '../../lib/nroads';
 import { useLazy } from '../map/Overlays';
 import { journeys } from '../../data/journeys';
 import { tales } from '../../data/tale';
-import { FirstTale } from './FirstTale';
+import { FirstTale, NextTale } from './FirstTale';
 const [x0, y0] = toXY([129.2, 45.7]), [x1, y1] = toXY([146.2, 30.9]); const VB = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
 const line = corridors.map((c) => c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air' && (r.mode !== 'sea_route' || c.id === 'setouchi') && r.eraId !== 5).map((r) => ({ id: r.id, d: routePath(r), c: modeById[r.mode].ink })));
 const small = (s: string) => s.replace(/（.*/, '');
@@ -36,7 +36,7 @@ export function IndexView() {
   const chron = (id: number) => { go('chron'); /* 年表の画面は開くときに読む。出るまで待ってから動かす */ let n = 0; const seek = () => { const e = document.getElementById('age-' + id); if (e) e.scrollIntoView(); else if (n++ < 100) setTimeout(seek, 60); }; setTimeout(seek, 60); };
   return <div className="ix"><svg width={0} height={0} aria-hidden className="cor-defs"><defs><path id="ix-land" d={landPath} /></defs></svg>
     <header className="ix-h"><h2>目次</h2><p>古代の官道から、いまの新幹線・高速道路・空港まで。どの項目からでも読める。</p></header>
-    <FirstTale />
+    <FirstTale /><NextTale />
     <Row n={1} tab="map" name="地図" by="時代を選ぶ" q="いつ、どこに道と線路ができたか。年を動かすと、線が駅の順に延びる。"><ol className="ix-eras">{eras.map((e) => <li key={e.id}><button onClick={() => { d({ t: 'clearHighlight' }); d({ t: 'era', era: e.id as EraId }); go('map'); }}><b>{e.short}</b><span>{e.periodLabel}</span></button></li>)}</ol><p className="ix-l ix-film"><button onClick={() => d({ t: 'film' })}>タイムラプス<small>明治から未来まで、線路と高速道路が延びる</small></button></p><NRoadIndex /></Row>
     <Row n={2} tab="terr" name="地形" by="場所を選ぶ" q="川の流れをどう変え、山と海をどう越えたか。港と国境は、なぜそこなのか。">{terrainTops.map(([top, gs]) => <section key={top} className="ix-top"><h4>{top}</h4><dl className="ix-dl">{gs.map(([l, xs]) => <div key={l}><dt>{l}</dt><dd>{xs.map((x) => <button key={x.id} onClick={() => d({ t: 'pick', key: 'terr', id: x.id, tab: 'terr' })}>{x.name}</button>)}</dd></div>)}</dl></section>)}</Row>
     <Row n={3} tab="cor" name="道筋" by="道筋を選ぶ" q="1本の道をたどる。時代ごとに何が通り、途中に何があり、どれだけ速くなったか。"><ul className="ix-cor">{corridors.map((c, i) => <li key={c.id}><button onClick={() => d({ t: 'pick', key: 'cor', id: c.id, tab: 'cor' })}><svg viewBox={VB} aria-hidden><use href="#ix-land" />{line[i].map((l) => <path key={l.id} d={l.d} />)}</svg><b>{small(c.name)}</b></button></li>)}</ul>

@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { journeys, type Road, type Stop } from '../../data/journeys';
 import { boxOf, linePath, roadShape, type Box } from '../../lib/geo';
 import type { LngLat } from '../../types/atlas';
-import { useStore } from '../../lib/store';
+import { telling, useStore } from '../../lib/store';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
 import { artId, postArt, second } from '../../data/postArt';
 import { PostPicture } from '../PostArt';
@@ -26,6 +26,7 @@ function RoadView() {
   const shape = useMemo(() => roadShape('edo-' + r.id), [r]); /* 中山道の線は草津まで。その先は東海道の線を借りる */ const j = r.id === 'nakasendo' ? r.stops.findIndex((q) => q.name.startsWith('草津')) : -1; const path = (n: number) => (!shape ? linePath(r.stops.slice(0, n + 1).map((q) => q.at)) : j > 0 && n > j ? shape.cut(r.stops[0].at, r.stops[j].at) + roadShape('edo-tokaido')!.cut(r.stops[j].at, r.stops[n].at) : shape.cut(r.stops[0].at, r.stops[n].at)); const road = useMemo(() => path(r.stops.length - 1), [r]), gone = useMemo(() => (i ? path(i) : ''), [r, i]); // eslint-disable-line
   const go = (x: number) => { setPlay(false); setN(Math.max(0, Math.min(r.stops.length - 1, x))); };
   useEffect(() => { set(seen.get(r.id) ?? 0); setPlay(false); }, [r.id]);
+  /* 横の話で宿場を押したら、その宿へ */ const told = telling(st); useEffect(() => { const x = told ? r.stops.findIndex((q) => q.id === st.taleAt) : -1; if (x >= 0) go(x); }, [told, st.taleAt, r.id]); // eslint-disable-line
   useEffect(() => { if (!play) return; if (i >= r.stops.length - 1) { setPlay(false); return; } const t = setTimeout(() => setN(i + 1), 2600); return () => clearTimeout(t); }, [play, i, r]);
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,select,dialog')) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   /* 進んだら、上から読む */ useEffect(() => { card.current?.scrollTo(0, 0); }, [i, r]);
