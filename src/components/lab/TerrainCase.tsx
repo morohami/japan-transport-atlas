@@ -8,6 +8,7 @@ import { linePath, toXY } from '../../lib/geo';
 import { useStore } from '../../lib/store';
 import type { LngLat } from '../../types/atlas';
 import { AtlasMap, useView, type MapRoute } from '../map/AtlasMap';
+import { Grown } from '../map/Walk';
 import { Rich, Sources } from '../Rich';
 const pics = import.meta.glob('../../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; const details = new Map(Object.entries(boxes as unknown as Record<string, [number, number, number, number]>).map(([id, box]) => [id, { href: pics[`../../assets/terr/${id}.webp`], box }]));
 /** 戻ってきたときのために、開いていた段を覚えておく */
@@ -15,7 +16,7 @@ const steps = new Map<string, number>();
 const meter = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 1 : 2)}km` : `${m}m`);
 const mid = (p: readonly LngLat[]): LngLat => { const [a, b] = p.length === 2 ? p : [p[(p.length - 1) >> 1], p[p.length >> 1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const heart = (p: readonly LngLat[]): LngLat => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
-const Line = ({ x, on }: { x: Draw; on: boolean }) => { const p = linePath(x.pts) + (x.kind === 'land' ? 'Z' : ''); return <g className={`tw tw-${x.kind}${on ? ' on' : ''}`}><path className="tw-c" d={p} /><path className="tw-l" d={p} /></g>; };
+const Line = ({ x, on }: { x: Draw; on: boolean }) => { const p = linePath(x.pts) + (x.kind === 'land' ? 'Z' : ''); return <g className={`tw tw-${x.kind}${on ? ' on' : ''}`}>{on ? <><Grown className="tw-c" d={p} /><Grown className="tw-l" d={p} /></> : <><path className="tw-c" d={p} /><path className="tw-l" d={p} /></>}</g>; };
 /** 線の名前。いまの段の線から順に、重ならない側へ置く。前の段の名前は、置く場所がなければ出さない */
 function Names({ ds, pins, onPin }: { ds: { q: Draw; on: boolean }[]; pins: { at: LngLat; name: string }[]; onPin?: (i: number) => (() => void) | undefined }) {
   const v = useDeferredValue(useView()); if (!v.w) return null; const taken: number[][] = pins.map((p) => { const [x, y] = toXY(p.at), a = x * v.k + v.x, b = y * v.k + v.y; return [a - 9, b - 9, a + 9, b + 9]; });

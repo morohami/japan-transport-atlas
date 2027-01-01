@@ -7,7 +7,8 @@ import { postById } from '../data/posts';
 import type { EraId, ScaleId, TransportMode } from '../types/atlas';
 import { boxOf, type Box } from './geo';
 import type { Go } from './links';
-import { eraEnd, eraOfYear } from './net';
+import { eraEnd, eraOfYear, YEAR0 } from './net';
+import { sweepMs, type Sweep } from './sweep';
 export type Tab = 'index' | 'map' | 'cor' | 'terr' | 'sta' | 'speed' | 'tree' | 'chron' | 'src';
 /** それぞれの画面で、いま開いている項目 */
 export interface Picks { cor: string; terr: string; trip: string; pair: string }
@@ -15,37 +16,38 @@ export interface Picks { cor: string; terr: string; trip: string; pair: string }
 export type SelType = 'node' | 'route' | 'mark' | 'post' | 'shin' | 'line' | 'han' | 'sta' | 'nr';
 export type Selection = { type: SelType; id: string } | null;
 export type LayerKey = 'terrain' | 'gsi' | 'stations' | 'marks' | 'lines' | 'han';
-export interface State { tab: Tab; era: EraId; /** 明治からあとの、地図に出す年 */ year: number; grow: number; scale: ScaleId; modes: ReadonlySet<TransportMode>; terrain: boolean; gsi: boolean; stations: boolean; marks: boolean; lines: boolean; han: boolean; /** 一点へ飛んだときの表示範囲 */ focus: Box | null; sel: Selection; /** 選んだ道筋。解除するか、別の道筋を選ぶまで、時代や範囲を変えても残る */ highlight: readonly string[]; highlightLabel: string; /** 「表示範囲を戻す」で戻る先 */ cam: 'scale' | 'hl'; /** 増えると、範囲に合わせて寄る */ fit: number; /** 増えると、倍率は変えずに、選んだ所が見える位置へずらす */ hop: number; treeSel: string | null; pick: Picks; dictSource: string | null }
+export interface State { tab: Tab; era: EraId; /** 明治からあとの、地図に出す年 */ year: number; grow: number; /** 時代を替えたとき、年の順に延ばす範囲 */ sweep: Sweep | null; /** 増えると、街道や航路の線を引き直す */ draw: number; /** 前に見ていた時代 */ era0: number; scale: ScaleId; modes: ReadonlySet<TransportMode>; terrain: boolean; gsi: boolean; stations: boolean; marks: boolean; lines: boolean; han: boolean; /** 一点へ飛んだときの表示範囲 */ focus: Box | null; sel: Selection; /** 選んだ道筋。解除するか、別の道筋を選ぶまで、時代や範囲を変えても残る */ highlight: readonly string[]; highlightLabel: string; /** 「表示範囲を戻す」で戻る先 */ cam: 'scale' | 'hl'; /** 増えると、範囲に合わせて寄る */ fit: number; /** 増えると、倍率は変えずに、選んだ所が見える位置へずらす */ hop: number; treeSel: string | null; pick: Picks; dictSource: string | null }
 type Action =
   | { t: 'tab'; tab: Tab } | { t: 'pick'; key: keyof Picks; id: string; tab?: Tab } | { t: 'era'; era: EraId } | { t: 'year'; year: number; /** 0でなければ、その年の線をこの時間で延ばす */ ms?: number } | { t: 'scale'; scale: ScaleId } | { t: 'mode'; mode: TransportMode } | { t: 'modesAll'; on: boolean }
   | { t: 'toggle'; key: LayerKey } | { t: 'select'; sel: Selection } | { t: 'clearHighlight' } | { t: 'tree'; id: string | null }
   | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] };
 const all = () => new Set(modes.map((m) => m.id));
-const init: State = { tab: 'map', era: 1, year: 1945, grow: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null };
+const init: State = { tab: 'map', era: 1, year: 1945, grow: 0, sweep: null, draw: 0, era0: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null };
 /** 地図を見ているあいだは倍率を変えない。ほかの画面から来たときだけ、その場所へ寄る */
 const near = (s: State, scale: ScaleId) => (s.tab === 'map' ? { hop: s.hop + 1 } : { scale, fit: s.fit + 1 });
+let sweeps = 0;
 function reducer(s: State, a: Action): State {
   switch (a.t) {
     case 'tab': return { ...s, tab: a.tab };
     case 'pick': return { ...s, tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
     /* 時代や年を動かしても、開いている説明は閉じない */
-    case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, era: eraOfYear(a.year) as EraId };
-    case 'era': return { ...s, era: a.era, year: eraEnd[a.era] ?? s.year, grow: 0, focus: a.era === s.era ? s.focus : null };
+    case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId };
+    case 'era': { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: sweepMs(to - from) } : null, focus: a.era === s.era ? s.focus : null }; }
     case 'scale': return { ...s, scale: a.scale, cam: 'scale', focus: null, fit: s.fit + 1 };
     case 'mode': { const m = new Set(s.modes); if (m.has(a.mode)) m.delete(a.mode); else m.add(a.mode); return { ...s, modes: m }; }
     case 'modesAll': return { ...s, modes: a.on ? all() : new Set() };
     case 'toggle': return { ...s, [a.key]: !s[a.key] };
     case 'select': return { ...s, sel: a.sel, focus: null };
     case 'zoomTo': return { ...s, sel: a.sel, focus: a.box, ...(a.sel?.type === 'line' || a.sel?.type === 'nr' ? { fit: s.fit + 1 } : near(s, s.scale)) };
-    case 'clearHighlight': return { ...s, highlight: [], highlightLabel: '' };
+    case 'clearHighlight': return { ...s, draw: s.draw + 1, era0: s.era, sweep: null, highlight: [], highlightLabel: '' };
     case 'tree': return { ...s, treeSel: a.id };
     case 'source': return { ...s, tab: 'src', dictSource: a.id };
     case 'jump': {
       const rs = a.routeIds.map((id) => routeById.get(id)!); const era = a.era ?? (Math.max(...rs.map((r) => r.eraId)) as EraId);
       /* 地図の中で押したときは、時代も出すものも変えない。選んだ路線は、設定にかかわらず描く */
       if (s.tab === 'map' && rs.length === 1) { const [x0, y0, x1, y1] = boxOf(rs[0].coordinates); return { ...s, sel: { type: 'route', id: rs[0].id }, focus: [x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1], hop: s.hop + 1 }; }
-      if (s.tab === 'map') return { ...s, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };
-      return { ...s, tab: 'map', era, year: eraEnd[era] ?? s.year, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: rs.length === 1 ? { type: 'route', id: rs[0].id } : null, fit: s.fit + 1 };
+      if (s.tab === 'map') return { ...s, draw: s.draw + 1, sweep: null, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: s.sel?.type === 'route' && a.routeIds.includes(s.sel.id) ? s.sel : null, fit: s.fit + 1 };
+      return { ...s, tab: 'map', draw: s.draw + 1, sweep: null, grow: 0, era, year: eraEnd[era] ?? s.year, focus: null, highlight: a.routeIds, highlightLabel: a.label, cam: 'hl', sel: rs.length === 1 ? { type: 'route', id: rs[0].id } : null, fit: s.fit + 1 };
     }
     case 'jumpNode': { const n = nodeById.get(a.id)!; const era = Math.max(s.era, n.from) as EraId; return { ...s, tab: 'map', era, year: era === s.era ? s.year : eraEnd[era] ?? s.year, sel: { type: 'node', id: a.id }, ...(s.tab === 'map' ? {} : { highlight: [], highlightLabel: '' }), focus: null, ...near(s, n.region === 'kanto' ? 'kanto' : 'national') }; }
     case 'jumpMark': { const l = landmarkById.get(a.id)!, r = l.near ? 0.06 : 0.55; return { ...s, tab: 'map', era: l.eraId, year: eraEnd[l.eraId] ?? s.year, ...(l.kind === 'umaya' ? { stations: true } : { marks: true }), sel: { type: 'mark', id: a.id }, highlight: [], highlightLabel: '', focus: [l.at[0] - r, l.at[1] - r * 0.8, l.at[0] + r, l.at[1] + r * 0.8], ...near(s, l.near ? 'kanto' : 'national') }; }
@@ -67,7 +69,7 @@ const heading = (s: State) => document.querySelector('main .case-k, main .drawer
 const Ctx = createContext<{ s: State; d: (a: Action) => void; back: () => void; past: string | null } | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [v, set] = useState<{ s: State; past: Past[] }>({ s: init, past: [] }); const cur = useRef(v);
-  const d = useCallback((a: Action) => { const { s, past } = cur.current; const n = reducer(s, a); const w = where(n); const closing = n.tab === s.tab && w.endsWith('|'); const from = where(s); const keep = w !== from && !closing && !(n.tab === s.tab && from.endsWith('|') && a.t !== 'go'); const last = past.at(-1);
+  const d = useCallback((a: Action) => { const { s, past } = cur.current; let n = reducer(s, a); /* 時代を替える以外の道で年が変わったら、延ばすのをやめる */ if (n.sweep && n.sweep === s.sweep && (n.year !== s.year || n.era !== s.era)) n = { ...n, sweep: null }; const w = where(n); const closing = n.tab === s.tab && w.endsWith('|'); const from = where(s); const keep = w !== from && !closing && !(n.tab === s.tab && from.endsWith('|') && a.t !== 'go'); const last = past.at(-1);
     cur.current = { s: n, past: keep && !(last && where(last.s) === from) ? [...past.slice(-39), { s, name: heading(s), scroll: [...document.querySelectorAll(box)].filter((e) => e.scrollTop > 0).map((e) => [e.className.split(' ')[0], e.scrollTop]) }] : past }; set(cur.current); }, []);
   const back = useCallback(() => { const { past } = cur.current; const p = past.at(-1); if (!p) return; const c = cur.current.s, same = c.scale === p.s.scale && c.highlight === p.s.highlight; cur.current = { s: { ...p.s, fit: same ? c.fit : c.fit + 1, hop: c.hop + 1 }, past: past.slice(0, -1) }; set(cur.current); const put = () => p.scroll.forEach(([c, y]) => document.querySelector('.' + c)?.scrollTo(0, y)); requestAnimationFrame(() => requestAnimationFrame(put)); setTimeout(put, 160); }, []);
   const c = useMemo(() => ({ s: v.s, d, back, past: v.past.at(-1)?.name ?? null }), [v, d, back]); return <Ctx.Provider value={c}>{children}</Ctx.Provider>; }

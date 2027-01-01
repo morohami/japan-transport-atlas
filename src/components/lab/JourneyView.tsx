@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Map as MapIcon, Pause, Play } from 'lucide-react
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { journeys, type Road, type Stop } from '../../data/journeys';
 import { posts, staffOf } from '../../data/posts';
-import { linePath, roadShape, toXY, type Box } from '../../lib/geo';
+import { boxOf, linePath, roadShape, type Box } from '../../lib/geo';
 import type { LngLat } from '../../types/atlas';
 import { useStore } from '../../lib/store';
 import { AtlasMap, type MapRoute } from '../map/AtlasMap';
@@ -10,7 +10,9 @@ import { artId, postArt, second } from '../../data/postArt';
 import { HizaHere } from '../HizaHere';
 import { PostPicture } from '../PostArt';
 import { HizaView } from './HizaView';
+import { Walk } from '../map/Walk';
 import { Roads, seen } from './roads';
+import { StopDots } from './StopDots';
 import { Rich, Sources } from '../Rich';
 const far = (a: LngLat, b: LngLat) => Math.hypot((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180), a[1] - b[1]) * 111.2;
 /** 帯の上の位置（0〜1）。道のりの記録がない所は、前後のあいだに直線の距離で割りふる */
@@ -31,16 +33,17 @@ function RoadView() {
   useEffect(() => { const e = strip.current; if (e && e.scrollWidth > e.clientWidth) e.scrollTo({ left: at[i] * e.scrollWidth - e.clientWidth / 2, behavior: 'smooth' }); }, [i, at]);
   /* 倍率は道ごとに一つ。宿場のあいだの、ふつうの距離（中央値）の2つ分が入る広さ */
   const wide = useMemo(() => { const l = r.stops.slice(1).map((q, j) => far(q.at, r.stops[j].at)).filter((x) => x > 1).sort((x, y) => x - y); return (l[l.length >> 1] / 111.2) * 2.2; }, [r]); const box: Box = [s.at[0] - wide * 1.2, s.at[1] - wide, s.at[0] + wide * 1.2, s.at[1] + wide];
+  /* 地図は道の全体を出したまま動かさない。寄るのは「選んだ所を拡大」を押したときだけ */ const whole = useMemo(() => boxOf(r.stops.map((q) => q.at)), [r]);
   const leg = (x?: Stop) => (x && x.km !== undefined && s.km !== undefined && Math.abs(x.km - s.km) > 0 ? `${Math.abs(x.km - s.km).toFixed(1).replace(/\.0$/, '')}km` : ''); const nth = s.post && s.post.road === r.id ? `${r.stops.slice(0, i + 1).filter((q) => q.post?.road === r.id).length}番目の宿場` : s.act;
   const special = r.stops.map((q, j) => ({ q, j })).filter(({ q }) => q.mark);
   return <div className="jn"><header className="jn-h"><h2 className="sr-only">{r.name}</h2><Roads /></header>
-    <article className="jn-card" aria-live="polite" ref={card}><div className={`jn-sign${s.mark ? ' mk-s' : ''}`}><p className="jn-k">{nth}{s.km !== undefined && s.km > 0 && r.id !== 'oshu' && <span>日本橋から{s.km}km</span>}</p><h3>{s.name}</h3>
-        <div className="jn-band"><button disabled={!a} onClick={() => go(i - 1)} aria-label={a ? `前へ戻る。${a.name}` : '出発点'}><ArrowLeft size={18} /><span>{a ? bare(a.name) : ''}<small>{leg(a)}</small></span></button><i /><button disabled={!b} onClick={() => go(i + 1)} aria-label={b ? `次へ進む。${b.name}` : 'ここで終わり'}><span>{b ? bare(b.name) : ''}<small>{leg(b)}</small></span><ArrowRight size={18} /></button></div></div>
-      <div className="jn-text"><PostPicture key={artId(r.id, s.id)} id={artId(r.id, s.id)} onOpen={() => setPlay(false)} />{second(s.id) && <PostPicture key={second(s.id)} id={second(s.id)!} onOpen={() => setPlay(false)} />}<p><Rich text={s.text} /></p>{r.id === 'tokaido' && <HizaHere id={s.id} />}
+    <article className="jn-card" aria-live="polite" ref={card}><div className={`jn-sign${s.mark ? ' mk-s' : ''}`}><button disabled={!a} onClick={() => go(i - 1)} aria-label={a ? `前へ戻る。${a.name}` : '出発点'}><ArrowLeft size={18} /><span>{a ? bare(a.name) : ''}<small>{leg(a)}</small></span></button><h3>{s.name}</h3><button disabled={!b} onClick={() => go(i + 1)} aria-label={b ? `次へ進む。${b.name}` : 'ここで終わり'}><span>{b ? bare(b.name) : ''}<small>{leg(b)}</small></span><ArrowRight size={18} /></button></div>
+      <p className="jn-k">{nth}{s.km !== undefined && s.km > 0 && r.id !== 'oshu' && <span>日本橋から{s.km}km</span>}</p>
+      <div className="jn-text"><PostPicture key={artId(r.id, s.id)} id={artId(r.id, s.id)} onOpen={() => setPlay(false)} />{second(s.id) && <PostPicture key={second(s.id)} id={second(s.id)!} onOpen={() => setPlay(false)} />}<div className="jn-two"><div><p><Rich text={s.text} /></p>
         {s.post && <div className="jn-inn"><p>旅籠（宿屋）<b>{s.post.inns}</b>軒</p><div className="innbar"><i style={{ width: (s.post.inns / inns) * 100 + '%' }} /></div><p className="small">右端は{r.name}で最多の{inns}軒。家数は{s.post.houses.toLocaleString()}軒、備える人馬は{staffOf(s.post)}。</p></div>}
-        {s.mark && <p className="small">{s.mark.year}</p>}
+        {s.mark && <p className="small">{s.mark.year}</p>}</div>{r.id === 'tokaido' && <HizaHere id={s.id} />}</div>
         <div className="jn-foot"><Sources ids={[...s.ids, ...(postArt[artId(r.id, s.id)]?.sourceIds ?? [])]} />{(s.post || s.mark) && <button className="mini-btn" onClick={() => d(s.post ? { t: 'jumpPost', id: s.post.id } : { t: 'jumpMark', id: s.id })}><MapIcon size={14} />地図の画面で見る</button>}</div></div></article>
-    <div className="jn-map"><AtlasMap label={`${s.name}のあたりの地図`} routes={none} box={box} fitKey={r.id} follow={{ at: s.at, key: r.id + i, margin: 0.24 }} drawKey={r.id}><path className="jn-road" d={road} /><path className="jn-road walked" d={gone} />{r.stops.map((q, j) => { const [x, y] = toXY(q.at); return <g key={q.id + j} transform={`translate(${x},${y})`} className={`jn-dot${j === i ? ' on' : j < i ? ' past' : ''}${q.mark ? ' mk-d' : ''}`} onClick={() => go(j)}><g className="unscale">{q.mark ? <path d="M0,-8L8,0L0,8L-8,0Z" /> : <circle r={j === i ? 9 : 5.5} />}{Math.abs(j - i) <= 2 && <text {.../* すぐ隣と近い所は、名前を横へよける */ (j !== i && far(q.at, r.stops[j + Math.sign(i - j)].at) < 3 ? { x: q.at[0] < r.stops[j + Math.sign(i - j)].at[0] ? -13 : 13, y: 5, textAnchor: q.at[0] < r.stops[j + Math.sign(i - j)].at[0] ? 'end' : 'start' } as const : { x: 0, y: j === i ? -17 : 22, textAnchor: 'middle' } as const)}>{bare(q.name)}</text>}</g></g>; })}</AtlasMap></div>
+    <div className="jn-map"><AtlasMap label={`${r.name}の地図。いまは${s.name}`} routes={none} box={whole} inset={{ top: 44, left: 34, right: 34, bottom: 20 }} spot={box} fitKey={r.id} drawKey={r.id}><path className="jn-road" d={road} /><Walk key={r.id} className="jn-road walked" d={gone} /><StopDots list={r.stops.map((q, j) => ({ key: q.id + j, at: q.at, name: bare(q.name), on: j === i, past: j < i, mark: !!q.mark, go: () => go(j) }))} /></AtlasMap></div>
     <footer className="jn-line"><button className="du-play" onClick={() => { if (!play && i >= r.stops.length - 1) setN(0); setPlay(!play); }} aria-label={play ? '止める' : '歩く'}>{play ? <Pause size={20} /> : <Play size={20} />}</button>
       <div className="jn-strip" ref={strip}><div className="jn-track"><i className="jn-done" style={{ width: at[i] * 100 + '%' }} />{r.stops.map((q, j) => <button key={q.id + j} tabIndex={-1} style={{ left: at[j] * 100 + '%' }} className={`${q.mark ? 'mk-t' : ''}${j === i ? ' on' : j < i ? ' past' : ''}`} onClick={() => go(j)} aria-label={q.name} title={q.name} />)}
         <span className="jn-end">{bare(r.stops[0].name)}</span>{special.filter(({ j }) => at[j] > 0.07 && at[j] < 0.95).map(({ q, j }) => <span key={q.id} style={{ left: at[j] * 100 + '%' }}>{bare(q.name).replace('関所', '関')}</span>)}<span className="jn-end e">{bare(r.stops.at(-1)!.name)}</span></div></div>

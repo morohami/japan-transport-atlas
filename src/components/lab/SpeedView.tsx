@@ -34,7 +34,8 @@ function where(s: Speed, f: number): string {
 /** 何倍かかるか。細かい数字は出典より詳しくなるので丸める */
 const times = (r: number) => (r >= 100 ? String(Math.round(r / 10) * 10) : r >= 10 ? String(Math.round(r)) : r.toFixed(1).replace(/\.0$/, ''));
 const BOX = [...toXY([134.75, 36.25]), ...toXY([140.35, 33.35])]; const rp = (() => { const m = relief.national; const [x, y] = toXY([m.west, m.north]), [x2, y2] = toXY([m.east, m.south]); return { x, y, width: x2 - x, height: y2 - y }; })();
-const DAYS = 15;
+/** 上の段は江戸の15日、下の段は明治からあとの24時間。1本の目盛りに並べると、新幹線は2pxにしかならない */
+const DAYS = 15, onFoot = (s: Speed) => !/^(rail|src|shin\d)/.test(s.id);
 export function SpeedView() {
   const { s: st, d } = useStore(); const pick = st.pick.pair.split('|') as [string, string]; const same = byId[pick[0]].max === byId[pick[1]].max;
   const [slow, fast] = byId[pick[0]].max >= byId[pick[1]].max ? [byId[pick[0]], byId[pick[1]]] : [byId[pick[1]], byId[pick[0]]];
@@ -54,10 +55,13 @@ export function SpeedView() {
   const live = [slow, fast]; const col = (s: Speed) => (s === slow ? 'a' : 'b');
   const seats = live.filter((s) => len[s.id]).map((s) => { const f = prog(h, s.max); const p = paths.current[s.id]!.getPointAtLength(len[s.id] * f * (way[s.id].to ?? 1)); const w = where(s, f); const x = p.x * k + tx, y = p.y * k + ty; const tw = Math.max(speedName[s.id].length * 15.5, w.length * 14) + 20; const l = Math.max(6, Math.min(size.w - tw - 6, x > size.w * 0.62 ? x + 16 - tw : x - 16)); return { s, f, p, w, tw, y, dy: s === slow ? 52 : -52, dx: l - x }; });
   const ratio = slow.max / fast.max, sc = pairs.find((q) => q.ab.every((x) => pick.includes(x)));
+  /** 1行分の棒。max は、段の右端の時間 */
+  const row = (s: Speed, max: number) => { const on = live.includes(s), pc = (h: number) => `${Math.min(100, (h / max) * 100)}%`; return <li key={s.id}><button aria-pressed={on} className={on ? 'on ' + col(s) : ''} onClick={() => swap(s.id)}><span className="du-n"><b>{speedName[s.id]}</b><small>{s.cargo}を運ぶ{s.kind === '最も速い例' && <em>・最も速い例</em>}</small></span><span className="du-bar"><i className={s.open ? 'open' : ''} style={{ width: s.open ? '100%' : pc(s.max), ...(s.open ? { '--at': pc(s.max) } : {}) } as React.CSSProperties} />{s.min < s.max && <u style={{ left: pc(s.min), width: pc(s.max - s.min) }} />}</span><span className="du-t">{s.text.replace('最速で', '').replace('かからず', '未満')}</span></button></li>; };
   return <div className="duel">
-    <section className="du-list" aria-label="比べる2つを選ぶ"><h2>江戸・東京から上方まで、<br />どれだけかかった？</h2><p className="du-how">1マスが1日</p>
-      <div className="du-head" aria-hidden><span />{[1, 5, 10, 15].map((n) => <i key={n} style={{ left: `calc(var(--dn) + (100% - var(--dn) - var(--dt)) * ${(n - 0.5) / DAYS})` }}>{n}日</i>)}</div>
-      <ul>{order.map((s) => { const on = live.includes(s); const days = s.max / 24; return <li key={s.id}><button aria-pressed={on} className={on ? 'on ' + col(s) : ''} onClick={() => swap(s.id)}><span className="du-n"><b>{speedName[s.id]}</b><small>{s.cargo}を運ぶ{s.kind === '最も速い例' ? '・最も速い例' : ''}</small></span><span className="du-bar"><i className={s.open ? 'open' : ''} style={{ width: `max(5px, ${((s.open ? DAYS : days) / DAYS) * 100}%)`, ...(s.open ? { '--at': `${(days / DAYS) * 100}%` } : {}) } as React.CSSProperties} />{s.min < s.max && <u style={{ left: `${(s.min / 24 / DAYS) * 100}%`, width: `${((s.max - s.min) / 24 / DAYS) * 100}%` }} />}</span><span className="du-t">{s.text.replace('最速で', '').replace('かからず', '未満')}</span></button></li>; })}</ul>
+    <section className="du-list" aria-label="比べる2つを選ぶ"><h2>江戸・東京から上方まで、<br />どれだけかかった？</h2><div className="du-fig">
+        <div className="du-head" aria-hidden><b>江戸</b><p>{[0, 5, 10, 15].map((n) => <i key={n} style={{ left: `${(n / DAYS) * 100}%` }}>{n ? `${n}日` : '出発'}</i>)}</p></div><ul className="du-up">{order.filter(onFoot).map((s) => row(s, DAYS * 24))}</ul>
+        {/* 上の段の1日が、下の段のいっぱいに広がる */}<div className="du-lens"><b>はじめの1日を<br />広げると</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d={`M0,0H${100 / DAYS}L100,100H0Z`} /></svg></div>
+        <ul className="du-low">{order.filter((s) => !onFoot(s)).map((s) => row(s, 24))}</ul><div className="du-head low" aria-hidden><b>明治〜現代</b><p>{[0, 6, 12, 18, 24].map((n) => <i key={n} style={{ left: `${(n / 24) * 100}%` }}>{n === 24 ? '24時間' : n || '出発'}</i>)}</p></div></div>
       <details className="race-table"><summary>数字と出典を表で見る</summary><div className="tablewrap"><table><thead><tr><th>手段</th><th>運ぶもの</th><th>区間</th><th>時間</th><th>どんな値か</th><th>出典</th></tr></thead><tbody>{speeds.map((s) => <tr key={s.id}><td>{s.name}<br /><small>{s.year}</small></td><td>{s.cargo}</td><td>{s.from}→{s.to}</td><td>{s.text}</td><td>{s.kind}<br /><small>{s.note}</small></td><td><Sources ids={s.sourceIds} notes={false} /></td></tr>)}</tbody></table></div></details></section>
     <section className="du-stage">
       <header><p className="du-say"><span className="du-a">{speedName[slow.id]}</span>{same || fast.open ? <>と<span className="du-b">{speedName[fast.id]}</span>は、<br />{same ? '同じくらいの時間で着く' : 'どちらも10日より長くかかる'}</> : <>は、<span className="du-b">{speedName[fast.id]}</span>の<br /><strong>{slow.open ? '' : '約'}{times(ratio)}</strong>倍{slow.open ? '以上' : ''}の時間がかかる</>}</p></header>

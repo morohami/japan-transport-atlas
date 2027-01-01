@@ -18,7 +18,8 @@ import type { LngLat, Route } from '../../types/atlas';
 import { GsiTiles } from './GsiTiles';
 
 export type RouteState = 'now' | 'ghost' | 'hl' | 'dim' | /** まだ開いていない */ 'next';
-export interface MapRoute { route: Route; state: RouteState }
+/** wait・span・back・sprout は、線を引き直すときだけ使う。wait=延びはじめるまで(ms)、span=延びきるまで(ms)、back=終点の側から、sprout=破線の線も延ばす */
+export interface MapRoute { route: Route; state: RouteState; wait?: number; span?: number; back?: boolean; sprout?: boolean }
 export interface MapNode { node: AtlasNode; locked: boolean }
 /** いまの表示範囲。重ねるものが、画面に入る分だけを描くために使う */
 export interface View { x: number; y: number; k: number; w: number; h: number }
@@ -54,16 +55,17 @@ const terrainLabels: typeof baseLabels = [...baseLabels, ...terrainCases.filter(
 const Labels = memo(function Labels({ hide }: { hide?: string }) {
   return <g className="tlabels" aria-hidden>{terrainLabels.filter((l) => !hide?.split('、').includes(l.t)).map((l) => { const [x, y] = toXY(l.at); return <g key={l.t} transform={`translate(${x},${y})`} className={`tl tl-${l.kind} tier-${l.tier}`}><g className="unscale">{l.kind === 'pass' && <path d="M-4,3 L0,-4 L4,3Z" />}<text y={l.kind === 'pass' ? 14 : 0}>{l.t}</text></g></g>; })}</g>;
 });
-const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute }: MapRoute & { on: boolean; onRoute?: (id: string) => void }) {
-  const m = modeById[r.mode], d = routePath(r); const w = r.pax ? 1.2 + (r.pax / 9859940) * 3.4 : m.width; const v = { '--c': m.color, '--w': w + 'px' } as React.CSSProperties;
+const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait = 0, span = 1100, back, sprout }: MapRoute & { on: boolean; onRoute?: (id: string) => void }) {
+  const m = modeById[r.mode], d = routePath(r); const w = r.pax ? 1.2 + (r.pax / 9859940) * 3.4 : m.width; const v = { '--c': m.color, '--w': w + 'px', '--dl': Math.round(wait) + 'ms', '--dt': Math.round(span) + 'ms', '--o': back ? -1 : 1 } as React.CSSProperties;
   const live = state === 'now' || state === 'hl';
-  return <g className={`rt rt-${r.mode} rt-${state}${isReal(r.id) ? ' rt-real' : ''}${r.status ? ' rt-plan' : ''}${on ? ' rt-on' : ''}`} style={v} data-route={r.id}>
-    {state === 'ghost' && <path className="rt-under" d={d} />}{live && <><path className="rt-case" d={d} /><path className="rt-glow" d={d} /></>}
-    <path className="rt-line" d={d} pathLength={live && !r.status ? 1 : undefined} />
+  /* 破線は、実線のまま延ばしてから破線に替える */ const [drawing, setDrawing] = useState(!!sprout || (live && !!r.status)); const one = drawing || (live && !r.status) ? 1 : undefined;
+  return <g className={`rt rt-${r.mode} rt-${state}${isReal(r.id) ? ' rt-real' : ''}${r.status ? ' rt-plan' : ''}${drawing ? ' rt-sprout' : ''}${on ? ' rt-on' : ''}`} style={v} data-route={r.id}>
+    {state === 'ghost' && <path className="rt-under" d={d} />}{live && <><path className="rt-case" d={d} pathLength={one} /><path className="rt-glow" d={d} pathLength={one} /></>}
+    <path className="rt-line" d={d} pathLength={one} onAnimationEnd={drawing ? () => setDrawing(false) : undefined} />
     {onRoute && state !== 'dim' && <path className="rt-hit" d={d} onClick={(e) => { e.stopPropagation(); onRoute(r.id); }}><title>{r.name}</title></path>}
   </g>;
 });
-const major = new Set(majorNodeIds);
+const born0 = {}; const major = new Set(majorNodeIds);
 const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
 /** 名前を出す段階の境目（倍率） */
 export const zoomSteps = [6, 12, 20, 30, 44, 62, 110, 200];
@@ -109,13 +111,14 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   const press = (e: React.MouseEvent) => { if (!onPoint || !svg.current || (e.target as Element).closest('.nd,.mk,.post')) return; const r = wrap.current!.getBoundingClientRect(), t = zoomTransform(wrap.current!); if (onPoint((e.clientX - r.left - t.x) / t.k, (e.clientY - r.top - t.y) / t.k, reach(e.target) / t.k, t.k, e.target as Element)) e.stopPropagation(); };
   const by = (f: number) => { if (svg.current && zb.current) select(wrap.current!).transition().duration(220).call(zb.current.scaleBy, f); };
   const order = useMemo(() => { const p = { dim: 0, next: 0, ghost: 1, now: 2, hl: 3 }; return [...routes].sort((a, b) => p[a.state] - p[b.state]); }, [routes]);
+  /* 延びる順番は、引き直すときに決めて、あとは変えない。あとから加わった線は、すぐに延びる */ const born = useRef<{ key: unknown; m: Map<string, Pick<MapRoute, 'wait' | 'span' | 'back' | 'sprout'>> }>({ key: born0, m: new Map() }); if (born.current.key !== drawKey) born.current = { key: drawKey, m: new Map(routes.map(({ route, wait, span, back, sprout }) => [route.id, { wait, span, back, sprout }])) };
   /* いま見ている所を知らせる。動きが止まってから */
   const areaRef = useRef(onArea); areaRef.current = onArea; useEffect(() => { const t = setTimeout(() => { const { w, h } = size.current; if (!w || !areaRef.current) return; const i = insRef.current ?? {}; areaRef.current(view.k, fromXY(((i.left ?? 0) + (w - (i.right ?? 0) - (i.left ?? 0)) / 2 - view.x) / view.k, ((i.top ?? 0) + (h - (i.bottom ?? 0) - (i.top ?? 0)) / 2 - view.y) / view.k)); }, 140); return () => clearTimeout(t); }, [view]);
   const ctx = useMemo<View>(() => ({ ...view, w: size.current.w, h: size.current.h }), [view]);
   return <ViewCtx.Provider value={ctx}><div ref={wrap} className="atlas">
     <svg ref={svg} role="group" aria-label={label} onClickCapture={press} onClick={() => onBackground?.()}>
       <g ref={g}><g className="base"><Base terrain={terrain} detail={detail} /></g>{under}{gsi && <GsiTiles view={view} size={size.current} />}<Labels hide={hide} />
-        <g key={drawKey}>{order.map((r) => <RouteLine key={r.route.id} {...r} on={selected === r.route.id} onRoute={onRoute} />)}</g>
+        <g key={drawKey}>{order.map((r) => <RouteLine key={r.route.id} route={r.route} state={r.state} {...born.current.m.get(r.route.id)} on={selected === r.route.id} onRoute={onRoute} />)}</g>
         {children}
         {nodes.map(({ node: n, locked }) => { const [x, y] = toXY(n.coordinates); const [lx, ly, ta] = anchor[n.id] ?? [11, 4, 'start']; const go = (e: React.SyntheticEvent) => { e.stopPropagation(); onNode?.(n.id); };
           return <g key={n.id} transform={`translate(${x},${y})`} className={`nd${major.has(n.id) ? ' nd-major' : ''} nd-${n.scale} nd-${n.category}${locked ? ' nd-locked' : ''}${selected === n.id ? ' nd-on' : ''}`} role="button" tabIndex={0} aria-label={n.name} data-node={n.id} onClick={go} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }}>

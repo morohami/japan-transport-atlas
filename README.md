@@ -27,6 +27,7 @@
 - 宿場を順に進む画面は `src/components/lab/JourneyView.tsx`。関所や渡しをどの宿場の前後に置くかは、`src/data/journeys.ts` の `weave` で決める
 - 文章の中の名前（道・峠・宿場・関所・町・制度）は、`src/components/Rich.tsx` が自動でリンクにする。名前と飛び先の対応は `src/lib/links.ts`。飛び先があるかは `npm run check` が調べる
 - 左上の「← 戻る」の履歴は `src/lib/store.tsx`。いま見ている所（`where`）が変わるたびに、前の画面とスクロールの位置を40件まで覚える
+- 時代を替えたときに線が年の順に延びる動きは、時間割が `src/lib/sweep.ts`、絵が `src/components/map/NetSweep.tsx`、街道と航路の線が `AtlasMap.tsx` の `RouteLine`。直す人とAIへの決まりは `AGENTS.md`
 - 年を進めたときに線が延びる順は `src/lib/grow.ts`。名前が変わっただけの線の見分けは `src/lib/net.ts` の `inherit`
 
 ## 仕様書にないもの

@@ -1,7 +1,7 @@
 import { Castle, Landmark as LandmarkIcon, Layers, Lock, Map as MapIcon, Mountain, Palette, TrainFront, X } from 'lucide-react';
 import { sourceById } from '../../data/sources';
 import type { ZoomTransform } from 'd3-zoom';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { modes } from '../../data/modes';
 import { nodes } from '../../data/nodes';
 import { routeById, routes } from '../../data/routes';
@@ -11,14 +11,17 @@ import type { LngLat, Route, ScaleId, TransportMode } from '../../types/atlas';
 import { EraSlider } from '../layout/EraSlider';
 import { AtlasMap, type MapNode, type MapRoute } from './AtlasMap';
 import { colorData, hanShapes, lineOpen, railData, type RailData } from '../../lib/lazyData';
-import { staOpen, isOpen, isPast, nearest, netData, YEAR1 } from '../../lib/net';
+import { eraEnd, staOpen, isOpen, isPast, nearest, netData, since, YEAR0, YEAR1, type Net } from '../../lib/net';
 import { byName } from '../../lib/stations';
 import type { SelType } from '../../lib/store';
 import { Drawer } from './Drawer';
 import { ColorLines, LineDone, NetGrow, NetLines, NetStations } from './NetLayer';
 import { NRoadLines, NRoadMarks } from './NRoadLayer';
 import { nroadAt, nroadData } from '../../lib/nroads';
+import { NetSweep, NRoadGrow } from './NetSweep';
 import { GrewBox } from './YearBar';
+import { calm, runYears, startOf, stopYears, TAIL, type Sweep } from '../../lib/sweep';
+import { growth } from '../../lib/grow';
 import { HanLabels, HanLayer, MarkLayer, PostLayer, RailLayer, ShinLayer, useLazy } from './Overlays';
 const scales: [ScaleId, string][] = [['national', '全国'], ['kanto', '首都圏'], ['chukyo', '中京'], ['kansai', '関西']];
 const src = (id: string) => sourceById.get(id)!.url;
@@ -38,6 +41,14 @@ const inMetro = (x: number, y: number) => metroXY.some((q) => x > q[0] && x < q[
 const metroAt = ([x, y]: LngLat) => metros.find((id) => { const [a, b, c, e] = scaleBoxes[id]; return x > a - 0.25 && x < c + 0.25 && y > b - 0.25 && y < e + 0.25; });
 /** 道筋の線から近い町だけを残す（地図の単位。3.5＝およそ8km） */
 const along = (ids: readonly string[]) => { const ls = ids.map((id) => routeById.get(id)!.coordinates.map(toXY)); return (x: number, y: number) => ls.some((l) => l.some(([bx, by], i) => { if (!i) return Math.hypot(bx - x, by - y) < 3.5; const [ax, ay] = l[i - 1], dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + u * dx - x, ay + u * dy - y) < 3.5; })); };
+/** 古代は都から、江戸は日本橋から、遠くへ延びる。1ミリ秒に進む長さ（地図の単位） */
+const PACE = 0.16, heart: Record<number, [number, number]> = { 1: toXY([135.75, 35]), 2: toXY([139.774, 35.684]) };
+const reachOf = (r: Route) => { const p = r.coordinates.map(toXY), len = p.reduce((v, q, i) => (i ? v + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0); return { a: p[0], z: p[p.length - 1], len }; };
+/** 線が延びはじめる時刻と、延びきるまでの時間 */
+function timing(r: Route, w: Sweep | null): Pick<MapRoute, 'wait' | 'span' | 'back'> { const { a, z, len } = reachOf(r), c = heart[r.eraId], span = Math.max(500, Math.min(2200, len / PACE)); if (!c || w) return { /* 年の分からない線は、その時代が始まる年から */ wait: w && r.eraId > 2 ? startOf(w, since[r.id] ?? (eraEnd[r.eraId - 1] ?? YEAR0 - 1) + 1) : 0, span: Math.min(1400, span) }; const da = Math.hypot(a[0] - c[0], a[1] - c[1]), dz = Math.hypot(z[0] - c[0], z[1] - c[1]); return { wait: (Math.min(da, dz) * 1.1) / PACE, span, back: dz < da }; }
+/** 前に引いた回。ほかの画面から戻ったときは、待たずに引く */ let drawnAt = -1; const begun = { id: 0, at: 0 };
+/** 年ごとに延びる順を、手の空いたときに先に計算しておく。前に済んだ年は、すぐ終わる */
+function warm(net: Net) { let y = YEAR0, id = 0; const step = () => { growth(net, y++); if (y <= YEAR1) id = window.setTimeout(step, 12); }; id = window.setTimeout(step, 300); return () => clearTimeout(id); }
 const camera: { key: string; t: ZoomTransform | null } = { key: '', t: null };
 export function StrategyMap() {
   const { s, d } = useStore(); const mobile = useMobile(); const [open, setOpen] = useState(() => !matchMedia('(max-width: 767px)').matches);
@@ -45,11 +56,13 @@ export function StrategyMap() {
   const hl = s.highlight; const [zone, setZone] = useState<ScaleId | 'city' | null>(null);
   /** いま寄っている都市圏。手で拡大しても、ボタンで寄っても同じ */ const onArea = useCallback((k: number, at: LngLat) => setZone(k < CITY ? 'national' : metroAt(at) ?? 'city'), []); const city = zone !== null && zone !== 'national', legendAt = city && zone !== 'city' ? zone : null;
   const selRoute = s.sel?.type === 'route' ? s.sel.id : undefined;
+  const back = useRef(drawnAt); useEffect(() => { drawnAt = s.draw; }, [s.draw]);
   const shown = useMemo<MapRoute[]>(() => {
     const open = (r: Route) => isOpen(r, s.era, s.year);
-    /* 道筋を選んでいるあいだは、その道筋だけ。まだ開いていない線は細く */ if (hl.length) return routes.filter((r) => hl.includes(r.id) || r.id === selRoute).map((r) => ({ route: r, state: open(r) || isPast(r, s.era, s.year) ? 'hl' : 'next' }));
-    return routes.filter((r) => r.id === selRoute || (open(r) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost' }));
-  }, [s.era, s.year, s.modes, hl, city, selRoute]);
+    /* 道筋を選んでいるあいだは、その道筋だけ。まだ開いていない線は細く */ if (hl.length) { const l = routes.filter((r) => hl.includes(r.id) || r.id === selRoute); /* 古い道から順に */ const order = [...l].sort((a, b) => a.eraId - b.eraId || (since[a.id] ?? 0) - (since[b.id] ?? 0)), gap = Math.min(380, 3600 / l.length); return l.map((r) => ({ route: r, state: open(r) || isPast(r, s.era, s.year) ? 'hl' : 'next', wait: order.indexOf(r) * gap })); }
+    const again = back.current === s.draw;
+    return routes.filter((r) => r.id === selRoute || (open(r) && !r.aside && s.modes.has(r.mode) && (city || !r.metro))).map((r) => ({ route: r, state: !open(r) ? 'next' : r.eraId === s.era || r.id === selRoute ? 'now' : 'ghost', ...(again ? {} : timing(r, s.sweep)), sprout: !again && s.draw > 0 && r.eraId < s.era && r.eraId > s.era0 }));
+  }, [s.era, s.era0, s.draw, s.sweep, s.year, s.modes, hl, city, selRoute]);
   const selNode = s.sel?.type === 'node' ? s.sel.id : undefined;
   const shownNodes = useMemo<MapNode[]>(() => { const near = hl.length ? along(hl) : null; return nodes.filter((n) => !near || n.id === selNode || near(...toXY(n.coordinates))).map((n) => ({ node: n, locked: n.from > s.era })); }, [s.era, hl, selNode]);
   const unlocked = useMemo(() => new Set(routes.filter((r) => r.eraId <= s.era).map((r) => r.mode)), [s.era]);
@@ -59,21 +72,26 @@ export function StrategyMap() {
   const zoomLine = (id: string) => { const l = rail.data?.lines.find((x) => x.id === id); if (l) { const [a, b, c, e] = l.box, px = Math.max(0.01, (c - a) * 0.08), py = Math.max(0.01, (e - b) * 0.08); d({ t: 'zoomTo', sel: { type: 'line', id }, box: [a - px, b - py, c + px, e + py] }); } };
   const netOn = s.era >= 3 && !hl.length; const net = useLazy(s.era >= 3, netData); const past = useLazy(showLines && !latest, colorData); const colored = showLines && !!rail.data && latest, old = showLines && !latest ? past.data : null;
   /** 凡例に出す路線。その年に走っているものだけ */ const legend = useMemo(() => (latest ? rail.data : past.data && rail.data ? { ...rail.data, lines: past.data.lines.filter((c) => lineOpen(c, s.year)).map((c) => c.line) } : null), [latest, rail.data, past.data, s.year]);
-  /* 明治からあとに使う鉄道網は大きいので、最初の画面が出たあとに読んでおく */ useEffect(() => { const t = setTimeout(() => { netData().catch(() => {}); }, 1500); return () => clearTimeout(t); }, []);
+  /* 明治からあとに使う鉄道網は大きいので、最初の画面が出たあとに読んでおく */ useEffect(() => { let stop = () => {}, live = true; const t = setTimeout(() => { netData().then((n) => { if (live) stop = warm(n); }, () => {}); }, 1200); return () => { live = false; clearTimeout(t); stop(); }; }, []);
   /** 国道は1952年から。この番号の仕組みができた年 */ const nrWant = netOn && s.year >= 1952 && s.modes.has('national_road'); const nr = useLazy(nrWant || s.sel?.type === 'nr', nroadData); const nrOn = nrWant && !!nr.data;
   const pickStation = useCallback((x: number, y: number, r: number, k: number) => { if (!net.data || !netOn || !s.stations || k < DOTS) return false; const m = colored && rail.data ? rail.data.lines.flatMap((l) => l.pts).map((p) => ({ p, d: Math.hypot(p.x - x, p.y - y) })).filter((o) => o.d < r).sort((a, b) => a.d - b.d)[0] : undefined; const q = (m && byName(net.data, m.p.name, m.p.x, m.p.y)) ?? nearest(net.data, x, y, r, (p) => staOpen(p, s.year) && (k >= 22 || !p.tram)); if (!q) return false; d({ t: 'select', sel: { type: 'sta', id: String(q.id) } }); return true; }, [net.data, netOn, s.stations, s.year, d, colored, rail.data]);
   const pickPoint = useCallback((x: number, y: number, r: number, k: number, on?: Element | null) => { const tag = on?.closest<SVGElement>('[data-nr]')?.dataset.nr; if (tag) { d({ t: 'select', sel: { type: 'nr', id: tag } }); return true; } if (pickStation(x, y, r, k)) return true; const q = nrOn && nr.data ? nroadAt(nr.data, x, y, r * 0.8, k, s.year) : undefined; if (!q) return false; d({ t: 'select', sel: { type: 'nr', id: String(q.n) } }); return true; }, [pickStation, nrOn, nr.data, s.year, d]);
   const selOf = (t: SelType) => (s.sel?.type === t ? s.sel.id : undefined); const hideIds = useMemo(() => new Set(showLines && rail.data ? rail.data.lines.map((l) => l.routeId).filter(Boolean) : []), [showLines, rail.data]);
   const drawn = useMemo(() => shown.filter((r) => r.route.id === s.sel?.id || (!hideIds.has(r.route.id) && !(nrOn && /^nr-\d$/.test(r.route.id)))), [shown, hideIds, s.sel, nrOn]);
   const growing = netOn && s.grow > 0 && !!net.data;
+  /* 時代を替えると、前の時代の終わりから、年の順に線が延びる。終わったら、ふだんの線に静かに入れ替える */
+  const [run, setRun] = useState<{ w: Sweep; end: boolean } | null>(null);
+  useLayoutEffect(() => { const w = s.sweep; if (!w || !netOn || calm()) { stopYears(); setRun(null); return; } if (!net.data) return; if (begun.id !== w.id) { begun.id = w.id; begun.at = performance.now(); } const late = performance.now() - begun.at, all = w.ms + TAIL + 250; if (late > all) { setRun(null); return; } setRun({ w, end: false }); runYears(w, begun.at); const a = setTimeout(() => setRun({ w, end: true }), all - late), b = setTimeout(() => setRun(null), all - late + 600); return () => { clearTimeout(a); clearTimeout(b); stopYears(); }; }, [s.sweep, netOn, net.data]);
+  const moving = !!run && !run.end, baseYear = moving ? run.w.from : s.year, on = { rail: s.modes.has('conventional'), shin: s.modes.has('shinkansen'), road: s.modes.has('expressway') };
+  /** 1年ずつ進めるときの国道 */ const step = growing && !run;
   const markWhy = s.era <= 3 ? '' : '古代・江戸・明治で使える';
   const home = hl.length && s.cam === 'hl' ? boxOf(hl.flatMap((id) => routeById.get(id)!.coordinates)) : scaleBoxes[s.scale], f = s.focus;
   const drawer = !!s.sel; const inset = mobile ? { top: hl.length ? (s.era >= 3 ? 236 : 130) : 110, bottom: drawer ? Math.round((innerHeight - 84) * 0.56) : 60 } : { top: s.scale === 'national' && !hl.length ? 14 : 78, right: drawer ? 420 : 0, left: open ? (s.scale === 'national' && !hl.length ? (innerWidth < 1280 && !drawer ? 310 : 130) : 200) : 0, bottom: hl.length ? 60 : 10 };
   return <div className={`stage${showHan ? " show-han" : ""}`}>
-    <AtlasMap label="日本の交通網の地図" routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={s.year} grow={growing} own={old?.own} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.era} onNode={(id) => d({ t: 'select', sel: { type: 'node', id } })} onRoute={(id) => d({ t: 'select', sel: { type: 'route', id } })} onBackground={() => d({ t: 'select', sel: null })}>
-      {colored && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
+    <AtlasMap label="日本の交通網の地図" routes={drawn} nodes={shownNodes} selected={s.sel?.type === 'node' || s.sel?.type === 'route' ? s.sel.id : null} box={f ?? home} home={home} spot={f} follow={f ? { at: [(f[0] + f[2]) / 2, (f[1] + f[3]) / 2], key: s.hop } : undefined} fitKey={`${s.fit}|${s.scale}`} onPoint={pickPoint} onArea={onArea} keep={camera} under={<>{nrOn && nr.data && <NRoadLines data={nr.data} year={step ? s.year - 1 : baseYear} />}{nrOn && nr.data && step && <NRoadGrow key={s.year} data={nr.data} year={s.year} />}{netOn && net.data && <NetLines net={net.data} year={baseYear} grow={growing} own={moving ? undefined : old?.own} hideIn={colored && !moving ? inMetro : undefined} {...on} />}{run && net.data && <NetSweep key={run.w.id} net={net.data} nr={nrOn ? nr.data : null} w={run.w} begun={begun.at} end={run.end} {...on} />}{showHan && han.data && <HanLayer data={han.data} selected={selOf('han')} onPick={pickHan} />}</>} terrain={s.terrain} gsi={s.gsi} inset={inset} drawKey={s.draw} onNode={(id) => d({ t: 'select', sel: { type: 'node', id } })} onRoute={(id) => d({ t: 'select', sel: { type: 'route', id } })} onBackground={() => d({ t: 'select', sel: null })}>
+      {colored && !moving && rail.data && <RailLayer data={rail.data} selected={selOf('line')} onPick={pickLine} />}{old && !moving && <ColorLines data={old} year={s.year} grow={growing} selected={selOf('line')} onPick={pickLine} />}{showHan && han.data && <HanLabels data={han.data} />}
       {!hl.length && (selOf('post') || (s.stations && s.era === 2 && s.modes.has('edo_road'))) && <PostLayer only={!(s.stations && s.era === 2 && s.modes.has('edo_road'))} selected={selOf('post')} onPick={pickPost} />}{growing && net.data && <NetGrow key={s.year} net={net.data} year={s.year} ms={s.grow} hideIn={colored ? inMetro : undefined} rail={s.modes.has('conventional')} shin={s.modes.has('shinkansen')} road={s.modes.has('expressway')} stations={s.stations} />}{netOn && net.data && s.stations && <NetStations net={net.data} year={s.year} grow={growing} hideIn={colored ? inMetro : undefined} selected={selOf('sta')} />}{!hl.length && s.stations && s.era >= 4 && s.modes.has('shinkansen') && <ShinLayer year={s.year} selected={selOf('shin')} onPick={pickShin} />}
-      {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn} selected={selOf('nr')} />}
+      {nr.data && s.era >= 3 && !hl.length && (nrOn || selOf('nr')) && <NRoadMarks data={nr.data} year={s.year} on={nrOn && !moving} selected={selOf('nr')} />}
       {!hl.length && <MarkLayer era={s.era} umaya={s.stations} other={s.marks} selected={selOf('mark')} onPick={pickMark} />}{old && <LineDone data={old} year={s.year} ms={s.grow} />}
     </AtlasMap>
     <EraSlider net={net.data}>{s.era >= 3 && !hl.length && <GrewBox net={net.data} open={grew} onOpen={openGrew} />}</EraSlider>

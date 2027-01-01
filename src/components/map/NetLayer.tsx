@@ -4,6 +4,7 @@ import { growth } from '../../lib/grow';
 import { staOpen, CELL, nearest, reach, type Net, type NetKind, type Sta } from '../../lib/net';
 import { toXY } from '../../lib/geo';
 import { lineOpen, type ColorData, type ColorLine } from '../../lib/lazyData';
+import { useSweepYear } from '../../lib/sweep';
 import { useView, type View } from './AtlasMap';
 import { dark } from './Overlays';
 const cells = (v: View, m = 0.15) => { const a = Math.floor((-m * v.w - v.x) / v.k / CELL), b = Math.floor((-m * v.h - v.y) / v.k / CELL), c = Math.floor(((1 + m) * v.w - v.x) / v.k / CELL), d = Math.floor(((1 + m) * v.h - v.y) / v.k / CELL); const o: string[] = []; for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) o.push(`${i},${j}`); return o; };
@@ -17,8 +18,8 @@ export const NetLines = memo(function NetLines({ net, year, hideIn, own, rail, s
 });
 const fixed = nodes.map((n) => { const [x, y] = toXY(n.coordinates); return { name: n.name, x, y }; });
 /** その年にあった駅。近づくと点、さらに近づくと、重ならない分だけ名前 */
-export function NetStations({ net, year, hideIn, selected, grow }: { net: Net; year: number; hideIn?: Hide; grow: boolean; selected?: string }) {
-  const live = useView(), v = useDeferredValue(live); const on = v.k >= DOTS; const key = on ? cells(v).join('|') : 'all'; const tram = v.k >= 22; const ref = useRef<SVGGElement>(null); const [hov, setHov] = useState<Sta | null>(null);
+export function NetStations({ net, year: last, hideIn, selected, grow }: { net: Net; year: number; hideIn?: Hide; grow: boolean; selected?: string }) {
+  const year = useSweepYear(12) ?? last; const live = useView(), v = useDeferredValue(live); const on = v.k >= DOTS; const key = on ? cells(v).join('|') : 'all'; const tram = v.k >= 22; const ref = useRef<SVGGElement>(null); const [hov, setHov] = useState<Sta | null>(null);
   const list = useMemo(() => (key === 'all' ? net.stations : key.split('|').flatMap((c) => net.staCells.get(c) ?? [])).filter((s) => staOpen(s, year) && (tram || !s.tram) && !hideIn?.(s.x, s.y)), [net, key, year, tram, hideIn]);
   const d = useMemo(() => { const o: Record<string, string> = { a: '', n: '', t: '' }; for (const s of list) if (!(grow && s.from === year)) o[s.tram ? 't' : year - s.from < 5 ? 'n' : 'a'] += `M${s.x.toFixed(3)},${s.y.toFixed(3)}h0`; return o; }, [list, year, grow]);
   /* 名前は、動きが止まってから置く */

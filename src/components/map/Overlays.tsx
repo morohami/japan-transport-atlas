@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { nodes } from '../../data/nodes';
+import { useSweepYear } from '../../lib/sweep';
 import { zoomSteps } from './AtlasMap';
 import { landmarks, type LandmarkKind } from '../../data/landmarks';
 import { posts, shinStations } from '../../data/posts';
@@ -19,8 +20,8 @@ export function useLazy<D>(on: boolean, load: () => Promise<D>): { data: D | nul
 export const PostLayer = memo(function PostLayer({ selected, only, onPick }: { selected?: string; /** 選んだ宿場だけを出す（江戸でない時代） */ only?: boolean; onPick: Pick }) {
   return <g className="posts">{posts.filter((p) => !only || p.id === selected).map((p) => <g key={p.id} transform={T(p.at)} className={`post${p.id === selected ? ' post-on' : ''}`} data-post={p.id} onClick={stop(() => onPick(p.id))}><g className="unscale"><circle className="post-hit" r={9} /><circle className="post-dot" r={3.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;
 });
-export const ShinLayer = memo(function ShinLayer({ year, selected, onPick }: { year: number; selected?: string; onPick: Pick }) {
-  return <g className="posts shins">{shinStations.filter((p) => p.from <= year || p.name === selected).map((p) => <g key={p.name} transform={T(p.at)} className={`post${p.name === selected ? ' post-on' : ''}`} data-shin={p.name} onClick={stop(() => onPick(p.name))}><g className="unscale"><circle className="post-hit" r={9} /><rect className="post-dot" x={-3.2} y={-3.2} width={6.4} height={6.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;
+export const ShinLayer = memo(function ShinLayer({ year: last, selected, onPick }: { year: number; selected?: string; onPick: Pick }) {
+  const year = useSweepYear() ?? last; return <g className="posts shins">{shinStations.filter((p) => p.from <= year || p.name === selected).map((p) => <g key={p.name} transform={T(p.at)} className={`post${p.name === selected ? ' post-on' : ''}`} data-shin={p.name} onClick={stop(() => onPick(p.name))}><g className="unscale"><circle className="post-hit" r={9} /><rect className="post-dot" x={-3.2} y={-3.2} width={6.4} height={6.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;
 });
 const glyph: Record<LandmarkKind, string> = { umaya: '駅', seki: '関', kido: '木', watashi: '渡', hashi: '橋', teisha: '停' };
 export const MarkLayer = memo(function MarkLayer({ era, umaya, other, selected, onPick }: { era: EraId; /** 駅家を出すか */ umaya: boolean; /** 関所・橋などを出すか */ other: boolean; selected?: string; onPick: Pick }) {
