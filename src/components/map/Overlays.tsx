@@ -38,12 +38,12 @@ function levels(pts: readonly Pt[], from: number): (Pt & { lv: number })[] {
   return out;
 }
 /** 私鉄・地下鉄を実際の線形と案内色で描く */
-export const RailLayer = memo(function RailLayer({ data, selected, onPick }: { data: RailData; selected?: string; onPick: Pick }) {
+export const RailLayer = memo(function RailLayer({ data, selected, skip, onPick }: { data: RailData; selected?: string; /** 名前を出さない駅 */ skip?: readonly string[]; onPick: Pick }) {
   const on = data.lines.find((l) => l.id === selected); const names = useMemo(() => (on ? levels(on.pts, 1) : levels(data.stations, 4)), [on, data]);
   const list = [...data.lines].sort((a, b) => Number(a.id === selected) - Number(b.id === selected));
   return <g className={`rail${selected ? ' rail-pick' : ''}`}><path className="rail-jr" d={data.jr} />
     {list.map((l) => <g key={l.id} className={`rl${l.id === selected ? ' rl-on' : ''}${l.color ? '' : ' rl-none'}${dark(l.color ?? '#aaaaaa') ? ' rl-dark' : ''}`} style={{ '--c': l.color ?? '#b9c4c9' } as React.CSSProperties} data-line={l.id}><path className="rl-case" d={l.d} /><path className="rl-line" d={l.d} /><path className="rl-dots" d={l.dots} /><path className="rl-hit" d={l.d} onClick={stop(() => onPick(l.id))}><title>{l.company} {l.name}</title></path></g>)}
-    <g className="rail-names" aria-hidden>{names.map((s, i) => <g key={i} className={`lv lv${s.lv}`} transform={`translate(${s.x},${s.y})`}><g className="unscale"><text x={7} y={4}>{s.name}</text></g></g>)}</g></g>;
+    <g className="rail-names" aria-hidden>{names.filter((s) => !skip?.includes(s.name)).map((s, i) => <g key={i} className={`lv lv${s.lv}`} transform={`translate(${s.x},${s.y})`}><g className="unscale"><text x={7} y={4}>{s.name}</text></g></g>)}</g></g>;
 });
 /** 幕末の領分。色は、隣と見分けるための塗り分け（藩）と、幕領・そのほかの区別だけ */
 export const HanLayer = memo(function HanLayer({ data, selected, onPick }: { data: HanData; selected?: string; onPick: Pick }) {

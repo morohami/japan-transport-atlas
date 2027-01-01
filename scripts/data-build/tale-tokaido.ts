@@ -1,0 +1,13 @@
+// 物語「東京から京都まで」の下の図。江戸の東海道と、1889年の東海道線の、地面の高さ → src/data/tale-tokaido.json
+// 使い方: npx tsx scripts/data-build/tale-tokaido.ts　線は routes.ts、高さは国土地理院の標高タイル
+import fs from 'node:fs'; import { routeById } from '../../src/data/routes';
+const Z = 12, tiles = new Map<string, Promise<number[][]>>();
+const tile = (k: string) => { let t = tiles.get(k); if (!t) { t = fetch(`https://cyberjapandata.gsi.go.jp/xyz/dem/${Z}/${k}.txt`).then(async (r) => (r.ok ? (await r.text()).trim().split('\n').map((l) => l.split(',').map((v) => (v === 'e' ? 0 : +v))) : [])); tiles.set(k, t); } return t; };
+const ground = async (lo: number, la: number) => { const m = 2 ** Z, x = ((lo + 180) / 360) * m, r = (la * Math.PI) / 180, y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * m, t = await tile(`${Math.floor(x)}/${Math.floor(y)}`); return t[Math.floor((y % 1) * 256)]?.[Math.floor((x % 1) * 256)] ?? 0; };
+const out: Record<string, number[]> = {};
+for (const id of ['edo-tokaido', 'rl-tokaido']) { let p = routeById.get(id)!.coordinates.map((q) => [q[0], q[1]]); if (p[0][0] < p.at(-1)![0]) p.reverse(); const cut = p.findIndex((q) => q[0] < 135.76); if (cut > 0) p = p.slice(0, cut + 1);
+  const at: number[][] = []; let km = 0, next = 0; for (let i = 1; i < p.length; i++) { const d = Math.hypot((p[i][0] - p[i - 1][0]) * 91, (p[i][1] - p[i - 1][1]) * 111); while (next <= km + d) { const u = (next - km) / (d || 1); at.push([p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u]); next += 0.5; } km += d; }
+  /* 線路は谷の底や山すそを通る。道すじの線の粗さで山の上を拾わないよう、まわり700mでいちばん低い所をとる */ const low = async (q: number[]) => Math.min(...(await Promise.all([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]].map(([a, b]) => ground(q[0] + a * 0.0077, q[1] + b * 0.0063)))));
+  const h = await Promise.all(at.map((q) => (id === 'rl-tokaido' ? low(q) : ground(q[0], q[1])))), sm = h.map((_, i) => [...h.slice(Math.max(0, i - 2), i + 3)].sort((a, b) => a - b)[Math.min(2, Math.floor(h.slice(Math.max(0, i - 2), i + 3).length / 2))]);
+  const o: number[] = []; for (let i = 0; i < at.length; i += 2) o.push(+at[i][0].toFixed(3), Math.min(id === 'rl-tokaido' ? 457 /* 御殿場駅。線路のいちばん高い所 */ : 9999, Math.round(Math.max(sm[i], sm[i + 1] ?? 0)))); out[id] = o; const top = o.reduce((m, v, i) => (i % 2 && v > o[m] ? i : m), 1); let back = 0; for (let i = 2; i < o.length; i += 2) if (o[i] > o[i - 2]) back++; console.log(id, km.toFixed(0) + 'km', o.length / 2, '最高', o[top], '経度', o[top - 1], '戻り', back, '端', o[0], o.at(-2)); }
+fs.writeFileSync('src/data/tale-tokaido.json', JSON.stringify(out)); console.log(tiles.size + '枚', fs.statSync('src/data/tale-tokaido.json').size);

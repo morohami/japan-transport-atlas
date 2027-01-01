@@ -1316,3 +1316,43 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-138d` | 国会会議録 第16回国会 衆議院 建設委員会 第4号（田中角榮の提案理由の説明） | 国立国会図書館 | https://kokkai.ndl.go.jp/txt/101604149X00419530623/2 | 1953年6月23日 |
 | `SRC-138e` | 国会会議録 第70回国会 参議院 予算委員会 第3号（田中角榮の生まれについての答弁） | 国立国会図書館 | https://kokkai.ndl.go.jp/txt/107015261X00319721110/74 | 1972年11月10日 |
 | `SRC-138f` | 田中角栄総裁時代 | 自由民主党 | https://www.jimin.jp/aboutus/history/6.html | — |
+| `SRC-139` | 丹那隧道工事誌（東口・西口の進行表ほか） | 鉄道省熱海建設事務所（国立国会図書館デジタルコレクション） | https://dl.ndl.go.jp/pid/1877593 | 1936年 |
+| `SRC-139b` | 丹那トンネルの話 | 鉄道省熱海建設事務所（国立国会図書館デジタルコレクション） | https://dl.ndl.go.jp/pid/1224889 | 1933年12月 |
+| `SRC-139c` | 北伊豆地震による丹那トンネル内地震断層出現状況記録（櫻井孝） | 応用地質 39巻6号（日本応用地質学会） | https://www.jstage.jst.go.jp/article/jjseg1960/39/6/39_6_540/_pdf | 1999年 |
+| `SRC-139d` | 他の工事での水枯れの事例 | 静岡県 | https://www.pref.shizuoka.jp/kurashikankyo/kankyo/1040554/1002001/1007416.html | — |
+| `SRC-139e` | 140年の歴史 | 丹那牛乳（函南東部農業協同組合） | https://tannamilk.or.jp/history/ | — |
+| `SRC-139f` | 箱根旧街道 | 静岡県三島市 | https://www.city.mishima.shizuoka.jp/page/2120.html | — |
+| `SRC-139g` | 箱根に宿場が置かれたのはなぜ？ | 国土交通省 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index2/a0219.htm | — |
+| `SRC-139h` | 箱根関所書庫：人見女の調べ | 箱根関所（箱根町教育委員会） | https://www.hakonesekisyo.jp/db/hs_disp_fr.html?hdid=data_01_02_05 | — |
+| `SRC-139i` | 箱根関所書庫：象の箱根越え | 箱根関所（箱根町教育委員会） | https://www.hakonesekisyo.jp/db/hs_disp_fr.html?hdid=data_03_02_03 | — |
+| `SRC-139j` | 足柄峠 | 箱根ジオパーク推進協議会 | https://www.hakone-geopark.jp/area-guide/minamiashigara/ashigaratouge.html | — |
+| `SRC-139k` | 旅人はどのように箱根山を越えたのですか？ | 国土交通省 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index4/answer4.htm | — |
+| `SRC-139m` | 鉄道のまち山北とD52 | 神奈川県 | https://www.pref.kanagawa.jp/docs/m2g/cnt/f533448/ekimemo-d52.html | — |
+| `SRC-139n` | 山北駅と鮎寿し | 乗りものニュース | https://trafficnews.jp/post/81015/2 | — |
+| `SRC-139o` | 国鉄新幹線新丹那トンネルの地質（久野久） | 応用地質 5巻1号（日本応用地質学会） | https://www.jstage.jst.go.jp/article/jjseg1960/5/1/5_1_31/_article/-char/ja | 1964年 |
+| `SRC-139p` | 新幹線が拓いた半世紀（展示資料解説） | 神奈川県立公文書館 | https://archives.pref.kanagawa.jp/exhibition/2024/09/11/2013_sinkansen_pamphlet1.pdf | 2013年 |
+| `SRC-139q` | 函南町の「新幹線」という地名 | 東京新聞 | https://www.tokyo-np.co.jp/article/357082 | — |
+| `SRC-139r` | 東名高速道路 全線開通40周年 | NEXCO中日本 | https://www.c-nexco.co.jp/corporate/pressroom/news_old/?id=1412 | 2009年5月15日 |
+| `SRC-139s` | 新東名高速道路 新秦野〜新御殿場の工事の状況（説明資料） | NEXCO中日本 | https://www.c-nexco.co.jp/images/corporate/pressroom/news_release/others/explanatory_material_20261020.pdf | 2026年10月 |
+| `SRC-139t` | 享保14年に広島を通行した象の資料 | 広島県立文書館 | https://www.pref.hiroshima.lg.jp/site/monjokan/sub12-6.html | — |
+| `SRC-139u` | 御殿場線に残る「東海道本線」の歴史 | 乗りものニュース | https://trafficnews.jp/post/82006 | — |
+| `SRC-139v` | 御殿場線が東海道本線だったころ | GetNavi web（ワン・パブリッシング） | https://getnavi.jp/vehicles/346702/ | — |
+| `SRC-140` | 鉄道用地温故知新 その3（川西徹） | 国土交通政策研究所 | https://www.mlit.go.jp/pri/results/gaiyou/pdf/170530.pdf | — |
+| `SRC-140b` | 関東大震災を乗り越えた「北の玄関口」上野駅（辻聡） | 現代ビジネス（講談社） | https://gendai.media/articles/-/145794 | — |
+| `SRC-140c` | 歴史を訪ねて 目黒の鉄道1 | 東京都目黒区 | https://www.city.meguro.tokyo.jp/shougaigakushuu/bunkasports/rekishibunkazai/tetsudo1.html | — |
+| `SRC-140d` | 池袋駅、3つの「急カーブ」が生んだ巨大繁華街（土屋武之） | 東洋経済オンライン | https://toyokeizai.net/articles/-/645831 | — |
+| `SRC-140e` | 本の万華鏡 第32回 第3章 | 国立国会図書館 | https://www.ndl.go.jp/kaleido/entry/32/4.html | — |
+| `SRC-140f` | 区内の鉄道に乗ってみる一冊 | 渋谷区立図書館 | https://www.lib.city.shibuya.tokyo.jp/shibuya/shibuya-more/railroad/ | — |
+| `SRC-140g` | 新宿（橋口敏男） | nippon.com | https://www.nippon.com/ja/japan-topics/g00800/ | — |
+| `SRC-140h` | 丘の上の家（田山花袋） | 青空文庫 | https://www.aozora.gr.jp/cards/000214/files/58938_65500.html | — |
+| `SRC-140i` | 「山手線『丸くなって』100周年」 | 乗りものニュース | https://trafficnews.jp/post/565719 | — |
+| `SRC-140j` | 今日は何の日？ 山手線が回り出す | 乗りものニュース | https://trafficnews.jp/post/45104 | — |
+| `SRC-140k` | 関東私鉄はなぜ「山手線止まり」なのか | 乗りものニュース | https://trafficnews.jp/post/136375 | — |
+| `SRC-140m` | 路線価でひもとく街の歴史 第53回 豊島区 | 財務省 | https://www.mof.go.jp/public_relations/finance/202407/202407m.html | 2024年7月 |
+| `SRC-140n` | 京成電鉄の路線の歩み（京成ミュージアム） | 京成電鉄 | https://www.keisei.co.jp/keisei/keisei_museum/line/ | — |
+| `SRC-140o` | 「2つの新宿駅」 | 乗りものニュース（エキサイト配信） | https://www.excite.co.jp/news/article/Trafficnews_546232/ | — |
+| `SRC-140p` | 江戸の朱引・墨引（東京都公文書館だより） | 東京都公文書館 | https://www.soumu.metro.tokyo.lg.jp/01soumu/archives/0606dayori06.pdf | — |
+| `SRC-140q` | 山手線の駅の乗車人員（2024年度、JR東日本の発表のまとめ） | ニッポン旅マガジン | https://tabi-mag.jp/yamanote2025rank/ | — |
+| `SRC-140r` | 首都高速道路の歴史 | 首都高速道路株式会社 | https://www.shutoko.jp/ss/sustainability/vision/history/ | — |
+| `SRC-141` | 新幹線の時刻表 東京→京都（のぞみ） | 駅探 | https://ekitan.com/timetable/shinkansen/section/601/sf-2590/st-5198/nozomi | — |
+| `SRC-141b` | 京都に空港はある？近い3空港を徹底比較 | 関西エアポート | https://www.kansai-airport.or.jp/explorekansai/kyoto/21816 | — |

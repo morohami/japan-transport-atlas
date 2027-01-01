@@ -10,6 +10,7 @@ import type { Go } from './links';
 import { eraEnd, eraOfYear, YEAR0, YEAR1, YEARX } from './net';
 import { sweepMs, type Sweep } from './sweep';
 import { storyById, type Beat, type Do } from '../data/stories';
+import { tales, type TaleId } from '../data/tale';
 export type Tab = 'index' | 'map' | 'cor' | 'terr' | 'sta' | 'speed' | 'tree' | 'chron' | 'src';
 /** それぞれの画面で、いま開いている項目 */
 export interface Picks { cor: string; terr: string; trip: string; pair: string }
@@ -17,14 +18,14 @@ export interface Picks { cor: string; terr: string; trip: string; pair: string }
 export type SelType = 'node' | 'route' | 'mark' | 'post' | 'shin' | 'line' | 'han' | 'sta' | 'nr';
 export type Selection = { type: SelType; id: string } | null;
 export type LayerKey = 'terrain' | 'gsi' | 'stations' | 'marks' | 'lines' | 'han';
-export interface State { tab: Tab; era: EraId; /** 明治からあとの、地図に出す年 */ year: number; grow: number; /** 時代を替えたとき、年の順に延ばす範囲 */ sweep: Sweep | null; /** 増えると、街道や航路の線を引き直す */ draw: number; /** 前に見ていた時代 */ era0: number; scale: ScaleId; modes: ReadonlySet<TransportMode>; terrain: boolean; gsi: boolean; stations: boolean; marks: boolean; lines: boolean; han: boolean; /** 一点へ飛んだときの表示範囲 */ focus: Box | null; sel: Selection; /** 選んだ道筋。解除するか、別の道筋を選ぶまで、時代や範囲を変えても残る */ highlight: readonly string[]; highlightLabel: string; /** 「表示範囲を戻す」で戻る先 */ cam: 'scale' | 'hl'; /** 増えると、範囲に合わせて寄る */ fit: number; /** 増えると、倍率は変えずに、選んだ所が見える位置へずらす */ hop: number; treeSel: string | null; pick: Picks; dictSource: string | null; /** 読んでいる物語。id が 0 のときは、3本から選ぶところ */ story: Reading | null }
+export interface State { tab: Tab; /** 一か所の地図で読む話の、いま読んでいる所。読んでいなければ null */ tale: number | null; /** どの話か */ taleId: TaleId; era: EraId; /** 明治からあとの、地図に出す年 */ year: number; grow: number; /** 時代を替えたとき、年の順に延ばす範囲 */ sweep: Sweep | null; /** 増えると、街道や航路の線を引き直す */ draw: number; /** 前に見ていた時代 */ era0: number; scale: ScaleId; modes: ReadonlySet<TransportMode>; terrain: boolean; gsi: boolean; stations: boolean; marks: boolean; lines: boolean; han: boolean; /** 一点へ飛んだときの表示範囲 */ focus: Box | null; sel: Selection; /** 選んだ道筋。解除するか、別の道筋を選ぶまで、時代や範囲を変えても残る */ highlight: readonly string[]; highlightLabel: string; /** 「表示範囲を戻す」で戻る先 */ cam: 'scale' | 'hl'; /** 増えると、範囲に合わせて寄る */ fit: number; /** 増えると、倍率は変えずに、選んだ所が見える位置へずらす */ hop: number; treeSel: string | null; pick: Picks; dictSource: string | null; /** 読んでいる物語。id が 0 のときは、3本から選ぶところ */ story: Reading | null }
 export interface Reading { id: number; step: number; /** この場面で、いくつめの一手を待っているか */ at: number; /** この場面の一手を、ぜんぶ済ませたか */ done: boolean }
 type Action =
   | { t: 'tab'; tab: Tab } | { t: 'pick'; key: keyof Picks; id: string; tab?: Tab } | { t: 'era'; era: EraId } | { t: 'year'; year: number; /** 0でなければ、その年の線をこの時間で延ばす */ ms?: number } | { t: 'scale'; scale: ScaleId } | { t: 'mode'; mode: TransportMode } | { t: 'modesAll'; on: boolean } | { t: 'did'; /** 画面の中で済ませた一手。物語だけが使う */ id: string }
   | { t: 'toggle'; key: LayerKey } | { t: 'select'; sel: Selection } | { t: 'clearHighlight' } | { t: 'tree'; id: string | null }
-  | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpSta'; id: string; at: readonly [number, number]; year: number; shin?: boolean } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] } | { t: 'story'; id: number | null; step?: number } | { t: 'act' } | { t: 'film' };
+  | { t: 'jump'; routeIds: readonly string[]; label: string; era?: EraId } | { t: 'jumpNode'; id: string } | { t: 'jumpMark'; id: string } | { t: 'jumpPost'; id: string } | { t: 'jumpSta'; id: string; at: readonly [number, number]; year: number; shin?: boolean } | { t: 'jumpNr'; id: string; y: number; box: Box } | { t: 'zoomTo'; sel: Selection; box: Box } | { t: 'show'; era: EraId; scale: ScaleId; on: LayerKey } | { t: 'source'; id: string | null } | { t: 'go'; go: Go } | { t: 'place'; at: readonly [number, number] } | { t: 'story'; id: number | null; step?: number } | { t: 'act' } | { t: 'film' } | { t: 'tale'; /** 読んでいる所。null で終わり */ step: number | null; id?: TaleId };
 const all = () => new Set(modes.map((m) => m.id));
-const init: State = { tab: 'map', era: 1, year: 1945, grow: 0, sweep: null, draw: 0, era0: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null, story: null };
+const init: State = { tab: 'map', tale: null, taleId: 'tokaido', era: 1, year: 1945, grow: 0, sweep: null, draw: 0, era0: 0, scale: 'national', modes: all(), terrain: true, gsi: false, stations: true, marks: true, lines: true, han: false, focus: null, sel: null, highlight: [], highlightLabel: '', cam: 'scale', fit: 0, hop: 0, treeSel: null, pick: { cor: 'tokaido', terr: 'tone', trip: 'tokaido', pair: 'walk|shin2020' }, dictSource: null, story: null };
 /** 待っている一手 */
 export const actOf = (r: Reading | null): Do | undefined => (r && !r.done ? beatOf(r)?.do[r.at] : undefined);
 /** いま読んでいる場面 */
@@ -36,20 +37,25 @@ const met = (x: Do, s: State, a: Action): boolean => { switch (x.k) { case 'era'
 const settle = (s: State, a: Action): State => { const r = s.story, b = beatOf(r), x = actOf(r); if (!b || !r || !x || a.t === 'story' || !met(x, s, a)) return s; const at = r.at + 1, done = at >= b.do.length; return { ...s, story: { ...r, at: done ? r.at : at, done }, ...(done && b.zoom ? { focus: b.zoom, fit: s.fit + 1 } : {}) }; };
 /** 地図を見ているあいだは倍率を変えない。ほかの画面から来たときだけ、その場所へ寄る */
 const near = (s: State, scale: ScaleId) => (s.tab === 'map' ? { hop: s.hop + 1 } : { scale, fit: s.fit + 1 });
+/** その段に入ったときの、道とレイヤー */
+const viewOf = (s: State, n: number): Partial<State> => { const x = tales[s.taleId].steps[n], has = (k: LayerKey) => !!x.show?.includes(k as never); return { ...(x.on ? { modes: new Set(x.on) } : {}), ...(x.show ? { stations: has('stations'), marks: has('marks'), lines: has('lines'), gsi: has('gsi'), terrain: has('terrain'), han: has('han') } : {}) }; };
 let sweeps = 0;
 function reducer(s: State, a: Action): State {
   switch (a.t) {
     case 'tab': return { ...s, tab: a.tab };
     case 'pick': return { ...s, tab: a.tab ?? s.tab, pick: { ...s.pick, [a.key]: a.id } };
     /* 時代や年を動かしても、開いている説明は閉じない */
-    case 'year': return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId };
-    case 'era': { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: a.era === 7 ? 5200 : sweepMs(to - from) } : null, focus: a.era === s.era || s.story ? s.focus : null, }; }
+    case 'year': if (s.tale !== null) { /* はじめの段は「いま」から始まる話もあるので、数えない */ const st = tales[s.taleId].steps, n = st.findLastIndex((x, i) => i > 0 && x.year !== undefined && x.year <= a.year); return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId, sel: null, ...(n !== s.tale && n > 0 ? viewOf(s, n) : {}), tale: n < 0 ? st.findIndex((x, i) => i > 0 && x.year !== undefined) : n }; }
+      return { ...s, year: a.year, grow: a.ms ?? 0, sweep: !a.ms && a.year > s.year + 1 ? { id: ++sweeps, from: s.year, to: a.year, ms: 500 } : null, era: eraOfYear(a.year) as EraId };
+    case 'era': if (s.tale !== null) { /* 話のない時代は、進むときは次の段、戻るときは前の段へ */ const st = tales[s.taleId].steps.map((x, i) => ({ e: x.era, i })).filter((x) => x.i > 0 || tales[s.taleId].steps[0].era <= tales[s.taleId].steps[1].era), near = a.era < s.era ? (st.filter((x) => x.e <= a.era).at(-1) ?? st[0]).e : st.find((x) => x.e >= a.era)?.e, n = st.find((x) => x.e === near)?.i; return reducer(s, { t: 'tale', step: n ?? st.at(-1)!.i }); }
+    // eslint-disable-next-line no-fallthrough
+    { const to = eraEnd[a.era], from = s.era < 3 ? YEAR0 - 1 : Math.min(s.year, eraEnd[a.era - 1] ?? YEAR0 - 1); return { ...s, era: a.era, era0: s.era, draw: s.draw + 1, year: to ?? s.year, grow: 0, sweep: to ? { id: ++sweeps, from, to, ms: a.era === 7 ? 5200 : sweepMs(to - from) } : null, focus: a.era === s.era || s.story ? s.focus : null, }; }
     case 'scale': return { ...s, scale: a.scale, cam: 'scale', focus: null, fit: s.fit + 1 };
     case 'mode': { const m = new Set(s.modes); if (m.has(a.mode)) m.delete(a.mode); else m.add(a.mode); return { ...s, modes: m }; }
     case 'did': return s;
     case 'modesAll': return { ...s, modes: a.on ? all() : new Set() };
     case 'toggle': return { ...s, [a.key]: !s[a.key] };
-    case 'select': return { ...s, sel: a.sel, focus: null };
+    case 'select': return { ...s, sel: a.sel, focus: s.tale === null ? null : s.focus };
     case 'zoomTo': return { ...s, sel: a.sel, focus: a.box, ...(a.sel?.type === 'line' || a.sel?.type === 'nr' ? { fit: s.fit + 1 } : near(s, s.scale)) };
     case 'clearHighlight': return { ...s, draw: s.draw + 1, era0: s.era, sweep: null, highlight: [], highlightLabel: '' };
     case 'tree': return { ...s, treeSel: a.id };
@@ -78,6 +84,11 @@ function reducer(s: State, a: Action): State {
     /* 押す所が見つからない人のために、待っている一手を代わりに打つ */
     case 'act': { const x = actOf(s.story); if (!x) return s; switch (x.k) { case 'era': return reducer(s, { t: 'era', era: x.era }); case 'year': return reducer(s, { t: 'year', year: x.year }); case 'scale': return { ...reducer(s, { t: 'scale', scale: x.scale }) }; case 'mode': return { ...s, modes: new Set(s.modes).add(x.mode) }; case 'only': return { ...s, modes: new Set([x.mode]) }; case 'layer': return { ...s, [x.layer]: true }; case 'tab': return { ...s, tab: x.tab }; case 'tree': return { ...s, treeSel: x.id }; case 'did': case 'plan': return s; default: return reducer(s, { t: 'select', sel: { type: x.k, id: x.id } }); } }
     // eslint-disable-next-line no-fallthrough
+    /* 話の続くあいだ、地図の範囲は動かさない */
+    case 'tale': { /* 終わっても、地図はそのまま。横の文と下の図だけが消える */ if (a.step === null) return { ...s, tale: null };
+      const id = a.id ?? s.taleId, def = tales[id], x = def.steps[a.step], first = s.tale === null || id !== s.taleId, to = x.year ?? s.year, from = s.era < 3 ? YEAR0 - 1 : s.year, turn = x.era !== s.era, /* 年ごとに延びる線が、着いたときに出ている場面か */ grows = (x.on ?? def.modes).some((m) => m === 'conventional' || m === 'shinkansen' || m === 'expressway' || m === 'national_road');
+      return { ...s, tab: 'map', story: null, tale: a.step, taleId: id, era: x.era, era0: turn ? s.era : s.era0, year: to, grow: 0, /* 先へ進むときは、ふだんの地図と同じに、年の順に線が延びる。話を開いたときと、線のない場面では、年だけが走らないよう、すぐにその年にする */ sweep: !first && grows && x.year && to > from ? { id: ++sweeps, from, to, ms: Math.min(1800, 500 + (to - from) * 40) } : null, draw: turn ? s.draw + 1 : s.draw, sel: null, highlight: [], highlightLabel: '', focus: x.box ?? def.box, ...(!first && (x.box ?? def.box) !== s.focus ? { fit: s.fit + 1 } : {}),
+        ...(first ? { modes: new Set(def.modes), stations: true, marks: true, lines: false, terrain: true, han: false, gsi: false, cam: 'scale', scale: 'national', fit: s.fit + 1 } : {}), ...(first || a.step !== s.tale ? viewOf({ ...s, taleId: id }, a.step) : {}) }; }
     case 'film': {
       const hasNet = (['conventional', 'shinkansen', 'expressway', 'national_road'] as const).some((m) => s.modes.has(m));
       return { ...s, tab: 'map', story: null, era: 7, era0: 2, year: YEARX, grow: 0, sweep: { id: ++sweeps, from: YEAR0 - 1, to: YEARX, ms: 22000, film: true }, draw: s.draw + 1, scale: 'national', cam: 'scale', focus: null, fit: s.fit + 1, sel: null, highlight: [], highlightLabel: '', modes: hasNet ? s.modes : all() };
@@ -86,7 +97,7 @@ function reducer(s: State, a: Action): State {
   }
 }
 /** いま見ている所。変わったら、戻る先として前の画面を覚える */
-const where = (s: State) => s.tab + '|' + (s.tab === 'map' ? (s.story && (!s.sel || isTarget(beatOf(s.story), s.sel)) ? `story${s.story.id}.${s.story.step}` : s.sel ? s.sel.type + s.sel.id : s.highlightLabel) : s.tab === 'tree' ? s.treeSel ?? '' : s.tab === 'cor' ? s.pick.cor : s.tab === 'terr' ? s.pick.terr : s.tab === 'sta' ? s.pick.trip : s.tab === 'speed' ? s.pick.pair : '');
+const where = (s: State) => s.tab + '|' + (s.tab === 'map' ? (s.tale !== null ? 'tale' : s.story && (!s.sel || isTarget(beatOf(s.story), s.sel)) ? `story${s.story.id}.${s.story.step}` : s.sel ? s.sel.type + s.sel.id : s.highlightLabel) : s.tab === 'tree' ? s.treeSel ?? '' : s.tab === 'cor' ? s.pick.cor : s.tab === 'terr' ? s.pick.terr : s.tab === 'sta' ? s.pick.trip : s.tab === 'speed' ? s.pick.pair : '');
 const tabName: Record<Tab, string> = { index: '目次', map: '地図', cor: '道筋', terr: '地形', sta: '宿場', speed: '速さ', tree: '技術と制度', chron: '年表', src: '出典' };
 interface Past { s: State; name: string; scroll: [string, number][] }
 const box = '.drawer-body,.tree-detail,.case-card,.page,.dict,.ix,.jn,.lab-body';

@@ -4464,6 +4464,294 @@ const raw = [
   "publisher": "自由民主党",
   "url": "https://www.jimin.jp/aboutus/history/6.html",
   "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139",
+  "title": "丹那隧道工事誌（東口・西口の進行表ほか）",
+  "publisher": "鉄道省熱海建設事務所（国立国会図書館デジタルコレクション）",
+  "url": "https://dl.ndl.go.jp/pid/1877593",
+  "publishedOrUpdated": "1936年",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139b",
+  "title": "丹那トンネルの話",
+  "publisher": "鉄道省熱海建設事務所（国立国会図書館デジタルコレクション）",
+  "url": "https://dl.ndl.go.jp/pid/1224889",
+  "publishedOrUpdated": "1933年12月",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139c",
+  "title": "北伊豆地震による丹那トンネル内地震断層出現状況記録（櫻井孝）",
+  "publisher": "応用地質 39巻6号（日本応用地質学会）",
+  "url": "https://www.jstage.jst.go.jp/article/jjseg1960/39/6/39_6_540/_pdf",
+  "publishedOrUpdated": "1999年",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139d",
+  "title": "他の工事での水枯れの事例",
+  "publisher": "静岡県",
+  "url": "https://www.pref.shizuoka.jp/kurashikankyo/kankyo/1040554/1002001/1007416.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139e",
+  "title": "140年の歴史",
+  "publisher": "丹那牛乳（函南東部農業協同組合）",
+  "url": "https://tannamilk.or.jp/history/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139f",
+  "title": "箱根旧街道",
+  "publisher": "静岡県三島市",
+  "url": "https://www.city.mishima.shizuoka.jp/page/2120.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139g",
+  "title": "箱根に宿場が置かれたのはなぜ？",
+  "publisher": "国土交通省 横浜国道事務所",
+  "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index2/a0219.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139h",
+  "title": "箱根関所書庫：人見女の調べ",
+  "publisher": "箱根関所（箱根町教育委員会）",
+  "url": "https://www.hakonesekisyo.jp/db/hs_disp_fr.html?hdid=data_01_02_05",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139i",
+  "title": "箱根関所書庫：象の箱根越え",
+  "publisher": "箱根関所（箱根町教育委員会）",
+  "url": "https://www.hakonesekisyo.jp/db/hs_disp_fr.html?hdid=data_03_02_03",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139j",
+  "title": "足柄峠",
+  "publisher": "箱根ジオパーク推進協議会",
+  "url": "https://www.hakone-geopark.jp/area-guide/minamiashigara/ashigaratouge.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139k",
+  "title": "旅人はどのように箱根山を越えたのですか？",
+  "publisher": "国土交通省 横浜国道事務所",
+  "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index4/answer4.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139m",
+  "title": "鉄道のまち山北とD52",
+  "publisher": "神奈川県",
+  "url": "https://www.pref.kanagawa.jp/docs/m2g/cnt/f533448/ekimemo-d52.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139n",
+  "title": "山北駅と鮎寿し",
+  "publisher": "乗りものニュース",
+  "url": "https://trafficnews.jp/post/81015/2",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139o",
+  "title": "国鉄新幹線新丹那トンネルの地質（久野久）",
+  "publisher": "応用地質 5巻1号（日本応用地質学会）",
+  "url": "https://www.jstage.jst.go.jp/article/jjseg1960/5/1/5_1_31/_article/-char/ja",
+  "publishedOrUpdated": "1964年",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139p",
+  "title": "新幹線が拓いた半世紀（展示資料解説）",
+  "publisher": "神奈川県立公文書館",
+  "url": "https://archives.pref.kanagawa.jp/exhibition/2024/09/11/2013_sinkansen_pamphlet1.pdf",
+  "publishedOrUpdated": "2013年",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139q",
+  "title": "函南町の「新幹線」という地名",
+  "publisher": "東京新聞",
+  "url": "https://www.tokyo-np.co.jp/article/357082",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139r",
+  "title": "東名高速道路 全線開通40周年",
+  "publisher": "NEXCO中日本",
+  "url": "https://www.c-nexco.co.jp/corporate/pressroom/news_old/?id=1412",
+  "publishedOrUpdated": "2009年5月15日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139s",
+  "title": "新東名高速道路 新秦野〜新御殿場の工事の状況（説明資料）",
+  "publisher": "NEXCO中日本",
+  "url": "https://www.c-nexco.co.jp/images/corporate/pressroom/news_release/others/explanatory_material_20261020.pdf",
+  "publishedOrUpdated": "2026年10月",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139t",
+  "title": "享保14年に広島を通行した象の資料",
+  "publisher": "広島県立文書館",
+  "url": "https://www.pref.hiroshima.lg.jp/site/monjokan/sub12-6.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139u",
+  "title": "御殿場線に残る「東海道本線」の歴史",
+  "publisher": "乗りものニュース",
+  "url": "https://trafficnews.jp/post/82006",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-139v",
+  "title": "御殿場線が東海道本線だったころ",
+  "publisher": "GetNavi web（ワン・パブリッシング）",
+  "url": "https://getnavi.jp/vehicles/346702/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140",
+  "title": "鉄道用地温故知新 その3（川西徹）",
+  "publisher": "国土交通政策研究所",
+  "url": "https://www.mlit.go.jp/pri/results/gaiyou/pdf/170530.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140b",
+  "title": "関東大震災を乗り越えた「北の玄関口」上野駅（辻聡）",
+  "publisher": "現代ビジネス（講談社）",
+  "url": "https://gendai.media/articles/-/145794",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140c",
+  "title": "歴史を訪ねて 目黒の鉄道1",
+  "publisher": "東京都目黒区",
+  "url": "https://www.city.meguro.tokyo.jp/shougaigakushuu/bunkasports/rekishibunkazai/tetsudo1.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140d",
+  "title": "池袋駅、3つの「急カーブ」が生んだ巨大繁華街（土屋武之）",
+  "publisher": "東洋経済オンライン",
+  "url": "https://toyokeizai.net/articles/-/645831",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140e",
+  "title": "本の万華鏡 第32回 第3章",
+  "publisher": "国立国会図書館",
+  "url": "https://www.ndl.go.jp/kaleido/entry/32/4.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140f",
+  "title": "区内の鉄道に乗ってみる一冊",
+  "publisher": "渋谷区立図書館",
+  "url": "https://www.lib.city.shibuya.tokyo.jp/shibuya/shibuya-more/railroad/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140g",
+  "title": "新宿（橋口敏男）",
+  "publisher": "nippon.com",
+  "url": "https://www.nippon.com/ja/japan-topics/g00800/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140h",
+  "title": "丘の上の家（田山花袋）",
+  "publisher": "青空文庫",
+  "url": "https://www.aozora.gr.jp/cards/000214/files/58938_65500.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140i",
+  "title": "「山手線『丸くなって』100周年」",
+  "publisher": "乗りものニュース",
+  "url": "https://trafficnews.jp/post/565719",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140j",
+  "title": "今日は何の日？ 山手線が回り出す",
+  "publisher": "乗りものニュース",
+  "url": "https://trafficnews.jp/post/45104",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140k",
+  "title": "関東私鉄はなぜ「山手線止まり」なのか",
+  "publisher": "乗りものニュース",
+  "url": "https://trafficnews.jp/post/136375",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140m",
+  "title": "路線価でひもとく街の歴史 第53回 豊島区",
+  "publisher": "財務省",
+  "url": "https://www.mof.go.jp/public_relations/finance/202407/202407m.html",
+  "publishedOrUpdated": "2024年7月",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140n",
+  "title": "京成電鉄の路線の歩み（京成ミュージアム）",
+  "publisher": "京成電鉄",
+  "url": "https://www.keisei.co.jp/keisei/keisei_museum/line/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140o",
+  "title": "「2つの新宿駅」",
+  "publisher": "乗りものニュース（エキサイト配信）",
+  "url": "https://www.excite.co.jp/news/article/Trafficnews_546232/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140p",
+  "title": "江戸の朱引・墨引（東京都公文書館だより）",
+  "publisher": "東京都公文書館",
+  "url": "https://www.soumu.metro.tokyo.lg.jp/01soumu/archives/0606dayori06.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140q",
+  "title": "山手線の駅の乗車人員（2024年度、JR東日本の発表のまとめ）",
+  "publisher": "ニッポン旅マガジン",
+  "url": "https://tabi-mag.jp/yamanote2025rank/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-140r",
+  "title": "首都高速道路の歴史",
+  "publisher": "首都高速道路株式会社",
+  "url": "https://www.shutoko.jp/ss/sustainability/vision/history/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-141",
+  "title": "新幹線の時刻表 東京→京都（のぞみ）",
+  "publisher": "駅探",
+  "url": "https://ekitan.com/timetable/shinkansen/section/601/sf-2590/st-5198/nozomi",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-141b",
+  "title": "京都に空港はある？近い3空港を徹底比較",
+  "publisher": "関西エアポート",
+  "url": "https://www.kansai-airport.or.jp/explorekansai/kyoto/21816",
+  "verifiedDate": "2026-12-28"
  }
 ] as const;
 export type SourceId = (typeof raw)[number]['id'];
