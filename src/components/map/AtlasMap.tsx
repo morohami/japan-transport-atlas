@@ -153,7 +153,9 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   const clipW = size.current.w ? Math.max(0, ((1 - split) * size.current.w) / view.k + 4000) : 0;
   const clipH = size.current.h ? size.current.h / view.k + 8000 : 10000;
   const topI = inset?.top ?? 0, botI = inset?.bottom ?? 0;
-  const knobY = size.current.h ? Math.round(topI + Math.min(72, Math.max(32, (size.current.h - topI - botI) * 0.18))) : undefined;
+  const minY = Math.max(topI + 32, size.current.w >= 768 ? 220 : 120);
+  const maxY = Math.max(minY, size.current.h - botI - 32);
+  const knobY = size.current.h ? Math.round(Math.min(maxY, Math.max(minY, topI + (size.current.h - topI - botI) * 0.28))) : undefined;
   const dragFrom = (clientX: number) => {
     const r = wrap.current?.getBoundingClientRect(); if (!r || !r.width) return;
     setSwipe((clientX - r.left) / r.width);
