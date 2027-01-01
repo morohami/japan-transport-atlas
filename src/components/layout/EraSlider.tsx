@@ -13,7 +13,7 @@ const warmEra = (id: number) => {
 export function EraSlider({ net, hint, children }: { net: Net | null; /** はじめて見る人に、物語の入口を出す */ hint?: boolean; children?: ReactNode }) {
   const { s, d } = useStore(); const go = (n: number) => { if (n >= 1 && n <= 7) d({ t: 'era', era: n as EraId }); }; const e = eras[s.era - 1];
   const listRef = useRef<HTMLOListElement>(null);
-  useEffect(() => { const f = (ev: KeyboardEvent) => { if ((ev.target as HTMLElement).closest('input,textarea,select')) return; if (ev.key === 'ArrowRight') go(s.era + 1); if (ev.key === 'ArrowLeft') go(s.era - 1); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  useEffect(() => { const f = (ev: KeyboardEvent) => { if ((ev.target as HTMLElement).closest('input,textarea,select,[role=slider],.search-dlg')) return; if (ev.key === 'ArrowRight') go(s.era + 1); if (ev.key === 'ArrowLeft') go(s.era - 1); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   useEffect(() => { const ol = listRef.current, cur = ol?.querySelector<HTMLElement>('[aria-current]'); if (ol && cur && ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: cur.parentElement!.offsetLeft - ol.offsetLeft - (ol.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' }); }, [s.era]);
   return <nav className="erabar" aria-label="時代">
     <button className="era-step" onClick={() => go(s.era - 1)} disabled={s.era === 1} aria-label="前の時代"><ChevronLeft size={18} /></button>
