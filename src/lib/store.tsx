@@ -11,6 +11,7 @@ import { eraEnd, eraOfYear, YEAR0, YEAR1, YEARX } from './net';
 import { sweepMs, type Sweep } from './sweep';
 import { storyById, type Beat, type Do } from '../data/stories';
 import { tales, type TaleId } from '../data/tale';
+import { columnOf } from '../data/columns';
 export type Tab = 'index' | 'map' | 'cor' | 'terr' | 'zukan' | 'sta' | 'speed' | 'tree' | 'chron' | 'src';
 /** それぞれの画面で、いま開いている項目 */
 export interface Picks { cor: string; terr: string; trip: string; pair: string }
@@ -40,12 +41,14 @@ const settle = (s: State, a: Action): State => { const r = s.story, b = beatOf(r
 const near = (s: State, scale: ScaleId) => (s.tab === 'map' ? { hop: s.hop + 1 } : { scale, fit: s.fit + 1 });
 /** 話を横に出しているか。話の途中でほかの画面へ寄り道しているあいだは、ふだんの画面 */
 export const telling = (s: State) => s.tale !== null && (tales[s.taleId].steps[s.tale]?.tab ?? 'map') === s.tab;
+/** 読むのをやめて、ふだんの画面に戻る。道を1つも出していない話だったら、ぜんぶ出す */
+const leave = (s: State): Partial<State> => (s.tale === null ? {} : { tale: null, sel: null, focus: null, fit: s.fit + 1, ...(s.modes.size ? {} : { modes: all(), stations: true, marks: true, lines: true }) });
 /** その段に入ったときの、道とレイヤー */
 const viewOf = (s: State, n: number): Partial<State> => { const x = tales[s.taleId].steps[n], has = (k: LayerKey) => !!x.show?.includes(k as never); return { ...(x.on ? { modes: new Set(x.on) } : {}), ...(x.show ? { stations: has('stations'), marks: has('marks'), lines: has('lines'), gsi: has('gsi'), terrain: has('terrain'), han: has('han') } : {}) }; };
 let sweeps = 0;
 function reducer(s: State, a: Action): State {
   switch (a.t) {
-    case 'tab': return { ...s, tab: a.tab, /* 物語の途中は、話の場所をすぐ開く */ tour: null, terrList: !s.story };
+    case 'tab': return { ...s, /* 「コラム」は一覧へ、読んでいる途中の「地図」と、目次からの「地図」は、ふだんの地図へ。ほかの画面へ寄り道しただけなら、話は閉じない */ ...(a.tab === 'zukan' || (a.tab === 'map' && (s.tab === 'index' || (telling(s) && s.tab === 'map' && tales[s.taleId].own))) ? leave(s) : {}), tab: a.tab, /* 物語の途中は、話の場所をすぐ開く */ tour: null, terrList: !s.story };
     case 'tour': return { ...s, tab: 'terr', story: null, tour: { q: a.q, a: a.a, loose: a.loose, scenes: a.scenes, at: 0 } };
     case 'tourAt': return s.tour ? { ...s, tour: { ...s.tour, at: a.at } } : s;
     case 'terrList': return { ...s, tour: null, tab: 'terr', terrList: true, pick: a.id ? { ...s.pick, terr: a.id } : s.pick };
@@ -59,7 +62,7 @@ function reducer(s: State, a: Action): State {
     case 'scale': return { ...s, scale: a.scale, cam: 'scale', focus: null, fit: s.fit + 1 };
     case 'mode': { const m = new Set(s.modes); if (m.has(a.mode)) m.delete(a.mode); else m.add(a.mode); return { ...s, modes: m }; }
     case 'did': return s;
-    case 'read': return { ...s, tab: 'zukan', read: { id: a.id, at: a.at ?? 0 } };
+    case 'read': return { ...s, /* 話の段が開くコラムの1枚は 'tale' の sheet から開くので、ここは通らない */ ...leave(s), tab: 'zukan', read: { id: a.id, at: a.at ?? 0 } };
     case 'modesAll': return { ...s, modes: a.on ? all() : new Set() };
     case 'toggle': return { ...s, [a.key]: !s[a.key] };
     case 'select': return { ...s, sel: a.sel, focus: telling(s) ? s.focus : null };
@@ -93,7 +96,7 @@ function reducer(s: State, a: Action): State {
     case 'act': { const x = actOf(s.story); if (!x) return s; switch (x.k) { case 'era': return reducer(s, { t: 'era', era: x.era }); case 'year': return reducer(s, { t: 'year', year: x.year }); case 'scale': return { ...reducer(s, { t: 'scale', scale: x.scale }) }; case 'mode': return { ...s, modes: new Set(s.modes).add(x.mode) }; case 'only': return { ...s, modes: new Set([x.mode]) }; case 'layer': return { ...s, [x.layer]: true }; case 'tab': return { ...s, tab: x.tab, terrList: false }; case 'tree': return { ...s, treeSel: x.id }; case 'did': case 'plan': return s; default: return reducer(s, { t: 'select', sel: { type: x.k, id: x.id } }); } }
     // eslint-disable-next-line no-fallthrough
     /* 話の続くあいだ、地図の範囲は動かさない */
-    case 'tale': { /* 終わっても、地図はそのまま。横の文と下の図だけが消える */ if (a.step === null) return { ...s, tale: null };
+    case 'tale': { /* 終わっても、地図はそのまま。横の文と下の図だけが消える */ if (a.step === null) return { ...s, ...leave(s), read: null, ...(columnOf(s.taleId) ? { tab: 'zukan' } : {}) };
       const id = a.id ?? s.taleId, def = tales[id], x = def.steps[a.step], first = s.tale === null || id !== s.taleId, to = x.year ?? s.year, from = s.era < 3 ? YEAR0 - 1 : s.year, turn = x.era !== s.era, /* 年ごとに延びる線が、着いたときに出ている場面か */ grows = (x.on ?? def.modes).some((m) => m === 'conventional' || m === 'shinkansen' || m === 'expressway' || m === 'national_road');
       return { ...s, tab: x.tab ?? 'map', tour: null, read: x.sheet ? { id: x.sheet, at: +x.at! } : null, terrList: false, pick: { ...s.pick, ...x.pick, ...(x.tab === 'speed' ? { pair: x.at! } : {}) }, treeSel: x.tab === 'tree' ? x.at! : null, taleAt: x.at ?? '', story: null, tale: a.step, taleId: id, era: x.era, era0: turn ? s.era : s.era0, year: to, grow: 0, /* 先へ進むときは、ふだんの地図と同じに、年の順に線が延びる。話を開いたときと、線のない場面では、年だけが走らないよう、すぐにその年にする */ sweep: !first && !x.tab && s.tab === 'map' && grows && x.year && to > from ? { id: ++sweeps, from, to, ms: Math.min(1800, 500 + (to - from) * 40) } : null, draw: turn ? s.draw + 1 : s.draw, sel: null, highlight: [], highlightLabel: '', focus: x.box ?? def.box, ...(!first && ((x.box ?? def.box) !== s.focus || s.tab !== 'map') ? { fit: s.fit + 1 } : {}),
         ...(first ? { modes: new Set(def.modes), stations: true, marks: true, lines: false, terrain: true, han: false, gsi: false, cam: 'scale', scale: 'national', fit: s.fit + 1 } : {}), ...(first || a.step !== s.tale ? viewOf({ ...s, taleId: id }, a.step) : {}) }; }
@@ -110,11 +113,11 @@ const tabName: Record<Tab, string> = { index: '目次', map: '地図', cor: '道
 interface Past { s: State; name: string; scroll: [string, number][] }
 const box = '.gp-l,.gp,.drawer-body,.tree-detail,.case-card,.page,.dict,.ix,.jn,.lab-body,.rd,.zk';
 /** 戻るボタンに書く名前。開いている項目の見出しを使う */
-const heading = (s: State) => telling(s) ? '物語' : document.querySelector('main .rd h2, main .case-k, main .drawer h2, main .tree-detail h2, main .case-card h2, main .cor article h2, main .jn h3')?.textContent?.trim() || tabName[s.tab];
+const heading = (s: State) => telling(s) ? 'コラム' : document.querySelector('main .rd h2, main .case-k, main .drawer h2, main .tree-detail h2, main .case-card h2, main .cor article h2, main .jn h3')?.textContent?.trim() || tabName[s.tab];
 const Ctx = createContext<{ s: State; d: (a: Action) => void; back: () => void; past: string | null } | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [v, set] = useState<{ s: State; past: Past[] }>({ s: init, past: [] }); const cur = useRef(v);
-  const d = useCallback((a: Action) => { const { s, past } = cur.current; let n = settle(reducer(s, a), a); /* ほかへ移ったら、コラムの1枚は閉じる */ if (n.read && a.t !== 'read' && !telling(n)) n = { ...n, read: null }; /* 時代を替える以外の道で年が変わったら、延ばすのをやめる */ if (n.sweep && n.sweep === s.sweep && (n.year !== s.year || n.era !== s.era)) n = { ...n, sweep: null }; const w = where(n); const closing = n.tab === s.tab && w.endsWith('|'); const from = where(s); const keep = w !== from && !closing && !(n.tab === s.tab && from.endsWith('|') && a.t !== 'go'); const last = past.at(-1);
+  const d = useCallback((a: Action) => { const { s, past } = cur.current; let n = settle(reducer(s, a), a); /* 寄り道の先で駅や道を選んで地図へ来たときと、タイムラプスや物語を始めたときは、読んでいた話を閉じる */ if (n.tale !== null && a.t !== 'tab' && a.t !== 'tale' && ((!telling(s) && telling(n)) || a.t === 'film' || a.t === 'story')) n = { ...n, tale: null, ...(n.modes.size ? {} : { modes: all() }) }; /* ほかへ移ったら、コラムの1枚は閉じる */ if (n.read && a.t !== 'read' && !telling(n)) n = { ...n, read: null }; /* 時代を替える以外の道で年が変わったら、延ばすのをやめる */ if (n.sweep && n.sweep === s.sweep && (n.year !== s.year || n.era !== s.era)) n = { ...n, sweep: null }; const w = where(n); const closing = n.tab === s.tab && w.endsWith('|'); const from = where(s); const keep = w !== from && !closing && !(n.tab === s.tab && from.endsWith('|') && a.t !== 'go'); const last = past.at(-1);
     cur.current = { s: n, past: keep && !(last && where(last.s) === from) ? [...past.slice(-39), { s, name: heading(s), scroll: [...document.querySelectorAll(box)].filter((e) => e.scrollTop > 0).map((e) => [e.className.split(' ')[0], e.scrollTop]) }] : past }; set(cur.current); }, []);
   const back = useCallback(() => { const { past } = cur.current; const p = past.at(-1); if (!p) return; const c = cur.current.s, same = c.scale === p.s.scale && c.highlight === p.s.highlight && c.story?.id === p.s.story?.id && c.story?.step === p.s.story?.step; const pick = p.s.terrList && p.s.tab === 'terr' && c.tab === 'terr' ? { ...p.s.pick, terr: c.pick.terr } : p.s.pick; /* 一覧へは、いま見ていた場所を選んだまま戻る */ cur.current = { s: { ...p.s, pick, fit: same ? c.fit : c.fit + 1, hop: c.hop + 1 }, past: past.slice(0, -1) }; set(cur.current); const put = () => p.scroll.forEach(([c, y]) => document.querySelector('.' + c)?.scrollTo(0, y)); requestAnimationFrame(() => requestAnimationFrame(put)); setTimeout(put, 160); }, []);
   const c = useMemo(() => ({ s: v.s, d, back, past: v.past.at(-1)?.name ?? null }), [v, d, back]); return <Ctx.Provider value={c}>{children}</Ctx.Provider>; }

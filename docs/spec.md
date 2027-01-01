@@ -105,7 +105,7 @@ src/
 │   ├── civicsTree.ts     # 政府・会社・法律ツリー（Civics Tree）
 │   ├── terrain-cases.json # 地形の画面の全部の場所（terrain-pack.ts が書く）
 │   ├── stats.ts          # 第5部の一次統計テーブルデータ
-│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-142k（全661件））
+│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-143d（全665件））
 ├── components/
 │   ├── layout/           # AppShell, TopTabBar (4タブ), EraSlider
 │   ├── map/              # StrategyMap, LayerControls, ScaleSwitcher, NodeStatusDrawer
@@ -718,7 +718,7 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 
 ---
 
-## 第6部：出典・一次情報リファレンス一覧（全661件）
+## 第6部：出典・一次情報リファレンス一覧（全665件）
 
 SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアクセスし、関係箇所を確認した公的機関・公式事業者の資料である。SRC-54〜SRC-97 の108件は「地形」を作り直したときに集めたもので、使った箇所だけを読んだ。SRC-98〜SRC-132 の154件は、橋・港・国境を作り直したときに同じやり方で集めた。SRC-133〜SRC-136 の13件は、宿場の絵と『東海道中膝栗毛』の場面のもの（枝番つきの出典は関係箇所だけを確認。図書館の調査回答2件と知事会見1件を含む。`SRC-37b` は大学共同利用機関のデータ、`SRC-37c`・`SRC-38` は Wikipedia で、名称・案内色・宿場の位置だけに使う）（確認日：**2026年12月30日 JST**）。アプリ実装時は `src/data/sources.ts` としてそのまま取り込むこと。
 
@@ -1385,3 +1385,7 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-142i` | 東海道Q&A：街道の並木は、なんのために植えられたの？ | 国土交通省 関東地方整備局 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index3/answer3.htm | — |
 | `SRC-142j` | 東海道の宿場の施設：問屋場 | 国土交通省 関東地方整備局 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/03_sisetu/0601.htm | — |
 | `SRC-142k` | 緒明山通信14：企画展示「鉄道と横須賀」を振り返る | 横須賀市立中央図書館 郷土資料室 | https://www.city.yokosuka.kanagawa.jp/8150/shishi/documents/oakiyama-tsushin_14.pdf | 2024年6月1日 |
+| `SRC-143` | あの日の公文書：7月1日 東海道線全線開通 | 国立公文書館 | https://www.archives.go.jp/naj_news/14/anohi.html | — |
+| `SRC-143b` | 青函トンネルの構造 | 北海道旅客鉄道 | https://www.jrhokkaido.co.jp/network/seikan/02.html | — |
+| `SRC-143c` | 青函トンネルのあらまし | 北海道旅客鉄道 | https://www.jrhokkaido.co.jp/network/seikan/01.html | — |
+| `SRC-143d` | 九州新幹線の全線開業についての資料（所要時間の変化） | 九州旅客鉄道（国土交通省に掲載） | https://www.mlit.go.jp/common/000209458.pdf | — |

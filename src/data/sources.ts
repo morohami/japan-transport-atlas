@@ -4849,6 +4849,34 @@ const raw = [
   "url": "https://www.city.yokosuka.kanagawa.jp/8150/shishi/documents/oakiyama-tsushin_14.pdf",
   "publishedOrUpdated": "2024年6月1日",
   "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143",
+  "title": "あの日の公文書：7月1日 東海道線全線開通",
+  "publisher": "国立公文書館",
+  "url": "https://www.archives.go.jp/naj_news/14/anohi.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143b",
+  "title": "青函トンネルの構造",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/02.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143c",
+  "title": "青函トンネルのあらまし",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/01.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143d",
+  "title": "九州新幹線の全線開業についての資料（所要時間の変化）",
+  "publisher": "九州旅客鉄道（国土交通省に掲載）",
+  "url": "https://www.mlit.go.jp/common/000209458.pdf",
+  "verifiedDate": "2026-12-28"
  }
 ] as const;
 export type SourceId = (typeof raw)[number]['id'];
