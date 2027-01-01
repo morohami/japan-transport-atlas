@@ -105,7 +105,7 @@ function reducer(s: State, a: Action): State {
   }
 }
 /** いま見ている所。変わったら、戻る先として前の画面を覚える */
-const where = (s: State) => telling(s) ? 'map|tale' : s.tab + '|' + (s.tab === 'map' ? (s.tale !== null ? 'tale' : s.story && (!s.sel || isTarget(beatOf(s.story), s.sel)) ? `story${s.story.id}.${s.story.step}` : s.sel ? s.sel.type + s.sel.id : s.highlightLabel) : s.tab === 'tree' ? s.treeSel ?? '' : s.tab === 'cor' ? s.pick.cor : s.tab === 'terr' ? (s.tour ? 'tour' + s.tour.q : s.terrList ? '一覧' : s.pick.terr) : s.tab === 'zukan' ? s.read?.id ?? '目次' : s.tab === 'sta' ? s.pick.trip : s.tab === 'speed' ? s.pick.pair : '');
+const where = (s: State) => telling(s) ? 'map|tale' : s.tab + '|' + (s.tab === 'map' ? (s.story && (!s.sel || isTarget(beatOf(s.story), s.sel)) ? `story${s.story.id}.${s.story.step}` : s.sel ? s.sel.type + s.sel.id : s.highlightLabel) : s.tab === 'tree' ? s.treeSel ?? '' : s.tab === 'cor' ? s.pick.cor : s.tab === 'terr' ? (s.tour ? 'tour' + s.tour.q : s.terrList ? '一覧' : s.pick.terr) : s.tab === 'zukan' ? s.read?.id ?? '目次' : s.tab === 'sta' ? s.pick.trip : s.tab === 'speed' ? s.pick.pair : '');
 const tabName: Record<Tab, string> = { index: '目次', map: '地図', cor: '道筋', terr: '地形', zukan: 'コラム', sta: '宿場', speed: '速さ', tree: '技術と制度', chron: '年表', src: '出典' };
 interface Past { s: State; name: string; scroll: [string, number][] }
 const box = '.gp-l,.gp,.drawer-body,.tree-detail,.case-card,.page,.dict,.ix,.jn,.lab-body,.rd,.zk';
