@@ -105,7 +105,7 @@ src/
 │   ├── civicsTree.ts     # 政府・会社・法律ツリー（Civics Tree）
 │   ├── terrain-cases.json # 地形の画面の全部の場所（terrain-pack.ts が書く）
 │   ├── stats.ts          # 第5部の一次統計テーブルデータ
-│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-143d（全665件））
+│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-160c（全709件））
 ├── components/
 │   ├── layout/           # AppShell, TopTabBar (4タブ), EraSlider
 │   ├── map/              # StrategyMap, LayerControls, ScaleSwitcher, NodeStatusDrawer
@@ -718,7 +718,7 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 
 ---
 
-## 第6部：出典・一次情報リファレンス一覧（全665件）
+## 第6部：出典・一次情報リファレンス一覧（全709件）
 
 SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアクセスし、関係箇所を確認した公的機関・公式事業者の資料である。SRC-54〜SRC-97 の108件は「地形」を作り直したときに集めたもので、使った箇所だけを読んだ。SRC-98〜SRC-132 の154件は、橋・港・国境を作り直したときに同じやり方で集めた。SRC-133〜SRC-136 の13件は、宿場の絵と『東海道中膝栗毛』の場面のもの（枝番つきの出典は関係箇所だけを確認。図書館の調査回答2件と知事会見1件を含む。`SRC-37b` は大学共同利用機関のデータ、`SRC-37c`・`SRC-38` は Wikipedia で、名称・案内色・宿場の位置だけに使う）（確認日：**2026年12月30日 JST**）。アプリ実装時は `src/data/sources.ts` としてそのまま取り込むこと。
 
