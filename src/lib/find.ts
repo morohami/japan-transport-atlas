@@ -7,6 +7,7 @@ import { posts, roads, shinStations } from '../data/posts';
 import { routes } from '../data/routes';
 import { stories } from '../data/stories';
 import { techTree } from '../data/techTree';
+import { treeTale } from '../data/treeStory';
 import { terrainCases, type TerrCase } from '../data/terrainCases';
 import { markKana, postKana, terrKana } from '../data/yomiNames';
 import { columns } from './columns';
@@ -70,6 +71,7 @@ interface Doc { title: string; lines: string[]; head: string; body: string; c?: 
 const cut = (s: string) => s.replace(/<br>|\*\*/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').split(/(?<=。)(?!」)/).map((x) => x.trim()).filter(Boolean);
 const doc = (title: string, head: string, body: string[], o: Pick<Doc, 'c' | 'word'>): Doc => { const lines = body.flatMap(cut); return { title, lines, head: plain(title + head), body: plain(lines.join('\n')), ...o }; };
 const word = (k: Word['to']['k'], id: string, kind: string, name: string): Omit<Word, 'snip'> => ({ key: k + id + name, kind, name, to: { k, id } });
+/** 「技術と制度」の画面に出る文 */ const told = (id: string) => { const t = treeTale[id]; return [`${t.spark[0]}、${t.spark[1]}。`, t.trouble, t.how, t.left]; };
 let docs: Doc[] | undefined; const shelf = () => (docs ??= [
   ...columns.map((c) => doc(c.title, c.also + (terrKana.get(c.to.id)?.also.join('') ?? ''), c.lines, { word: word(c.to.k, c.to.id, 'コラム', c.title) })),
   ...terrainCases.filter((c) => !c.table).map((c) => doc(c.name, c.headline + (terrKana.get(c.id)?.also.join('') ?? ''), [c.headline + '。', c.before, ...c.steps.flatMap((s) => [s.what, s.effect]), ...(c.works ?? []).map((w) => w.name)], { c })),
@@ -78,7 +80,7 @@ let docs: Doc[] | undefined; const shelf = () => (docs ??= [
   ...facts.filter((x) => x.sourceIds.length).map((x) => doc(x.name, '', [x.effect, x.fact], { word: word('fact', x.id, '年表', x.name) })),
   ...landmarks.map((l) => doc(l.name, l.road, [l.text], { word: word('mark', l.id, l.road, l.name) })),
   ...posts.filter((p) => p.note).map((p) => doc(p.name, '', [p.note], { word: word('post', p.id, roads[p.road].name, p.name) })),
-  ...techTree.map((t) => doc(t.name, '', [t.overcameTerrain, ...t.verifiedExamples], { word: word('tree', t.id, '技術', t.name) })), ...civicsTree.map((t) => doc(t.name, '', [t.whatItEnabled], { word: word('tree', t.id, '制度', t.name) })),
+  ...techTree.map((t) => doc(t.name, '', told(t.id), { word: word('tree', t.id, '技術', t.name) })), ...civicsTree.map((t) => doc(t.name, '', told(t.id), { word: word('tree', t.id, '制度', t.name) })),
 ]);
 /** 言いかえ。探した言葉と同じに数える */
 const alike = ['電車 汽車 列車 鉄道', '船 舟 渡し', '高速 高速道路', 'トンネル 隧道', '飛行機 航空 空港', '洪水 水害 氾濫', '埋め立て 埋立', '橋 大橋 鉄橋', '殿様 大名', '海底 海の下', 'リニア 中央新幹線', '昔 江戸時代'].map((l) => l.split(' ').map(plain));
