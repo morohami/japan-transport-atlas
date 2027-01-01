@@ -516,6 +516,14 @@ const raw = [
   "verifiedDate": "2026-12-28"
  },
  {
+  "id": "SRC-07p",
+  "title": "新幹線鉄道の建設に関する整備計画",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/tetudo/tetudo_tk3_000009.html",
+  "publishedOrUpdated": "1973年11月13日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
   "id": "SRC-08",
   "title": "国土交通白書 平成28年版 コラム「バスタ新宿」",
   "publisher": "国土交通省",
@@ -1809,6 +1817,20 @@ const raw = [
   "title": "鉄道・汽船と長浜",
   "publisher": "滋賀県立公文書館",
   "url": "https://archives.pref.shiga.lg.jp/index.php/archives-display?view=article&id=219&catid=57",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-40q",
+  "title": "鉄道を見て楽しもう（現存する日本最古の鉄道駅舎）",
+  "publisher": "長浜鉄道スクエア",
+  "url": "https://kitabiwako.jp/tetsudou/watch.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-40r",
+  "title": "ご利用案内（長浜駅西口から徒歩約3分）",
+  "publisher": "長浜鉄道スクエア",
+  "url": "https://kitabiwako.jp/tetsudou/guidance.html",
   "verifiedDate": "2026-12-28"
  },
  {
@@ -4380,6 +4402,67 @@ const raw = [
   "title": "旅人の方へ（広重の柏原の絵にある福助の人形と伊吹山の置物）",
   "publisher": "もぐさの亀屋",
   "url": "https://www.ibukimoxa.jp/tabibito/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-137",
+  "title": "50 東海道線の開通〜人々の期待と忌避伝説〜",
+  "publisher": "静岡県立中央図書館 歴史文化情報センター",
+  "url": "https://www.tosyokan.pref.shizuoka.jp/data/open/cnt/3/50/1/ssr4-50.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-137b",
+  "title": "あの日の公文書 7月1日 東海道線全線開通",
+  "publisher": "国立公文書館",
+  "url": "https://www.archives.go.jp/naj_news/14/anohi.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138",
+  "title": "全国新幹線鉄道網の形成過程（角一典）",
+  "publisher": "北海道大学文学研究科紀要 105",
+  "url": "https://hdl.handle.net/2115/34003",
+  "publishedOrUpdated": "2001年11月30日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138b",
+  "title": "建設を開始すべき新幹線鉄道の路線を定める基本計画（運輸省告示第466号）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/notice/noticedata/sgml/1973/62035a03/62035a03.html",
+  "publishedOrUpdated": "1973年11月15日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138c",
+  "title": "制定法律：道路整備費の財源等に関する臨時措置法（昭和28年法律第73号）",
+  "publisher": "衆議院",
+  "url": "https://www.shugiin.go.jp/Internet/itdb_housei.nsf/html/houritsu/01619530723073.htm",
+  "publishedOrUpdated": "1953年7月23日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138d",
+  "title": "国会会議録 第16回国会 衆議院 建設委員会 第4号（田中角榮の提案理由の説明）",
+  "publisher": "国立国会図書館",
+  "url": "https://kokkai.ndl.go.jp/txt/101604149X00419530623/2",
+  "publishedOrUpdated": "1953年6月23日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138e",
+  "title": "国会会議録 第70回国会 参議院 予算委員会 第3号（田中角榮の生まれについての答弁）",
+  "publisher": "国立国会図書館",
+  "url": "https://kokkai.ndl.go.jp/txt/107015261X00319721110/74",
+  "publishedOrUpdated": "1972年11月10日",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-138f",
+  "title": "田中角栄総裁時代",
+  "publisher": "自由民主党",
+  "url": "https://www.jimin.jp/aboutus/history/6.html",
   "verifiedDate": "2026-12-28"
  }
 ] as const;

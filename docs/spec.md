@@ -778,6 +778,7 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-07m` | 北陸新幹線（敦賀・新大阪間）小委員会 中間的な整理 | 国土交通省 交通政策審議会の小委員会 | https://www.mlit.go.jp/policy/shingikai/content/002051332.pdf | 2026年12月18日 |
 | `SRC-07n` | 説明資料（北陸新幹線 敦賀・新大阪間の駅位置とルートの案） | 国土交通省 鉄道局 | https://www.mlit.go.jp/policy/shingikai/content/001972696.pdf | 2025年12月11日 |
 | `SRC-07o` | リニア開業時期、提示延期（共同通信） | 四国新聞社 | http://www.shikoku-np.co.jp/national/economy/article.aspx?id=20261118000352 | 2026年11月18日 |
+| `SRC-07p` | 新幹線鉄道の建設に関する整備計画 | 国土交通省 | https://www.mlit.go.jp/tetudo/tetudo_tk3_000009.html | 1973年11月13日 |
 | `SRC-08` | 国土交通白書 平成28年版 コラム「バスタ新宿」 | 国土交通省 | https://www.mlit.go.jp/hakusyo/mlit/h27/hakusho/h28/html/n2423c01.html | 2016年 |
 | `SRC-08b` | 新宿駅周辺の現状と課題（第5回 新宿の拠点再整備検討委員会 資料1） | 東京都新宿区 | https://www.city.shinjuku.lg.jp/content/000233873.pdf | — |
 | `SRC-08c` | 観光シーズンにおける観光課題対策（資料5） | 京都市 | https://www.city.kyoto.lg.jp/tokei/cmsfiles/contents/0000325/325031/06_siryou5.pdf | — |
@@ -953,6 +954,8 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-40j` | 県広報レポート「車石」 | 滋賀県 | https://www.pref.shiga.lg.jp/ab00/23231.html | — |
 | `SRC-40k` | 知ろう（鉄道連絡船と長浜） | 長浜鉄道スクエア | https://kitabiwako.jp/tetsudou/known.html | — |
 | `SRC-40l` | 鉄道・汽船と長浜 | 滋賀県立公文書館 | https://archives.pref.shiga.lg.jp/index.php/archives-display?view=article&id=219&catid=57 | — |
+| `SRC-40q` | 鉄道を見て楽しもう（現存する日本最古の鉄道駅舎） | 長浜鉄道スクエア | https://kitabiwako.jp/tetsudou/watch.html | — |
+| `SRC-40r` | ご利用案内（長浜駅西口から徒歩約3分） | 長浜鉄道スクエア | https://kitabiwako.jp/tetsudou/guidance.html | — |
 | `SRC-40m` | 湖西線の概要 | 滋賀県（湖西線利便性向上プロジェクト推進協議会） | https://www.pref.shiga.lg.jp/ippan/kendoseibi/koutsu/12414.html | — |
 | `SRC-40n` | 北陸自動車道 全線開通30周年資料 | NEXCO東日本 | https://www.e-nexco.co.jp/assets/pdf/activity/agreeable/hokuriku_exp.pdf | — |
 | `SRC-40p` | 若狭街道（多言語解説文データベース） | 観光庁 | https://www.mlit.go.jp/tagengo-db/R4-00115.html | — |
@@ -1305,3 +1308,11 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-136d` | 渓斎英泉「木曾海道六拾九次之内」浦和宿・大宮宿・上尾宿の解説 | さいたま市 | https://www.city.saitama.lg.jp/004/005/004/005/008/shihakukaisetsu/p113179.html | — |
 | `SRC-136e` | 小野の滝（中山道 上松） | 上松観光開発 | https://kiso-hinoki.jp/img/naka4.pdf | — |
 | `SRC-136f` | 旅人の方へ（広重の柏原の絵にある福助の人形と伊吹山の置物） | もぐさの亀屋 | https://www.ibukimoxa.jp/tabibito/ | — |
+| `SRC-137` | 50 東海道線の開通〜人々の期待と忌避伝説〜 | 静岡県立中央図書館 歴史文化情報センター | https://www.tosyokan.pref.shizuoka.jp/data/open/cnt/3/50/1/ssr4-50.pdf | — |
+| `SRC-137b` | あの日の公文書 7月1日 東海道線全線開通 | 国立公文書館 | https://www.archives.go.jp/naj_news/14/anohi.html | — |
+| `SRC-138` | 全国新幹線鉄道網の形成過程（角一典） | 北海道大学文学研究科紀要 105 | https://hdl.handle.net/2115/34003 | 2001年11月30日 |
+| `SRC-138b` | 建設を開始すべき新幹線鉄道の路線を定める基本計画（運輸省告示第466号） | 国土交通省 | https://www.mlit.go.jp/notice/noticedata/sgml/1973/62035a03/62035a03.html | 1973年11月15日 |
+| `SRC-138c` | 制定法律：道路整備費の財源等に関する臨時措置法（昭和28年法律第73号） | 衆議院 | https://www.shugiin.go.jp/Internet/itdb_housei.nsf/html/houritsu/01619530723073.htm | 1953年7月23日 |
+| `SRC-138d` | 国会会議録 第16回国会 衆議院 建設委員会 第4号（田中角榮の提案理由の説明） | 国立国会図書館 | https://kokkai.ndl.go.jp/txt/101604149X00419530623/2 | 1953年6月23日 |
+| `SRC-138e` | 国会会議録 第70回国会 参議院 予算委員会 第3号（田中角榮の生まれについての答弁） | 国立国会図書館 | https://kokkai.ndl.go.jp/txt/107015261X00319721110/74 | 1972年11月10日 |
+| `SRC-138f` | 田中角栄総裁時代 | 自由民主党 | https://www.jimin.jp/aboutus/history/6.html | — |

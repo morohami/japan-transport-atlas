@@ -17,8 +17,8 @@ export function useLazy<D>(on: boolean, load: () => Promise<D>): { data: D | nul
   return { data, failed, again: () => retry((x) => x + 1) };
 }
 /** 宿場（江戸）。全国では点、近づくと名前 */
-export const PostLayer = memo(function PostLayer({ selected, only, onPick }: { selected?: string; /** 選んだ宿場だけを出す（江戸でない時代） */ only?: boolean; onPick: Pick }) {
-  return <g className="posts">{posts.filter((p) => !only || p.id === selected).map((p) => <g key={p.id} transform={T(p.at)} className={`post${p.id === selected ? ' post-on' : ''}`} data-post={p.id} onClick={stop(() => onPick(p.id))}><g className="unscale"><circle className="post-hit" r={9} /><circle className="post-dot" r={3.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;
+export const PostLayer = memo(function PostLayer({ selected, only, road, onPick }: { selected?: string; /** この街道の宿場だけ */ road?: string; /** 選んだ宿場だけを出す（江戸でない時代） */ only?: boolean; onPick: Pick }) {
+  return <g className="posts">{posts.filter((p) => (!only || p.id === selected) && (!road || p.road === road)).map((p) => <g key={p.id} transform={T(p.at)} className={`post${p.id === selected ? ' post-on' : ''}`} data-post={p.id} onClick={stop(() => onPick(p.id))}><g className="unscale"><circle className="post-hit" r={9} /><circle className="post-dot" r={3.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;
 });
 export const ShinLayer = memo(function ShinLayer({ year: last, selected, onPick }: { year: number; selected?: string; onPick: Pick }) {
   const year = useSweepYear() ?? last; return <g className="posts shins">{shinStations.filter((p) => p.from <= year || p.name === selected).map((p) => <g key={p.name} transform={T(p.at)} className={`post${p.name === selected ? ' post-on' : ''}`} data-shin={p.name} onClick={stop(() => onPick(p.name))}><g className="unscale"><circle className="post-hit" r={9} /><rect className="post-dot" x={-3.2} y={-3.2} width={6.4} height={6.4} /><text x={8} y={4}>{p.name}</text></g></g>)}</g>;

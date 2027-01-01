@@ -63,7 +63,7 @@ function NodeDetail({ id }: { id: string }) {
   </>;
 }
 const roadTrip: Record<string, string> = { 'edo-tokaido': 'tokaido', 'edo-nakasendo': 'nakasendo', 'edo-nikko': 'nikko', 'edo-oshu': 'oshu', 'edo-koshu': 'koshu' };
-const routeSpeed: Record<string, [string, string]> = { 'edo-tokaido': ['walk|shin2020', '歩きと新幹線の速さを比べる'], 'edo-higaki': ['taru|machi', '樽廻船と飛脚の速さを比べる'], 'rl-tokaido': ['tsugi|rail1889', '飛脚と1889年の列車を比べる'], 'sk-tokaido': ['walk|shin2020', '江戸の歩きと新幹線を比べる'] };
+const routeSpeed: Record<string, [string, string]> = { 'edo-tokaido': ['walk|shin2020', '歩きと新幹線の速さを比べる'], 'edo-higaki': ['taru|machi', '樽廻船と飛脚の速さを比べる'], 'rl-tokaido': ['tsugi|rail1889', '飛脚と1889年の列車を比べる'], 'sk-tokaido': ['walk|shin2020', '江戸の歩きと新幹線を比べる'], 'sk-linear': ['shin2020|linear', 'いまの新幹線とリニアを比べる'], 'sk-linear-2': ['shin2020|linear', 'いまの新幹線とリニアを比べる'] };
 function RouteDetail({ id }: { id: string }) {
   const { s, d } = useStore(); const r = routeById.get(id)!; const m = modeById[r.mode]; const same = r.corridorId === 'metro' ? [] : routes.filter((x) => x.corridorId === r.corridorId && !x.status && !x.metro && (!x.aside || x.id === id) && (!x.branch || x.id === id)).sort((a, b) => a.eraId - b.eraId); const kin = routes.filter((x) => (x.branch ?? x.id) === (r.branch ?? r.id)); const text = [r.name, r.openedYear, r.problemSolved, r.historicalSignificance].join(' ');
   const trip = roadTrip[r.id], sp = routeSpeed[r.id];

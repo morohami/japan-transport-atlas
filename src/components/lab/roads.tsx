@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { journeys } from '../../data/journeys';
 import { useStore } from '../../lib/store';
 const HIZA_SCENES = 50;
-/** 戻ってきたときのために、街道ごとに今いる所を覚えておく。膝栗毛は 'hiza' */
-export const seen = new Map<string, number>();
+import { seen } from '../../lib/seen';
+export { seen };
 /** 宿場の画面を、決めた宿場から始める */
 export const standAt = (road: string, id: string) => { seen.set(road, journeys.find((r) => r.id === road)!.stops.findIndex((s) => s.id === id)); };
 /** 膝栗毛を、決めた場面から始める */

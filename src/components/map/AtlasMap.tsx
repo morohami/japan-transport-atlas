@@ -27,7 +27,7 @@ interface Props {
   /** 空いた所を押したとき。地図の単位の位置と、押した点とみなす半径。何かを選んだら true */ onPoint?: (x: number, y: number, r: number, k: number, on?: Element) => boolean;
   routes: MapRoute[]; nodes?: MapNode[]; selected?: string | null; box: Box; fitKey: string; /** 「表示範囲を戻す」で戻る範囲。なければ box */ home?: Box; /** 倍率は変えず、この点が見えないときだけ地図をずらす。margin は端からの余白（画面に対する割合） */ follow?: { at: LngLat; key: string | number; margin?: number }; /** 「選んだ所を拡大」で寄る範囲 */ spot?: Box | null; terrain?: boolean; gsi?: boolean; /** この場所だけの細かい陰影。中は全国の陰影を出さない */ detail?: { href: string; box: Box; full?: boolean };
   /** ドロワーなどで隠れる余白(px) */ inset?: { top?: number; right?: number; bottom?: number; left?: number };
-  onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null };   /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string; /** 最初から関東・中京関西の細かい陰影も出す（宿場など） */ hiRelief?: boolean;
+  /** 町なかまで寄ってよい */ near?: boolean; onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null };   /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string; /** 最初から関東・中京関西の細かい陰影も出す（宿場など） */ hiRelief?: boolean;
 }
 const place = (m: { west: number; north: number; east: number; south: number }) => { const [x, y] = toXY([m.west, m.north]), [x2, y2] = toXY([m.east, m.south]); return { x, y, width: x2 - x, height: y2 - y }; };
 const Relief = memo(function Relief({ detail, hi }: { detail?: { href: string; box: Box; full?: boolean }; hi: boolean }) {
@@ -82,7 +82,7 @@ const born0 = {}; const major = new Set(majorNodeIds);
 const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], aqualine: [12, 24, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
 /** 名前を出す段階の境目（倍率） */
 export const zoomSteps = [6, 12, 20, 30, 44, 62, 110, 200];
-export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false }: Props) {
+export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false, near }: Props) {
   const wrap = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), g = useRef<SVGGElement>(null), zb = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 }); const size = useRef({ w: 0, h: 0 }); const boxRef = useRef(box); boxRef.current = box; const insRef = useRef(inset); insRef.current = inset;
   const goal = useRef<ZoomTransform | null>(null); const keyRef = useRef(fitKey); keyRef.current = fitKey;
@@ -90,11 +90,11 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
     const s = select(wrap.current!); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden; s.interrupt();
     if (ms && !calm) { goal.current = t; s.transition().duration(ms).call(zb.current!.transform, t).on('end', () => { goal.current = null; }); } else { goal.current = null; s.call(zb.current!.transform, t); }
   }, []);
-  /* 川幅まで焼いた絵がある所は、もっと寄れる */ const deep = useRef(false); deep.current = !!detail?.full;
+  /* 川幅まで焼いた絵がある所は、もっと寄れる */ const deep = useRef(false); deep.current = !!detail?.full; /* 町なかまで寄る場面 */ const nearRef = useRef(false); nearRef.current = !!near;
   const fit = useCallback((ms: number, to?: Box) => {
     const { w, h } = size.current; if (!w || !zb.current || !svg.current) return; const i = insRef.current ?? {}; const [a, b, c, d] = to ?? boxRef.current; const [x0, y0] = toXY([a, d]), [x1, y1] = toXY([c, b]);
     const L = (i.left ?? 0) + 16, R = (i.right ?? 0) + 16, T = (i.top ?? 0) + 12, B = (i.bottom ?? 0) + 12; const aw = Math.max(80, w - L - R), ah = Math.max(80, h - T - B);
-    const least = deep.current ? 0.05 : 1, k = Math.min(deep.current ? 2400 : 170, Math.max(0.35, Math.min(aw / Math.max(x1 - x0, least), ah / Math.max(y1 - y0, least)))); const t = zoomIdentity.translate(L + aw / 2 - (k * (x0 + x1)) / 2, T + ah / 2 - (k * (y0 + y1)) / 2).scale(k);
+    const least = deep.current ? 0.05 : 1, k = Math.min(deep.current ? 2400 : nearRef.current ? 1200 : 170, Math.max(0.35, Math.min(aw / Math.max(x1 - x0, least), ah / Math.max(y1 - y0, least)))); const t = zoomIdentity.translate(L + aw / 2 - (k * (x0 + x1)) / 2, T + ah / 2 - (k * (y0 + y1)) / 2).scale(k);
     go2(t, ms);
   }, [go2]);
   useEffect(() => {
