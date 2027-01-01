@@ -21,4 +21,4 @@ export function RoadCut({ road, w, h }: { road: NonNullable<TaleStep['road']>; w
   </svg>;
 }
 /** 目次の札に描く、東海道の高さ */
-export const RoadMark = () => { const p = data['edo-tokaido'], x = (i: number) => (((p[i] - W) / (E - W)) * 100).toFixed(1), y = (i: number) => (40 - (p[i + 1] / 860) * 36).toFixed(1); let q = ''; for (let i = 0; i < p.length; i += 2) q += (i ? 'L' : 'M') + x(i) + ',' + y(i); return <svg className="ix-road" viewBox="0 0 100 42" aria-hidden><path d={q} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" /></svg>; };
+export const RoadMark = () => { const p = data['edo-tokaido'], x = (i: number) => (((p[i] - W) / (E - W)) * 100).toFixed(1), y = (i: number) => (40 - (p[i + 1] / 860) * 36).toFixed(1); let q = ''; for (let i = 0; i < p.length; i += 2) q += (i ? 'L' : 'M') + x(i) + ',' + y(i); return <svg viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden><path d={q} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth={4} strokeLinejoin="round" /></svg>; };
