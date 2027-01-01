@@ -30,16 +30,17 @@ interface Props {
   /** 町なかまで寄ってよい */ near?: boolean; onNode?: (id: string) => void; onRoute?: (id: string) => void; onBackground?: () => void; /** 見ている倍率と、まん中の場所 */ onArea?: (k: number, at: LngLat) => void; /** ほかの画面へ行って戻ったとき、前の倍率と位置から始めるための覚え */ keep?: { key: string; t: ZoomTransform | null };   /** 路線の下に敷くもの（藩のエリアなど） */ under?: ReactNode; children?: ReactNode; label: string; controls?: boolean; drawKey?: string | number; /** 点と同じ名前の地名は出さない（、で区切る） */ hide?: string; /** 最初から関東・中京関西の細かい陰影も出す（宿場など） */ hiRelief?: boolean;
 }
 const place = (m: { west: number; north: number; east: number; south: number }) => { const [x, y] = toXY([m.west, m.north]), [x2, y2] = toXY([m.east, m.south]); return { x, y, width: x2 - x, height: y2 - y }; };
+const soft = [[0, 0], [0.1, 1], [0.9, 1], [1, 0]].map(([o, a]) => <stop key={o} offset={o} stopColor="#fff" stopOpacity={a} />);
 const Relief = memo(function Relief({ detail, hi }: { detail?: { href: string; box: Box; full?: boolean }; hi: boolean }) {
   const q = detail && place({ west: detail.box[0], south: detail.box[1], east: detail.box[2], north: detail.box[3] });
   /* 細かい陰影がある所は、全国の粗い陰影をくり抜く。重ねると、海岸が四角い段々になる */ const n = place(relief.national), hole = [relief.kanto, relief['chukyo-kansai']].map((q) => { const b = place(q); return `M${b.x},${b.y}h${b.width}v${b.height}h${-b.width}z`; });
-  return <>{q && <><defs><clipPath id="relief-c"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}zM${q.x},${q.y}h${q.width}v${q.height}h${-q.width}z`} /></clipPath></defs><image className="relief-one" href={detail.href} {...q} preserveAspectRatio="none" /></>}<g className="relief" clipPath={q && 'url(#relief-c)'}><defs><clipPath id="relief-a"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[0]}`} /></clipPath><clipPath id="relief-b"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[1]}`} /></clipPath></defs><g className="relief-lo"><g><image href={national} {...n} preserveAspectRatio="none" /></g></g>{hi && <g className="relief-hi"><image href={kanto} {...place(relief.kanto)} preserveAspectRatio="none" /><image href={chukyo} {...place(relief['chukyo-kansai'])} preserveAspectRatio="none" /></g>}</g></>;
+  return <>{q && <><defs><clipPath id="relief-c"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}zM${q.x + q.width * 0.09},${q.y + q.height * 0.09}h${q.width * 0.82}v${q.height * 0.82}h${-q.width * 0.82}z`} /></clipPath>{/* 細かい絵の端は、ぼかして全国の陰影になじませる */}<linearGradient id="edge-x">{soft}</linearGradient><linearGradient id="edge-y" x2="0" y2="1">{soft}</linearGradient><mask id="edge-a" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#edge-x)" /></mask><mask id="edge-b" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#edge-y)" /></mask></defs><g className="edge-a"><image className="relief-one" href={detail.href} {...q} preserveAspectRatio="none" /></g></>}<g className="relief" clipPath={q && 'url(#relief-c)'}><defs><clipPath id="relief-a"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[0]}`} /></clipPath><clipPath id="relief-b"><path clipRule="evenodd" d={`M${n.x},${n.y}h${n.width}v${n.height}h${-n.width}z${hole[1]}`} /></clipPath></defs><g className="relief-lo"><g><image href={national} {...n} preserveAspectRatio="none" /></g></g>{hi && <g className="relief-hi"><image href={kanto} {...place(relief.kanto)} preserveAspectRatio="none" /><image href={chukyo} {...place(relief['chukyo-kansai'])} preserveAspectRatio="none" /></g>}</g></>;
 });
 const Base = memo(function Base({ terrain, detail, hi }: { terrain: boolean; detail?: { href: string; box: Box; full?: boolean }; hi: boolean }) {
   return <>
     <path className="land" d={landPath} /><Fine />{terrain && <Relief detail={detail} hi={hi} />}
     <path className="coast" d={coastPath} /><path className="border" d={borderPath} /><FineLines />
-    <g className="water">{lakePaths.map((r, i) => <path key={i} className="lake" d={r.d} />)}{riverPaths.map((r) => <path key={r.name} d={r.d} />)}</g>{terrain && detail?.full && <image className="relief-full" href={detail.href} {...place({ west: detail.box[0], south: detail.box[1], east: detail.box[2], north: detail.box[3] })} preserveAspectRatio="none" />}
+    <g className="water">{lakePaths.map((r, i) => <path key={i} className="lake" d={r.d} />)}{riverPaths.map((r) => <path key={r.name} d={r.d} />)}</g>{terrain && detail?.full && <g className="edge-a"><image className="relief-full" href={detail.href} {...place({ west: detail.box[0], south: detail.box[1], east: detail.box[2], north: detail.box[3] })} preserveAspectRatio="none" /></g>}
   </>;
 });
 /** 拡大すると、細かい海岸線に差し替える。見えている地方が全部そろうまでは、粗い線のまま出す */
@@ -80,6 +81,11 @@ const RouteLine = memo(function RouteLine({ route: r, state, on, onRoute, wait =
 });
 const born0 = {}; const major = new Set(majorNodeIds);
 const anchor: Record<string, [number, number, string]> = { nihonbashi: [12, 4, 'start'], aqualine: [12, 24, 'start'], yokohama: [-11, 14, 'end'], kyoto: [2, -12, 'middle'], osaka: [-4, 22, 'end'], nagoya: [6, 21, 'start'], honshi: [-10, -8, 'end'], kanmon: [-8, 20, 'end'], hakata: [-14, 23, 'start'], kanazawa: [-12, 4, 'end'], 'sakata-niigata': [-12, 4, 'end'], shintomei: [10, 18, 'start'], sapporo: [-12, 4, 'end'], shinjuku: [-10, 0, 'end'], shibuya: [-10, 8, 'end'], shinagawa: [10, 10, 'start'], ikebukuro: [-10, -5, 'end'], musashikosugi: [-11, 4, 'end'], goka: [-12, -4, 'end'], haneda: [11, 8, 'start'] };
+/** 範囲がちょうど入る、地図の位置と倍率。deep は川幅まで焼いた絵がある所、near は町なかまで寄る場面 */
+export function fitBox([a, b, c, d]: Box, w: number, h: number, i: { top?: number; right?: number; bottom?: number; left?: number } = {}, deep = false, near = false) {
+  const [x0, y0] = toXY([a, d]), [x1, y1] = toXY([c, b]); const L = (i.left ?? 0) + 16, R = (i.right ?? 0) + 16, T = (i.top ?? 0) + 12, B = (i.bottom ?? 0) + 12; const aw = Math.max(80, w - L - R), ah = Math.max(80, h - T - B);
+  const least = deep ? 0.05 : 1, k = Math.min(deep ? 2400 : near ? 1200 : 170, Math.max(0.35, Math.min(aw / Math.max(x1 - x0, least), ah / Math.max(y1 - y0, least)))); return { k, x: L + aw / 2 - (k * (x0 + x1)) / 2, y: T + ah / 2 - (k * (y0 + y1)) / 2 };
+}
 /** 名前を出す段階の境目（倍率） */
 export const zoomSteps = [6, 12, 20, 30, 44, 62, 110, 200];
 export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = true, gsi = false, detail, inset, onNode, onRoute, onBackground, onPoint, onArea, keep, under, children, label, controls = true, drawKey, hide, home, follow, spot, hiRelief = false, near }: Props) {
@@ -92,10 +98,8 @@ export function AtlasMap({ routes, nodes = [], selected, box, fitKey, terrain = 
   }, []);
   /* 川幅まで焼いた絵がある所は、もっと寄れる */ const deep = useRef(false); deep.current = !!detail?.full; /* 町なかまで寄る場面 */ const nearRef = useRef(false); nearRef.current = !!near;
   const fit = useCallback((ms: number, to?: Box) => {
-    const { w, h } = size.current; if (!w || !zb.current || !svg.current) return; const i = insRef.current ?? {}; const [a, b, c, d] = to ?? boxRef.current; const [x0, y0] = toXY([a, d]), [x1, y1] = toXY([c, b]);
-    const L = (i.left ?? 0) + 16, R = (i.right ?? 0) + 16, T = (i.top ?? 0) + 12, B = (i.bottom ?? 0) + 12; const aw = Math.max(80, w - L - R), ah = Math.max(80, h - T - B);
-    const least = deep.current ? 0.05 : 1, k = Math.min(deep.current ? 2400 : nearRef.current ? 1200 : 170, Math.max(0.35, Math.min(aw / Math.max(x1 - x0, least), ah / Math.max(y1 - y0, least)))); const t = zoomIdentity.translate(L + aw / 2 - (k * (x0 + x1)) / 2, T + ah / 2 - (k * (y0 + y1)) / 2).scale(k);
-    go2(t, ms);
+    const { w, h } = size.current; if (!w || !zb.current || !svg.current) return; const m = fitBox(to ?? boxRef.current, w, h, insRef.current, deep.current, nearRef.current);
+    go2(zoomIdentity.translate(m.x, m.y).scale(m.k), ms);
   }, [go2]);
   useEffect(() => {
     const el = svg.current!, box = wrap.current!; let raf = 0, drawn = 0, at = zoomIdentity;

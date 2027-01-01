@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, CalendarDays, Footprints, GitFork, List, Map as MapIcon, Mountain, Route as RouteIcon, Search, Timer } from 'lucide-react';
+import { ArrowLeft, BookImage, BookOpen, CalendarDays, Footprints, GitFork, List, Map as MapIcon, Mountain, Route as RouteIcon, Search, Timer } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Boundary } from './components/Boundary';
 import { StrategyMap } from './components/map/StrategyMap';
@@ -7,19 +7,21 @@ import { StoreProvider, useStore, type Tab } from './lib/store';
 const IndexView = lazy(() => Promise.all([import('./components/layout/IndexView'), loadRealGeo()]).then(([m]) => ({ default: m.IndexView })));
 const CorridorView = lazy(() => Promise.all([import('./components/dictionary/CorridorView'), loadRealGeo()]).then(([m]) => ({ default: m.CorridorView })));
 const TerrainView = lazy(() => Promise.all([import('./components/lab/TerrainView'), loadRealGeo()]).then(([m]) => ({ default: m.TerrainView })));
+const ZukanView = lazy(() => Promise.all([import('./components/lab/ZukanView'), loadRealGeo()]).then(([m]) => ({ default: m.ZukanView })));
 const JourneyView = lazy(() => Promise.all([import('./components/lab/JourneyView'), loadRealGeo()]).then(([m]) => ({ default: m.JourneyView })));
 const SpeedView = lazy(() => Promise.all([import('./components/lab/SpeedView'), loadRealGeo()]).then(([m]) => ({ default: m.SpeedView })));
 const Story = lazy(() => import('./components/map/Story').then((m) => ({ default: m.Story })));
 const Find = lazy(() => import('./components/Find').then((m) => ({ default: m.Find })));
 const TechCivicsView = lazy(() => import('./components/trees/TechCivicsView').then((m) => ({ default: m.TechCivicsView })));
 const DictView = lazy(() => import('./components/dictionary/DictView').then((m) => ({ default: m.DictView })));
-const tabs: [Tab, string, typeof MapIcon][] = [['index', '目次', List], ['map', '地図', MapIcon], ['cor', '道筋', RouteIcon], ['terr', '地形', Mountain], ['sta', '宿場', Footprints], ['speed', '速さ', Timer], ['tree', '技術と制度', GitFork], ['chron', '年表', CalendarDays], ['src', '出典', BookOpen]];
+const tabs: [Tab, string, typeof MapIcon][] = [['index', '目次', List], ['map', '地図', MapIcon], ['cor', '道筋', RouteIcon], ['terr', '地形', Mountain], ['zukan', 'コラム', BookImage], ['sta', '宿場', Footprints], ['speed', '速さ', Timer], ['tree', '技術と制度', GitFork], ['chron', '年表', CalendarDays], ['src', '出典', BookOpen]];
 const page = (t: Tab) => {
   switch (t) {
     case 'map': return <StrategyMap />;
     case 'index': return <IndexView />;
     case 'cor': return <div className="page"><CorridorView /></div>;
     case 'terr': return <TerrainView />;
+    case 'zukan': return <ZukanView />;
     case 'sta': return <JourneyView />;
     case 'speed': return <SpeedView />;
     case 'tree': return <TechCivicsView />;

@@ -18,6 +18,8 @@ const inside = (r: number[][], x: number, y: number) => { let o = false; for (le
 /** その場所の都道府県。岸のそばで陸からこぼれたら、少しずらして見る */
 export const prefAt = ([x, y]: LngLat): string | undefined => { for (const [dx, dy] of [[0, 0], [0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]]) { const a = x + dx, c = y + dy, p = prefs.find((f) => a >= f.b[0] && a <= f.b[2] && c >= f.b[1] && c <= f.b[3] && f.ps.some((r) => inside(r, a, c))); if (p) return p.n; } return undefined; };
 export const landPath = fc.features.map((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((p) => p.map((r) => ring(r)).join('')).join('')).join('');
+/** 都道府県ごとの形 */
+export const prefPaths = new Map(fc.features.map((f) => [(f.properties as { n: string }).n, (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((p) => p.map((r) => ring(r)).join('')).join('')]));
 const ms = (fn: (a: unknown, b: unknown) => boolean) => (mesh(T, O, fn as never) as unknown as GeoJSON.MultiLineString).coordinates.map((l) => ring(l, false)).join('');
 export const borderPath = ms((a, b) => a !== b);
 export const coastPath = ms((a, b) => a === b);
