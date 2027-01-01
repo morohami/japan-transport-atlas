@@ -7,7 +7,7 @@ import { callsOf, tales, type TaleLine } from './data/tale';
 import { actOf, StoreProvider, telling, useStore, type Tab } from './lib/store';
 import { TaleHot } from './lib/taleHot';
 import { inWay, topOf, wayOf } from './lib/ways';
-const IndexView = lazy(() => Promise.all([import('./components/layout/IndexView'), loadRealGeo()]).then(([m]) => ({ default: m.IndexView })));
+const IndexView = lazy(() => Promise.all([import('./components/layout/an'), loadRealGeo()]).then(([m]) => ({ default: m.IndexView })));
 const WayView = lazy(() => Promise.all([import('./components/dictionary/WayView'), loadRealGeo()]).then(([m]) => ({ default: m.WayView })));
 const TerrainView = lazy(() => Promise.all([import('./components/lab/TerrainView'), loadRealGeo()]).then(([m]) => ({ default: m.TerrainView })));
 const ZukanView = lazy(() => Promise.all([import('./components/lab/ZukanView'), loadRealGeo()]).then(([m]) => ({ default: m.ZukanView })));
