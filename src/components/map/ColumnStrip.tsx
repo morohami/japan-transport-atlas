@@ -1,4 +1,5 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { losses } from '../../data/taleHiza';
 import { hundred, kome, komeWay, passHeights, rice } from '../../data/taleKome';
 import type { Leg, TaleStep } from '../../data/tale';
 import { terrainCases } from '../../data/terrainCases';
@@ -126,5 +127,11 @@ function SevenRow({ i, w, h }: P) {
   useScrub(i, (v) => { const n = sevenAt(v); ref.current?.querySelectorAll('.cs-row').forEach((e, k) => e.classList.toggle('on', k < n)); ref.current?.querySelector('.cs-on')?.setAttribute('x2', `${X(n - 1)}`); });
   return <svg ref={ref} className="tf cs" width={w} height={h} role="img" aria-label={L.map((q) => q.join(' ')).join('、')}><line className="cs-s0" x1={X(0)} x2={X(6)} y1={y} y2={y} /><line className="cs-on" x1={X(0)} x2={X(0)} y1={y} y2={y} />{L.map(([t, n], k) => <g key={n} className="cs-row"><circle className="now" cx={X(k)} cy={y} r={small ? 11 : 15} /><text className="cs-no" x={X(k)} y={y + (small ? 4.5 : 6)} textAnchor="middle">{k + 1}</text><text className="cs-b" x={X(k)} y={y + (small ? 29 : 40)} textAnchor="middle">{small && n.length > 4 ? '海の道' : n}</text><text x={X(k)} y={y - (small ? 18 : 27)} textAnchor="middle">{small ? t.slice(0, 4) : t}</text></g>)}</svg>;
 }
-const kinds = { rule: Rule, pass: Pass, hundred: Hundred, rice: Rice, depth: Depth, ports: Ports, peaks: Peaks, slope: Slope, under: Under, links: Links, strait: Strait, quick: Quick, times: Times, opens: Opens, roads: Opens, seven: SevenRow };
+/** 弥次さん喜多さんの損。話が進むごとに、ひとつずつ増える。おちを先に見せないよう、その場面を読み終えるころに足す */
+function Losses({ step, i, w, h }: P) {
+  const [done, setDone] = useState(false); useScrub(i, (v) => setDone(v > 0.72)); const n = Math.max(0, (step.upto ?? 0) - (done ? 0 : 1)), small = h < 120, x0 = small ? 20 : 46, X = (k: number) => x0 + ((w - 2 * x0) * k) / (losses.length - 1), y = h * (small ? 0.76 : 0.62), at = losses[n - 1];
+  return <svg className="tf cs" width={w} height={h} role="img" aria-label={at ? `${at[0]}での損。${at[1]}` : '二人の損'}><text x={small ? 10 : 20} y={small ? 20 : 30}>二人の損</text>{at && <text key={n} className="cs-big cs-loss" x={w / 2} y={small ? 42 : 48} textAnchor="middle">{at[1]}</text>}
+    <line className="cs-s0" x1={X(0)} x2={X(losses.length - 1)} y1={y} y2={y} />{n > 0 && <line className="cs-on" x1={X(0)} x2={X(n - 1)} y1={y} y2={y} />}{losses.map(([t], k) => <g key={t} className={`cs-row${k < n ? ' on' : ''}`}><circle cx={X(k)} cy={y} r={k === n - 1 ? (small ? 7 : 9) : small ? 4 : 5.5} className={k === n - 1 ? 'now' : ''} />{!small && <text className="cs-b" x={X(k)} y={y + 30} textAnchor="middle">{t}</text>}</g>)}</svg>;
+}
+const kinds = { losses: Losses, rule: Rule, pass: Pass, hundred: Hundred, rice: Rice, depth: Depth, ports: Ports, peaks: Peaks, slope: Slope, under: Under, links: Links, strait: Strait, quick: Quick, times: Times, opens: Opens, roads: Opens, seven: SevenRow };
 export const ColumnStrip = (p: P) => { const K = kinds[p.step.strip!]; return <K key={`${p.step.strip}${p.i}`} {...p} />; };

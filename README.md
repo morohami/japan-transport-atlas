@@ -53,7 +53,7 @@
 
 宿場の絵（歌川広重「東海道五拾三次之内」55枚、渓斎英泉・歌川広重「木曽海道六拾九次之内」71枚）：東京国立博物館蔵。ColBase（https://colbase.nich.go.jp/）をもとに縮小。『東海道中膝栗毛』の話と狂歌は、国立国会図書館デジタルコレクションの1910年版（著作権切れ）で確かめた
 
-絵を足すときは `src/data/postArt.ts` の一覧に書き、`node scripts/data-build/post-art.mjs <tokaido か nakasendo> <元の絵の置き場>` で縮める。『東海道中膝栗毛』の50場面は `src/data/hiza.ts`、画面は `src/components/lab/HizaView.tsx`。
+絵を足すときは `src/data/postArt.ts` の一覧に書き、`node scripts/data-build/post-art.mjs <tokaido か nakasendo> <元の絵の置き場>` で縮める。『東海道中膝栗毛』はコラムの番外で、文は `src/data/taleHiza.ts`。
 
 ## 重ねるデータの出所と利用条件
 

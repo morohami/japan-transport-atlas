@@ -2,7 +2,7 @@ import type { CorridorId } from '../types/atlas';
 import type { State, Tab } from './store';
 /** 道筋の中で開く、その道の宿場と読み物。[id, 札の名前] */
 const trips: Partial<Record<CorridorId, readonly (readonly [string, string])[]>> = {
-  tokaido: [['tokaido', '宿場'], ['hiza', '膝栗毛']],
+  tokaido: [['tokaido', '宿場']],
   nakasendo: [['nakasendo', '中山道の宿場'], ['koshu', '甲州道中の宿場']],
   oshu: [['nikko', '日光道中の宿場'], ['oshu', '奥州道中の宿場']],
 };
