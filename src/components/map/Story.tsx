@@ -10,7 +10,7 @@ import { topOf } from '../../lib/ways';
 import { fromStart } from '../../lib/seen';
 import { Sources } from '../Rich';
 import { Stage } from '../Stage';
-const inside = { zoom: '.zoomer button[aria-label="拡大"]', grew: '.grew .layers-h', 'sta:tokaido-1': '.jn-sign button:last-child', 'terr:hakone:2': '.pl-t>.on+li>button', cor: '.cor-act .btn', speed: '.du-play' };
+const inside = { zoom: '.zoomer button[aria-label="拡大"]', grew: '.grew .layers-h', 'sta:tokaido-1': '.wy-s>.on .jn-sign button:last-child', 'terr:hakone:2': '.pl-t>.on+li>button', cor: '.cor-act .btn', speed: '.du-play' };
 /** いま押してもらう所。ふだん使うのと同じボタンや線を光らせる。「道」の枠が閉じていれば、まず枠の見出し */
 const spotOf = (x: Do, s: State): string => { const shut = '.layers.shut:not(.grew) .layers-h'; switch (x.k) {
   case 'route': return `.rt[data-route="${x.id}"] .rt-glow`; case 'nr': return `.nr-tag[data-nr="${x.id}"] path`; case 'mark': return `[data-mark="${x.id}"] .unscale>*`; case 'node': return `[data-node="${x.id}"] .nd-halo`; case 'sta': return '.beacon circle:last-child';

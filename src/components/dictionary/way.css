@@ -1,58 +1,60 @@
-/* 道筋。左は地図と、その下の帯。右は白い1枚。見方を替えても、どれも動かない */
-.way{--side:clamp(400px,40vw,600px)}
-.way-b{display:grid;grid-template:"map head" auto "map side" minmax(0,1fr) "foot side" auto/minmax(0,1fr) var(--side);background:var(--board)}
-.way-m{grid-area:map;position:relative;min-height:0;overflow:hidden}.way-h{grid-area:head;background:#fff;color:var(--ink)}.way-c{grid-area:side;min-height:0;background:#fff;color:var(--ink);position:relative}.way-f{grid-area:foot;min-width:0;background:var(--board);color:var(--board-ink);border-top:1px solid var(--board-line)}
-.way-c:empty::before{content:"読み込み中…";display:block;padding:40px 30px;color:var(--ink2);font-size:15px}
-.way-m .zoomer{bottom:16px}.way-m svg .relief,.way-m svg .relief-hi{display:block}.way-m svg .relief{opacity:.68}.way-m .tl{opacity:.65}.way:not(.at-cor) .way-m .tl-pass{display:none!important}
+/* 道筋。上は道の並びと見方。下は、いっぱいに広げた地図。その上に、地形と同じ濃い板が浮かび、送ると地図も進む */
+.way-b{display:grid;grid-template:"map" minmax(0,1fr) "foot" auto/minmax(0,1fr);background:var(--board)}
+.way-m{grid-area:map;position:relative;min-height:0;overflow:hidden}.way-f{grid-area:foot;min-width:0;background:var(--board);color:var(--board-ink);border-top:1px solid var(--board-line);z-index:5}
+.way-c{--ink:#fff;--ink2:var(--board-ink2);--sheet-line:var(--board-line);--sheet-2:var(--board-2);grid-area:map;position:absolute;right:14px;top:14px;bottom:14px;width:var(--side);z-index:4;border-radius:10px;background:var(--board);border:1px solid var(--board-line);color:#fff;overflow:hidden}
+.way-c:empty::before{content:"読み込み中…";display:block;padding:30px 22px;color:var(--ink2);font-size:15px}
+.way-m .zoomer{bottom:16px;right:calc(var(--side) + 28px)}.way-m svg .relief,.way-m svg .relief-hi{display:block}.way-m svg .relief{opacity:.68}.way-m .tl{opacity:.65}.way:not(.at-cor) .way-m .tl-pass{display:none!important}.way-m .cor-none{left:calc((100% - var(--side))/2)}
 
-/* 頭：道の名前と、3つの見方 */
-.way-h{padding:18px 30px 0}.way-h h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:27px;font-weight:700;line-height:1.3}.way-h h2 small{font-size:14px;font-weight:400;color:var(--ink2)}
-.way-l{display:flex;gap:26px;margin:8px -30px 0;padding:0 30px;border-bottom:1px solid var(--sheet-line)}.way-l button{padding:8px 0 9px;font-size:16.5px;line-height:1.5;color:var(--ink2);white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:-1px}.way-l button:hover{color:var(--ink);border-color:var(--sheet-line)}.way-l button[aria-current]{color:var(--ink);font-weight:700;border-color:var(--amber)}
-.way-r{display:flex;gap:6px;padding:10px 0}.way-r button{padding:5px 16px;border-radius:99px;font-size:15px;color:var(--ink2)}.way-r button:hover{background:var(--sheet-2)}.way-r button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
-
-/* 右の1枚の中身 */
-.way-c>*{position:absolute;inset:0}.way-j>.jn-card,.way-c>.case-card,.way-v{height:100%;overflow:auto}.way-c>.case-card{padding:14px 30px 44px}.way-c .case-lead{margin-top:0}.way-c .cor-act{margin-top:10px}
-.way .way-j .jn-card .art{width:min(100%,calc((100dvh - 560px)*1.52),540px);min-width:min(100%,380px)}.way-j .jn-text{width:calc(100% - 60px)}
-.way-j.hz .jn-card{background:#fff;padding:22px 30px 28px}
-.way-v{--a:#8ec5ff;--b:#ffc43d;padding:20px 0 40px}.way-v .du-say{padding:0 30px;font-size:22px}.way-v .du-say .du-a,.way-v .du-say .du-b{color:var(--ink);background:linear-gradient(transparent 64%,var(--a) 64%)}.way-v .du-say .du-b{background-image:linear-gradient(transparent 64%,var(--b) 64%)}
-.way-v .du-note{padding:10px 30px 0}.way-v .du-list{overflow:visible;padding:0 20px;--dn:0px;--dt:0px}.way-v .du-fig{margin-top:0}
-.way-v .du-list li button{height:auto;grid-template-columns:minmax(0,1fr) auto;padding:6px 10px 0}.way-v .du-list .du-bar{grid-column:1/-1;grid-row:2;height:20px;margin-top:2px}.way-v .du-bar>i,.way-v .du-bar u{top:4px;height:12px}.way-v .du-n{padding:0}.way-v .du-n b,.way-v .du-n small{display:inline}.way-v .du-n small{margin-left:8px}.way-v .du-t{padding:0}.way-v .du-head{margin:0 10px}.way-v .du-head i small{display:none}
-.way-v .du-pairs{margin:20px 10px 0}.way-v .du-pairs button{border-color:var(--sheet-line)}.way-v .du-pairs button:hover{border-color:var(--ink)}.way-v .race-table{margin:18px 10px 0}
-.way-v .cite{color:var(--ink2)}.way-v .cite summary:hover{color:var(--sign-blue)}.way-v .cite a{color:#1f4fa3}
+/* 前の段までの道も、どこを通ったか見えるように残す */
+.at-cor .way-m .rt-under{stroke-opacity:.34}.at-cor .way-m .rt-ghost .rt-line{stroke-opacity:.8;stroke-width:calc(2.2px/var(--k))}.at-cor .way-m .rt-hl .rt-line{stroke-width:calc((var(--w) + 1.6px)/var(--k))}
+/* 板の中身 */
+.way-c>*{position:absolute;inset:0}.way-j>.jn-card,.way-c>.case-card,.way-v{height:100%;overflow:auto;outline:none;scrollbar-width:thin;scrollbar-color:#dcebf566 transparent;position:relative;background:none}
+.way-c>.case-card{position:absolute;padding:18px 22px 0}.way-c .case-lead{font-size:15px;line-height:1.75;margin:0;color:#c9dfed}
+.wy-e{font-size:14px;font-weight:700;color:#9bd2f7;line-height:1.5}.wy-t>li>button b{display:flex;align-items:baseline;gap:9px;font-size:19px;line-height:1.5;font-weight:700}.steps.wy-t .on>button b{font-size:19px}.wy-t>li>button b i{flex:none;width:18px;height:5px;border-radius:3px;transform:translateY(-5px)}.pl-t.wy-t>li:has(>.wy-e)::before{top:35px}.pl-t.wy-t>li>button time{font-size:26px}
+.steps .wy-k{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}.steps .wy-k button{width:auto;margin:0}.steps .wy-m{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;margin-left:-6px!important;font-size:13.5px;color:#9bd2f7;border-radius:5px}.steps .wy-m:hover{background:var(--board-3);color:#fff}
+.wy-end{padding:14px 0 30px}.way-c .cor-hard{margin-top:18px}.way-c .cor-hard .mini-btn{margin:0}.way-c h3{color:#fff}.way-c .mini-btn{color:#cfe7f7;border-color:#5d8aa8}.way-c .mini-btn:hover{background:var(--board-3);color:#fff}.way-c .lk{text-decoration-color:#9bd2f7}.way-c .lk:hover{background:var(--board-3);color:#fff}.way-c .cite a,.way-c .art-c a{color:#9bd2f7}.way-c .cite summary:hover,.way-c .art-off:hover{color:#fff}.way-c .art-off{color:#a9c3d3}.way-c .cor-tale summary::marker,.way-c .cor-tale summary:hover{color:#9bd2f7}.way-c .bars i{background:#9bd2f7}
+.wy-s{list-style:none;margin:0;padding:0}.way-j>.jn-card{padding:0}.way-j .wy-s>li{padding:14px 18px 30px;border-bottom:1px solid var(--board-line)}.way-j .wy-s>li:last-child{border:0}
+.way-c .ss h3{color:var(--ink)}.way-c .ss{--ink:#14252f;--ink2:#4a5f6b;color:var(--ink);box-shadow:0 2px 0 #9db0b8,0 8px 18px #04101a80}.way .way-j .jn-card .art{width:100%;min-width:0}.way-c .town .town-r{color:#ffd98a}.way-c .hl,.way-c .town dd{color:#fff}
+.way-v{--a:#8ec5ff;--b:#ffc43d;padding:20px 0 30px}.way-v .du-say{padding:0 22px;font-size:22px}.way-v .du-note{padding:10px 22px 0}.way-v .du-list{overflow:visible;padding:0 12px;--dn:0px;--dt:0px}.way-v .du-fig{margin-top:0}
+.way-v .du-list li button{height:auto;grid-template-columns:minmax(0,1fr) auto;padding:6px 10px 0}.way-v .du-list li button.on{background:var(--board-3)}.way-v .du-list .du-bar{--g:#2c5875;--h:#5d86a2;grid-column:1/-1;grid-row:2;height:20px;margin-top:2px}.way-v .du-bar>i,.way-v .du-bar u{top:4px;height:12px}.way-v .du-n{padding:0}.way-v .du-n b,.way-v .du-n small{display:inline}.way-v .du-n small{margin-left:8px}.way-v .du-t{padding:0}.way-v .du-head{margin:0 10px}.way-v .du-head i small{display:none}.way-v .du-pairs{margin:20px 10px 0}.way-v .race-table{margin:18px 10px 0}
 
 /* 帯：どの見方でも、左に押す所、右に道や時間の目盛り */
 .wf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center;height:88px;padding:0 30px 0 20px;margin:0}
 .wf .wf-go{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;height:46px;margin:0;padding:0 20px 0 16px;border-radius:99px;background:var(--amber);color:#1d1600;font-size:15.5px;font-weight:700;line-height:1.3;white-space:nowrap}.wf .wf-go:hover{background:#ffd675}.wf .wf-go svg{flex:none}
 .wf-back{width:46px;height:46px;border-radius:50%;border:1px solid var(--board-line);display:grid;place-items:center}.wf-back:hover:not(:disabled){border-color:#fff}.wf-back:disabled{opacity:.35}
-.wf-hz{grid-template-columns:auto minmax(150px,auto) minmax(0,1fr);gap:0 10px}.wf-hz .jn-strip{margin-left:14px}.wf-hz .wf-go{justify-content:space-between;text-align:left;max-width:230px;padding:0 14px 0 20px;white-space:normal;font-size:14.5px}.wf-hz .wf-go small{display:block;font-size:12px;font-weight:400}
+
 .wf-du{grid-template-columns:auto auto minmax(0,1fr);--a:#8ec5ff;--b:#ffc43d}.wf-du .du-clock{min-width:150px}
 .wf .jn-track::before{background:var(--board-line)}.wf .jn-done{background:var(--amber)}.wf .jn-track button::before{background:#7fa3b8}.wf .jn-track button.past::before{background:var(--amber)}.wf .jn-track button.mk-t::before{background:var(--board);border-color:#ff8f70}.wf .jn-track button.on::before{background:#c33a1c;border-color:#fff;box-shadow:none}.wf .jn-track button:hover::before{background:#fff}
 .wf .jn-track span{color:#ffb19a}.wf .jn-track .jn-end{color:#fff}.jn-end small{font-size:12.5px;font-weight:400;color:var(--board-ink2);margin-left:8px}
-.wf .hz-track .hz-p{color:var(--board-ink2);border-color:var(--board-line)}.wf .hz-track .hz-p.on{color:#fff}.wf .hz-track button.past:not(.hz-p)::before{background:var(--amber)}.wf .hz-track button:not(.hz-p,.past,.on)::before{background:#7fa3b8}
+.wf .ag-track .ag-p{color:var(--board-ink2);border-color:var(--board-line)}.wf .ag-track .ag-p.on{color:#fff}.wf .ag-track button.past:not(.ag-p)::before{background:var(--amber)}.wf .ag-track button:not(.ag-p,.past,.on)::before{background:#7fa3b8}
 .wf-ages{position:relative;display:flex;justify-content:space-between;height:56px}.wf-ages::before,.wf-ages::after{content:"";position:absolute;left:32px;right:32px;top:18px;height:4px;background:var(--board-line)}.wf-ages::after{background:var(--amber);transform-origin:0 0;transform:scaleX(var(--at));transition:transform .5s}
 .wf-ages u{text-decoration:none}.wf-ages{padding-right:20px}.wf-ages::before,.wf-ages::after{right:52px}.wf-ages li{width:64px;display:flex;justify-content:center}.wf-ages button{position:relative;z-index:1;padding-top:33px;font-size:14px;color:var(--board-ink2);white-space:nowrap}.wf-ages button::before{content:"";position:absolute;left:50%;top:13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#7fa3b8}.wf-ages .past::before{background:var(--amber)}.wf-ages button:hover{color:#fff}.wf-ages button[aria-pressed=true]{color:#fff;font-weight:700}.wf-ages button[aria-pressed=true]::before{width:20px;height:20px;top:10px;margin-left:-10px;background:#c33a1c;border:3px solid #fff}.wf-ages .none::before{background:var(--board);border:2px solid #7fa3b8}
 
-@media(max-width:1250px) and (min-width:901px){.wf .hz-track .hz-p{font-size:12px;overflow:hidden;padding-left:4px}}
-/* 高さの足りない画面では、どの見方でも同じに、道の形の絵をしまう */
-@media(max-height:820px),(max-width:900px){.way .cor-strip svg{display:none}.way .cor-strip b{margin-top:0}.way .cor-strip{display:flex;padding-top:4px;scrollbar-width:none}.way .cor-strip li{flex:0 0 auto}.way .cor-strip button{white-space:nowrap;padding:6px 10px}}
-@media(max-height:820px){.way-h{padding-top:12px}.way-h h2{font-size:23px}.way-l{margin-top:2px}.wf{height:74px}}
-@media(max-width:1150px){.wf .wf-go:not(.wf-hz *){width:46px;padding:0}.wf .wf-go:not(.wf-hz *) span{display:none}.wf{gap:0 16px}}
+.wf .jn-strip{min-width:0}
+@media(max-width:1250px) and (min-width:901px){.wf .ag-track .ag-p{font-size:12px;overflow:hidden;padding-left:4px}}
+/* 道の並びの絵は、よほど低い画面でなければ、どの見方でも出す */
+@media(min-width:768px) and (min-height:681px){.way .cor-strip svg{display:block!important}.way .cor-strip b{margin-top:6px!important}}
+@media(max-height:820px){.wf{height:70px}}
+@media(max-width:1150px){.wf .wf-go{width:46px;padding:0}.wf .wf-go span{display:none}.wf{gap:0 16px}}
 
-/* 携帯：上から、地図、見方、中身、帯 */
+/* 携帯：地図の下に、板をそのまま続ける */
 @media(max-width:900px){
-.way-b{grid-template:"map" minmax(170px,32%) "head" auto "side" minmax(0,1fr) "foot" auto/minmax(0,1fr)}
-.way-h{padding:2px 16px 0}.way-h h2{display:none}.way-l{gap:0;margin:0 -16px;padding:0 6px}.way-l button{flex:1;padding:8px 4px 7px;font-size:15.5px}.way-r{padding:8px 0}
-.way-c>.case-card{padding:14px 16px 40px}.way-j .jn-text{width:auto}.way-j.hz .jn-card{padding:16px 16px 24px}.way-v{padding-top:14px}.way-v .du-say{padding:0 16px;font-size:19px}.way-v .du-note{padding:8px 16px 0}.way-v .du-list{padding:0 6px}
-.wf{height:72px;padding:0 16px 0 12px;gap:0 12px}.wf-hz{grid-template-columns:auto minmax(0,1fr)}.wf-hz .wf-go{max-width:none}.wf-hz .jn-strip{display:none}.wf .jn-strip{padding:0 10px}.wf-du .du-clock{min-width:0}.wf-du .du-clock strong{font-size:19px;white-space:nowrap}.wf-du .du-clock span{display:none}.wf-du .du-track{grid-column:auto;margin:0}.wf-ages button{font-size:13px}.wf-ages u{display:none}.wf-ages{padding:0}.wf-ages::before,.wf-ages::after{right:32px}
+.way-b{grid-template:"map" minmax(170px,36%) "side" minmax(0,1fr) "foot" auto/minmax(0,1fr)}
+.way-c{grid-area:side;position:relative;inset:auto;width:auto;border:0;border-top:1px solid var(--board-line);border-radius:0}
+.way-c>.case-card{padding:14px 16px 0}.way-j .wy-s>li{padding:12px 16px 26px}.way-v{padding-top:14px}.way-v .du-say{padding:0 16px;font-size:19px}.way-v .du-note{padding:8px 16px 0}.way-v .du-list{padding:0 6px}
+.way-m .cor-none{left:50%}
+.wf{height:64px;padding:0 16px 0 12px;gap:0 12px}.wf .jn-strip{padding:0 10px}.wf .ag-track .ag-p{font-size:12px;overflow:hidden;padding-left:4px}.wf-du .du-clock{min-width:0}.wf-du .du-clock strong{font-size:19px;white-space:nowrap}.wf-du .du-clock span{display:none}.wf-du .du-track{grid-column:auto;margin:0}
 .way-m .zoomer button:not(:last-child){display:none}.way-m .zoomer{bottom:8px;right:8px}.way .race-n{font-size:13px}.way .race-w{font-size:12px}}
-@media(max-width:900px) and (max-height:560px){.way-b{display:block;overflow:auto}.way-m{height:240px}.way-c>*{position:relative;height:auto}.way-j>.jn-card,.way-v{height:auto;overflow:visible}.way-f{position:sticky;bottom:0;z-index:2}}
+@media(max-width:900px) and (max-height:560px){.way-b{grid-template:"map side" minmax(0,1fr) "foot foot" auto/minmax(0,1fr) minmax(0,1fr)}}
 
+/* 話の横 */
+.told-page .way-c{position:relative;inset:auto;width:auto;grid-area:side;border:0;border-radius:0}.told-page .way-m .zoomer{right:14px}.told-page .way-m .cor-none{left:50%}
 /* 話の横：頭は上に1列、帯は下いっぱい。移り変わりは地図だけ、速さは比べた言葉と地図 */
-.told-page .way-b{grid-template:"head head" auto "map side" minmax(0,1fr) "foot foot" auto/minmax(0,42fr) minmax(0,58fr)}
-.told-page .way-h{display:flex;align-items:center;gap:0 26px;padding:0 24px;border-bottom:1px solid var(--sheet-line)}.told-page .way-h h2{font-size:18px;white-space:nowrap}.told-page .way-h h2 small{display:none}.told-page .way-l{margin:0;padding:0;border:0;gap:20px}.told-page .way-l button{font-size:15px;padding:7px 0 6px;margin:0}
-.told-page .at-cor .way-b,.told-page .at-speed .way-b{grid-template:"head" auto "side" auto "map" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .at-cor .way-c{display:none}
-.told-page .at-speed .way-c{background:var(--board);color:#fff}.told-page .at-speed .way-c>*{position:static;height:auto;padding:0}.told-page .way-v .du-say{padding:16px 30px 14px;font-size:clamp(21px,1.9vw,29px)}.told-page .way-v .du-say .du-a{color:var(--a);background:none}.told-page .way-v .du-say .du-b{color:var(--b);background:none}
-@media(max-width:900px){.told-page .at-sta .way-b{grid-template:"side" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .at-sta .way-m,.told-page .way-h{display:none}.told-page .at-cor .way-b,.told-page .at-speed .way-b{grid-template:"side" auto "map" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .way-v .du-say{padding:8px 16px;font-size:17px}.told-page .wf{height:62px}.told-page .at-speed .way-f{display:none}}
+.told-page .way-b{grid-template:"map side" minmax(0,1fr) "foot foot" auto/minmax(0,42fr) minmax(0,58fr)}
 
-/* 物語の札は、地図の上に置く。右の1枚と帯は隠さない */
-@media(min-width:901px){.app .story.at-cor,.app .story.at-sta,.app .story.at-speed{right:calc(clamp(400px,40vw,600px) + 14px);bottom:102px}}
+.told-page .at-cor .way-b,.told-page .at-speed .way-b{grid-template:"side" auto "map" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .at-cor .way-c{display:none}
+.told-page .at-speed .way-c{background:var(--board);color:#fff}.told-page .at-speed .way-c>*{position:static;height:auto;padding:0}.told-page .way-v .du-say{padding:16px 30px 14px;font-size:clamp(21px,1.9vw,29px)}.told-page .way-v .du-say .du-a{color:var(--a);background:none}.told-page .way-v .du-say .du-b{color:var(--b);background:none}
+@media(max-width:900px){.told-page .at-sta .way-b{grid-template:"side" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .at-sta .way-m,.told-page .way-x{display:none}.told-page .at-cor .way-b,.told-page .at-speed .way-b{grid-template:"side" auto "map" minmax(0,1fr) "foot" auto/minmax(0,1fr)}.told-page .way-v .du-say{padding:8px 16px;font-size:17px}.told-page .wf{height:62px}.told-page .at-speed .way-f{display:none}}
+
+/* 物語の札は、地図の上に置く。板と帯は隠さない */
+@media(min-width:901px){.app .story.at-cor,.app .story.at-sta,.app .story.at-speed{right:calc(clamp(372px,31.5vw,470px) + 84px);bottom:102px}}
