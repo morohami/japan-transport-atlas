@@ -11,7 +11,7 @@ import { telling, useStore } from '../../lib/store';
 import type { Route } from '../../types/atlas';
 import { AtlasMap, Pin, type MapRoute } from '../map/AtlasMap';
 import { Rich, Sources } from '../Rich';
-export type C = (typeof corridors)[number]; const ages: [string, (e: number) => boolean, 'ancient' | 'edo' | 'meiji' | 'modern'][] = [['古代', (e) => e === 1, 'ancient'], ['江戸', (e) => e === 2, 'edo'], ['明治〜戦前', (e) => e === 3, 'meiji'], ['高度成長〜現代', (e) => e >= 4, 'modern']];
+export type C = (typeof corridors)[number]; const ages: [string, (e: number) => boolean, 'ancient' | 'edo' | 'meiji' | 'modern'][] = [['古代', (e) => e === 1, 'ancient'], ['江戸時代', (e) => e === 2, 'edo'], ['明治〜戦前', (e) => e === 3, 'meiji'], ['高度成長〜現代', (e) => e >= 4, 'modern']];
 export const linesOf = (c: C) => c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air');
 /** 陸の線があれば、その範囲に合わせる（船の線は長くはみ出すため） */
 export const landOf = (rs: Route[]) => { const l = rs.filter((r) => r.mode !== 'sea_route'); return l.length ? l : rs; };

@@ -4849,6 +4849,342 @@ const raw = [
   "url": "https://www.city.yokosuka.kanagawa.jp/8150/shishi/documents/oakiyama-tsushin_14.pdf",
   "publishedOrUpdated": "2024年6月1日",
   "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143",
+  "title": "あの日の公文書：7月1日 東海道線全線開通",
+  "publisher": "国立公文書館",
+  "url": "https://www.archives.go.jp/naj_news/14/anohi.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143b",
+  "title": "青函トンネルの構造",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/02.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143c",
+  "title": "青函トンネルのあらまし",
+  "publisher": "北海道旅客鉄道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/01.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-143d",
+  "title": "九州新幹線の全線開業についての資料（所要時間の変化）",
+  "publisher": "九州旅客鉄道（国土交通省に掲載）",
+  "url": "https://www.mlit.go.jp/common/000209458.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150",
+  "title": "道の歴史：古代の道（七道駅路の幅員について）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/road/michi-re/1-2.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150b",
+  "title": "『福井県史』通史編1 原始・古代：駅馬の制",
+  "publisher": "福井県文書館",
+  "url": "https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T1/4-01-03-01-02.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150c",
+  "title": "鬼怒川・小貝川の舟運：江戸時代の輸送力",
+  "publisher": "国土交通省 関東地方整備局 下館河川事務所",
+  "url": "https://www.ktr.mlit.go.jp/shimodate/shimodate_know040.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150d",
+  "title": "レファレンス事例：千石船の大きさ",
+  "publisher": "国立国会図書館 レファレンス協同データベース",
+  "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000098956&page=ref_view",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150e",
+  "title": "荒波を越えた男たちの夢が紡いだ異空間（展示資料）",
+  "publisher": "致道博物館・鶴岡市北前船日本遺産推進協議会",
+  "url": "https://www.kitamae-bune.com/__wp/wp-content/uploads/2023/02/8a8138473d9c702e8b2df2a8752a8d13.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-150f",
+  "title": "瀬戸内の寄港地の企画展資料",
+  "publisher": "広島県東広島市",
+  "url": "https://www.city.higashihiroshima.lg.jp/material/files/group/86/20210514.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-151",
+  "title": "本の万華鏡 第32回 第1章（鉄道の開業まで）",
+  "publisher": "国立国会図書館",
+  "url": "https://www.ndl.go.jp/kaleido/entry/32/1.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-151b",
+  "title": "金融史年表（明治元年〜45年）",
+  "publisher": "日本銀行金融研究所",
+  "url": "https://www.imes.boj.or.jp/jp/historical/kinyushi/nenpyo1868_1912.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-151c",
+  "title": "碓氷峠鉄道施設（概要）",
+  "publisher": "群馬県",
+  "url": "http://worldheritage.pref.gunma.jp/pdf/ks003/usui-t.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-152",
+  "title": "昭和39年度 運輸白書：東海道新幹線",
+  "publisher": "運輸省（国土交通省）",
+  "url": "https://www.mlit.go.jp/hakusyo/transport/shouwa39/ind040301/002.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-152b",
+  "title": "昭和40年度 運輸白書：東海道新幹線の開業",
+  "publisher": "運輸省（国土交通省）",
+  "url": "https://www.mlit.go.jp/hakusyo/transport/shouwa40/ind040201/002.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-152c",
+  "title": "昭和45年度 運輸白書：新幹線の保安装置",
+  "publisher": "運輸省（国土交通省）",
+  "url": "https://www.mlit.go.jp/hakusyo/transport/shouwa45/ind020203/001.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-152d",
+  "title": "近代日本人の肖像：十河信二",
+  "publisher": "国立国会図書館",
+  "url": "https://www.ndl.go.jp/portrait/datas/404",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-153",
+  "title": "道路行政をめぐる主な経緯について（資料3）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/common/000044521.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-153b",
+  "title": "日本が世界銀行から貸出を受けた31のプロジェクト：名神高速道路（尼崎〜栗東）",
+  "publisher": "世界銀行",
+  "url": "https://www.worldbank.org/ja/country/japan/brief/31-projects-japan-highway1st",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-153c",
+  "title": "日本が世界銀行から貸出を受けた31のプロジェクト：東名高速道路",
+  "publisher": "世界銀行",
+  "url": "https://worldbank.org/ja/country/japan/brief/31-projects-tomei-expressway",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-153d",
+  "title": "名神高速道路の整備効果",
+  "publisher": "NEXCO中日本",
+  "url": "https://www.c-nexco.co.jp/corporate/operation/stock_effect/pdf/160414_stock_meishin.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-154",
+  "title": "日本の重大海難：汽船洞爺丸遭難事件",
+  "publisher": "海難審判所",
+  "url": "https://www.mlit.go.jp/jmat/monoshiri/judai/20s/20s_toya.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-154b",
+  "title": "瀬戸マーレ vol.45：夢の架け橋ヒストリー",
+  "publisher": "本州四国連絡高速道路",
+  "url": "https://www.jb-honshi.co.jp/kanko/seto_mare/hashiyasume/vol45.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-154c",
+  "title": "青函トンネルのあゆみ（完成前）",
+  "publisher": "JR北海道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/03_01.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-154d",
+  "title": "数字で見る青函トンネル",
+  "publisher": "JR北海道",
+  "url": "https://www.jrhokkaido.co.jp/network/seikan/05.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-154e",
+  "title": "よくあるご質問：本州四国連絡橋",
+  "publisher": "本州四国連絡高速道路",
+  "url": "https://www.jb-honshi.co.jp/customer_index/guide/faq/qa_bridge.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-155",
+  "title": "ものしり博士のドボク教室：海の底にトンネルを掘る",
+  "publisher": "土木学会",
+  "url": "https://www.jsce.or.jp/contents/hakase/tunnel/tunnel06.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-155b",
+  "title": "東急100年史 第8章",
+  "publisher": "東急",
+  "url": "https://www.tokyu.co.jp/history/chapter08_2_1/",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-155c",
+  "title": "大深度地下とは",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/toshi/daisei/crd_daisei_tk_000007.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-156",
+  "title": "コンテナ船の大型化と最大水深岸壁の推移",
+  "publisher": "国土交通省 関東地方整備局",
+  "url": "https://www.pa.ktr.mlit.go.jp/kyoku/work/pdf/01/p05.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-156b",
+  "title": "品川コンテナ埠頭の概要",
+  "publisher": "東京港埠頭",
+  "url": "https://www.tptc.co.jp/guide/shinagawa/about",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-156c",
+  "title": "コンテナ船（日本郵船これくしょん）",
+  "publisher": "日本郵船",
+  "url": "https://www.nyk.com/stories/01/04/20250806.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-157",
+  "title": "世界の港湾別コンテナ取扱個数ランキング",
+  "publisher": "国土交通省 港湾局",
+  "url": "https://www.mlit.go.jp/statistics/details/content/002045536.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-157b",
+  "title": "国際コンテナ戦略港湾政策（政策レビュー）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/common/001125138.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158",
+  "title": "水戸市史（古代の駅制の章）",
+  "publisher": "茨城県水戸市",
+  "url": "https://www.city.mito.lg.jp/uploaded/attachment/10822.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158b",
+  "title": "東海道Q&A：宿駅伝馬制度って、なんのこと？",
+  "publisher": "国土交通省 関東地方整備局 横浜国道事務所",
+  "url": "https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index1/a0105.htm",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158c",
+  "title": "助郷に関する古文書を読む",
+  "publisher": "埼玉県さいたま市",
+  "url": "https://www.city.saitama.lg.jp/004/005/004/005/008/099/komonjo/komonjokouzaweb_d/fil/kaisetsu4.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158d",
+  "title": "天保武鑑 解説（福井藩の参勤交代）",
+  "publisher": "福井県文書館",
+  "url": "https://www.library-archives.pref.fukui.lg.jp/bunsho/file/614192.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158e",
+  "title": "中山道と和宮（企画展「中山道と桶川」関連講座資料）",
+  "publisher": "埼玉県桶川市",
+  "url": "https://www.city.okegawa.lg.jp/material/files/group/42/R6_tennjikaisetu3.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-158f",
+  "title": "レファレンス事例：明和の大一揆",
+  "publisher": "国立国会図書館 レファレンス協同データベース",
+  "url": "https://crd.ndl.go.jp/reference/modules/d3ndlcrdentry/index.php?page=ref_view&id=1000328186",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-159",
+  "title": "第63回国会 衆議院運輸委員会（1970年4月24日）提案理由の説明",
+  "publisher": "国会会議録（国立国会図書館）",
+  "url": "https://kokkai.ndl.go.jp/txt/106303830X02019700424/5",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-159b",
+  "title": "国鉄清算事業団の債務等の処理に関する報告（令和6年度）",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/report/press/content/001980124.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-159c",
+  "title": "国鉄改革時のバス転換路線の考え方",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/tetudo/content/001464075.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-159d",
+  "title": "大深度地下利用",
+  "publisher": "国土交通省 近畿地方整備局",
+  "url": "https://www.kkr.mlit.go.jp/kensei/country/daisindo/01_01.html",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-159e",
+  "title": "地表面陥没事象等について（2021年4月）",
+  "publisher": "NEXCO東日本ほか",
+  "url": "https://www.e-nexco.co.jp/news/cms_assets/news/2021/04/02/01.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-160",
+  "title": "機構債 基本説明書（令和8年版）",
+  "publisher": "日本高速道路保有・債務返済機構",
+  "url": "https://www.jehdra.go.jp/pdf/irpdf/kihonsetsumeisho.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-160b",
+  "title": "高速道路の更新事業の経緯等について",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/policy/shingikai/content/001718020.pdf",
+  "verifiedDate": "2026-12-28"
+ },
+ {
+  "id": "SRC-160c",
+  "title": "道路整備特別措置法等の改正について",
+  "publisher": "国土交通省",
+  "url": "https://www.mlit.go.jp/policy/shingikai/content/001587622.pdf",
+  "verifiedDate": "2026-12-28"
  }
 ] as const;
 export type SourceId = (typeof raw)[number]['id'];
