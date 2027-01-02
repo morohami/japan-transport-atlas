@@ -22,3 +22,6 @@
 /* 話の横で狭くなったとき（道筋）と携帯：看板を95pxほどに */
 @container (max-width:600px){.ss{top:-53px;margin-bottom:12px}.ss-sub{height:22px;padding:5px 8px 0;font-size:12.5px;line-height:17px}.ss-sub span{margin-left:8px}.ss h2,.ss h3{height:30px;padding:0 8px 3px;font-size:22px}.ss.n1 h2,.ss.n1 h3{font-size:20px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:42px}.ss-band button{font-size:15px;padding:0 10px}.ss-band small{font-size:12px}}
 @media(max-width:767px){.ss{top:-53px;margin-bottom:12px}.ss-sub{height:22px;padding:5px 40px 0;font-size:12.5px;line-height:17px}.ss-sub span{margin-left:8px}.ss h2,.ss h3{height:30px;padding:0 40px 3px;font-size:22px}.ss.n1 h2,.ss.n1 h3{font-size:20px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:42px}.ss-band button{font-size:15px;padding:0 10px}.ss-band small{font-size:12px}.drawer .ss{top:0}.drawer:has(.ss) .drawer-body{padding-top:2px}.drawer:has(.ss) .drawer-x{top:36px;right:22px}.sc-p{font-size:16px}.jn-card .sc .art{width:100%}}
+/* 引き出しの中では、上の1行が閉じるボタンに触れないように詰める */
+.drawer .ss-sub{font-size:13px}.drawer .ss-sub span{margin-left:8px}
+@media(max-width:767px){.drawer .ss-sub{font-size:12px}.drawer .ss-sub span{margin-left:6px}}
