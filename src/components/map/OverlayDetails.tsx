@@ -3,6 +3,7 @@ import { netData } from '../../lib/net';
 import { byName, kmOf, neighbors } from '../../lib/stations';
 import { stopData } from '../../lib/stops';
 import { LineWalk } from './LineWalk';
+import { Around } from './StationDetail';
 import { kindLabel, landmarkById } from '../../data/landmarks';
 import { postById, posts, roads, shinStations } from '../../data/posts';
 import { routeById } from '../../data/routes';
@@ -31,14 +32,13 @@ export function PostDetail({ id }: { id: string }) {
 }
 const openOf: Record<string, string> = { 東海道: '1964年に東京〜新大阪が一度に開業', 山陽: '1972年に岡山まで、1975年に博多まで開業', 東北: '1982年に大宮〜盛岡が開業し、2010年に新青森へ届いた', 上越: '1982年に大宮〜新潟が開業', 北陸: '1997年に長野、2015年に金沢、2024年に敦賀へ延びた', 九州: '2004年に南半分が先に開き、2011年に博多とつながった', 北海道: '2016年に新函館北斗まで開業', 西九州: '2022年に武雄温泉〜長崎が開業' };
 export function ShinDetail({ id }: { id: string }) {
-  const { s: st, d } = useStore(); const { data: net } = useLazy(true, netData); const s = shinStations.find((x) => x.name === id); if (!s) return null;
+  const { s: st } = useStore(); const { data: net } = useLazy(true, netData); const s = shinStations.find((x) => x.name === id); if (!s) return null;
   const main = s.lines.split('・')[0]; const first = Math.min(...shinStations.filter((x) => x.lines.includes(main)).map((x) => x.years[x.lines.split('・').indexOf(main)])); const mine = s.years[0]; const late = mine > first;
   const sta = net?.stations.filter((x) => x.name === s.name && kmOf(x.at, s.at) < 1.2).sort((x, y) => x.from - y.from)[0]; const nb = net && sta ? neighbors(net, sta, main + '新幹線', Math.max(st.year, mine)) : []; const old = sta && sta.from < s.from ? sta.from : 0;
   const infill = late && nb.length === 2 && nb.every((n) => (shinStations.find((x) => x.name === n.s.name)?.from ?? 9999) < mine);
-  return <>{net && sta ? <LineWalk net={net} s={sta} year={Math.max(st.year, mine)} shin /> : <StationSign kind="shin" name={s.name} sub={s.lines} mid="新幹線の駅" />}
+  return <>{net && sta ? <LineWalk net={net} s={sta} year={Math.max(st.year, mine)} shin /> : <StationSign kind="shin" name={s.name} at={s.lines.split('・')[0] + '新幹線'} />}
     <section><p className="ss-year in"><strong>{s.from}</strong>年に新幹線の駅になった</p><p>{infill ? `あとから足された駅。${main}新幹線がここを通りはじめてから${mine - Math.min(...nb.map((n) => shinStations.find((x) => x.name === n.s.name)!.from))}年後に開いた。` : `${main}新幹線は、${openOf[main]}。`}{old ? `在来線などの駅としては${old}年からあり、${s.from - old}年後に新幹線が来た。` : sta ? '新幹線のために新しくつくられた駅。' : ''}</p></section>
-    {sta && <section><button className="btn wide" onClick={() => d({ t: 'select', sel: { type: 'sta', id: String(sta.id) } })}>この駅に来た全部の路線を見る<ArrowRight size={14} /></button></section>}
-    <section><Sources ids={['SRC-39', 'SRC-37', 'SRC-39e']} /></section></>;
+    {sta ? <Around s={sta} ids={['SRC-37']} /> : <section><Sources ids={['SRC-39', 'SRC-37', 'SRC-39e']} /></section>}</>;
 }
 export function LineDetail({ id }: { id: string }) {
   const { s, d } = useStore(); const { data: col } = useLazy(true, colorData); const c = col?.lines.find((x) => x.line.id === id); const { data } = useLazy(true, railData); const { data: net } = useLazy(true, netData), { data: all } = useLazy(true, stopData); const l = data?.lines.find((x) => x.id === id); if (!l) return null; const pts = net ? l.pts.map((p) => ({ name: p.name, sta: byName(net, p.name, p.x, p.y) })) : []; const ids = new Set(pts.map((p) => p.sta?.id)); const best = all?.map((o) => ({ o, n: o.s.filter((q) => ids.has(q[0])).length })).filter((o) => o.n >= pts.length * 0.9 && o.n > 1).sort((a, b) => b.n / b.o.s.length - a.n / a.o.s.length)[0]; const rank = new Map(best?.o.s.map((q, i) => [q[0], i])); const list = best ? [...pts].sort((a, b) => (rank.get(a.sta?.id ?? -1) ?? 999) - (rank.get(b.sta?.id ?? -1) ?? 999)) : pts; const r = l.routeId ? routeById.get(l.routeId) : undefined;

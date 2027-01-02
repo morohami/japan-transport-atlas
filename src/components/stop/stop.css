@@ -1,27 +1,19 @@
-/* 駅の看板。板（上の1行36px＋名前50px）と、色の帯54px。読み進めると上の1行だけが隠れ、名前と帯が残る */
-.ss{--s:#8a5b00;position:sticky;top:-37px;z-index:1;background:#fff;border:1px solid #9db0b8;border-radius:8px;overflow:hidden;text-align:center;box-shadow:0 2px 0 #9db0b8;margin:0 0 16px}
+/* 駅の看板。板（名前60px）と色の帯（56px）。読み進めても上に残る。帯のまん中に、今いる所を書く */
+.ss{--s:#8a5b00;position:sticky;top:0;z-index:1;background:#fff;border:1px solid #9db0b8;border-radius:8px;overflow:hidden;text-align:center;box-shadow:0 2px 0 #9db0b8;margin:0 0 16px}
 .ss-mark{--s:#a8321a}.ss-sta{--s:var(--sign-green)}.ss-shin{--s:#b52a17}
-.ss-sub{height:36px;padding:12px 44px 0;font-size:14px;line-height:24px;font-weight:700;color:var(--s);white-space:nowrap}.ss-sub span{margin-left:12px;font-weight:400;color:var(--ink2)}
-.ss h2,.ss h3{height:50px;margin:0!important;padding:0 44px 6px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;line-height:1.1;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.ss h2,.ss h3{height:60px;margin:0!important;padding:0 44px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;line-height:1.1;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
 .ss.n1 h2,.ss.n1 h3{font-size:29px;letter-spacing:.02em}.ss.n2 h2,.ss.n2 h3{font-size:22px;letter-spacing:0}.ss.n3 h2,.ss.n3 h3{font-size:17px;letter-spacing:0;white-space:normal}
-.ss-band{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;height:54px;background:var(--s);color:#fff}.ss-band>i{width:20px;height:20px;background:#fff}
+.ss-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);align-items:center;height:56px;background:var(--s);color:#fff;line-height:1.3}
+.ss-band p{padding:0 4px}.ss-band b{display:block;font-size:15px;text-wrap:balance}.ss-band b i{font-style:normal}.ss-band p span{display:block;font-size:13px;white-space:nowrap}
 .ss-band button{display:flex;align-items:center;gap:8px;height:100%;min-width:0;padding:0 14px;font-size:17px;font-weight:700;line-height:1.25;text-align:left}.ss-band button:last-child{justify-content:flex-end;text-align:right}.ss-band button:hover:not(:disabled){background:#ffffff2b}.ss-band button:disabled svg{opacity:0}.ss-band svg{flex:none}.ss-band small{display:block;font-size:13px;font-weight:400}
-.ss-mid{display:block;height:38px;line-height:38px;font-size:15px;font-weight:700}
 /* 引き出しの中。閉じるボタンは、板の右上に重ねる */
-.drawer:has(.ss) .drawer-body{padding-top:8px}.drawer:has(.ss) .drawer-x{top:12px;right:40px;z-index:3;color:var(--ink)}.drawer:has(.ss) .drawer-x:hover{background:var(--sheet-2)}
-/* 中身の高さで幅が変わると、町の図が描き直しを繰り返すので、スクロールバーの場所は空けておく */
-.drawer-body:has(.ss),.jn-card:has(.ss){scrollbar-gutter:stable}
+.drawer:has(.ss) .drawer-body{padding-top:8px}.drawer:has(.ss) .drawer-x{top:12px;right:42px;z-index:3;color:var(--ink)}.drawer:has(.ss) .drawer-x:hover{background:var(--sheet-2)}
 /* 宿場・関所の中身 */
 .sc-p{font-size:17px;line-height:1.85}.drawer .sc-p{font-size:16px;line-height:1.75}.drawer .sc .jn-foot{margin-top:14px}
-.way .jn-card .sc .art,.jn-card .sc .art{width:min(100%,calc((100dvh - 560px)*1.52),680px)}
-/* 町の図 */
-.tp{margin:18px 0 0}.tp h3{font-size:14px;font-weight:700;color:var(--ink2);margin:0 0 7px;line-height:1.5}
-.tp-box{background:#f5f2e8;border-radius:6px;padding:14px 0}.tp-box svg{display:block}.tp-road{fill:#edd08a}.tp-wall{fill:#d9cfb4}.tp-box path{stroke:#f5f2e8;stroke-width:.5}.tp-home{fill:#5d6b70}.tp-inn{fill:#d98a00}.tp-main{fill:#a8321a}
-.tp dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px;margin-top:11px}.tp dt{display:flex;align-items:center;gap:5px;font-size:13.5px;line-height:1.5;color:var(--ink2)}.tp dt svg{width:20px;height:14px}.tp dd{font-size:23px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}.tp dd small{font-size:13px;font-weight:400;margin:0 5px 0 2px}.tp em{display:block;font-style:normal;font-size:12.5px;font-weight:400;color:#8a5b00;line-height:1.4}
-.tp figcaption{font-size:12.5px;line-height:1.6;color:var(--ink2);margin-top:8px}
-/* 話の横で狭くなったとき（道筋）と携帯：看板を95pxほどに */
-@container (max-width:600px){.ss{top:-53px;margin-bottom:12px}.ss-sub{height:22px;padding:5px 8px 0;font-size:12.5px;line-height:17px}.ss-sub span{margin-left:8px}.ss h2,.ss h3{height:30px;padding:0 8px 3px;font-size:22px}.ss.n1 h2,.ss.n1 h3{font-size:20px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:42px}.ss-band button{font-size:15px;padding:0 10px}.ss-band small{font-size:12px}}
-@media(max-width:767px){.ss{top:-53px;margin-bottom:12px}.ss-sub{height:22px;padding:5px 40px 0;font-size:12.5px;line-height:17px}.ss-sub span{margin-left:8px}.ss h2,.ss h3{height:30px;padding:0 40px 3px;font-size:22px}.ss.n1 h2,.ss.n1 h3{font-size:20px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:42px}.ss-band button{font-size:15px;padding:0 10px}.ss-band small{font-size:12px}.drawer .ss{top:0}.drawer:has(.ss) .drawer-body{padding-top:2px}.drawer:has(.ss) .drawer-x{top:36px;right:22px}.sc-p{font-size:16px}.jn-card .sc .art{width:100%}}
-/* 引き出しの中では、上の1行が閉じるボタンに触れないように詰める */
-.drawer .ss-sub{font-size:13px}.drawer .ss-sub span{margin-left:8px}
-@media(max-width:767px){.drawer .ss-sub{font-size:12px}.drawer .ss-sub span{margin-left:6px}}
+.way .jn-card .sc .art,.jn-card .sc .art{width:min(100%,calc((100dvh - 535px)*1.52),680px)}
+/* 宿場の決まった数字 */
+.town{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--sheet-line);border-width:1px 0 0 1px;max-width:560px}.town div{border:1px solid var(--sheet-line);border-width:0 1px 1px 0;padding:8px 10px 9px;display:flex;flex-direction:column}.town dt{font-size:13px;color:var(--ink2)}.town dd{font-size:24px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.town dd small{font-size:13px;font-weight:400;margin-left:2px}.town .town-r{font-size:12.5px;color:#8a5b00;line-height:1.4}.sc .town-h{font-size:13px;font-weight:700;color:var(--ink2);margin:16px 0 6px}
+/* 話の横で狭くなったとき（道筋）と、狭い引き出し、携帯 */
+.drawer .ss-band b i{display:none}.drawer .ss-band b{font-size:14px}.drawer .ss-band p span{font-size:12.5px}.drawer .ss-band button{padding:0 11px;gap:6px;font-size:16px}
+@container (max-width:600px){.ss{margin-bottom:12px}.ss h2,.ss h3{height:42px;font-size:25px}.ss.n1 h2,.ss.n1 h3{font-size:21px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:46px}.ss-band button{font-size:16px}}
+@media(max-width:767px){.ss{margin-bottom:12px}.jn-card .ss{top:-43px}.ss h2,.ss h3{height:42px;padding:0 42px;font-size:25px}.ss.n1 h2,.ss.n1 h3{font-size:21px}.ss.n2 h2,.ss.n2 h3{font-size:17px}.ss.n3 h2,.ss.n3 h3{font-size:13px}.ss-band{height:46px}.ss-band b i{display:none}.ss-band b,.drawer .ss-band b{font-size:13px}.ss-band p span,.drawer .ss-band p span{font-size:12px}.ss-band button,.drawer .ss-band button{font-size:15px;padding:0 9px;gap:5px}.ss-band small{font-size:12px}.drawer:has(.ss) .drawer-body{padding-top:2px}.drawer:has(.ss) .drawer-x{top:32px;right:20px}.sc-p{font-size:16px}.jn-card .sc .art{width:100%}}
