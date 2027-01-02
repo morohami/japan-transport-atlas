@@ -1,5 +1,10 @@
 import type { SourceId } from './sources';
 import type { EraId, LngLat, TransportMode } from '../types/atlas';
+import { kome } from './taleKome';
+import { minato } from './taleMinato';
+import { hayasa } from './taleHayasa';
+import { toge } from './taleToge';
+import { umi } from './taleUmi';
 import { tokaido } from './taleTokaido';
 import { yamanote } from './taleYamanote';
 import type { Picks, Tab } from '../lib/store';
@@ -22,7 +27,13 @@ export const taleModes: readonly TransportMode[] = ['ancient_road', 'edo_road', 
 export type TaleCall = { k: 'mode'; mode: TransportMode } | { k: 'layer'; key: TaleLayer } | { k: 'next'; /** tab は上の画面の名前、go は画面を替えずに次へ */ at: 'era' | 'play' | 'tab' | 'go' } | { /** 地図でない画面の中で、開いておく所を替える */ k: 'at'; v: string } | { k: 'sta'; name: string; at: LngLat } | { /** 地図の上のもの。くわしい札が開く。mark は関所や渡し場、nr は国道の番号 */ k: 'sel'; type: 'mark' | 'nr'; id: string } | { /** ほかの画面を開く。「←物語」で戻る */ k: 'open'; tab: Tab } | { /** 「さがす」を開く */ k: 'find' };
 /** その段のボタン。文に出てくる順 */ export const callsOf = (x: TaleStep): readonly TaleCall[] => x.calls ?? (x.call ? [x.call] : []);
 export type TaleLayer = 'stations' | 'marks' | 'lines' | 'gsi' | 'terrain' | 'han';
-export interface TaleStep { /** 左に開く画面。書かなければ地図 */ tab?: Tab; /** その画面で選んでおくもの */ pick?: Partial<Picks>; /** 地形は年の番号、宿場は宿の番号、技術と制度は箱、速さは2つの組 */ at?: string; /** コラムの1枚。at は年の番号 */ sheet?: string; /** この段に入ったときに出しておく道とレイヤー。書かなければ、前のまま */ on?: readonly TransportMode[]; show?: readonly TaleLayer[]; call?: TaleCall; /** ボタンが2つ以上の段。{{言葉}} の出てくる順に書く */ calls?: readonly TaleCall[]; /** この段だけ寄る範囲 */ box?: [number, number, number, number]; /** 地図に出す地名。l=左、t=上、b=下に名前を置く */ pins?: readonly (readonly [string, number, number, ('l' | 't' | 'b')?])[]; /** 下の図に東海道の高さを出す。hot=名前を出す所、rail=1889年の線路も重ねる、big=右上の数字 */ road?: { hot?: readonly string[]; rail?: boolean; big?: readonly [string, string, string]; ends?: readonly [string, string] }; /** 下の図。ring=輪を1本にほどいた図、rings=環の長さくらべ */ fig?: 'ring' | 'rings'; /** その道の種類を出しているときに、太く見せる線（routes.ts の番号） */ keep?: readonly string[]; /** 下の図で名前を出す駅 */ names?: readonly string[]; /** 地図の輪の上で、この段だけ名前を足す駅 */ more?: readonly string[]; era: EraId; /** 明治からあと。年の目盛りの位置 */ year?: number; when: string; head?: string; text: string[]; line?: TaleLine; /** 両側から掘る場面 */ dig?: { from: number; to: number }; /** 下の図を、丹那の山の断面にする */ sec?: boolean; /** 断層のずれを描く */ crack?: boolean; /** 道を全部、赤で出す */ all?: boolean; ids: SourceId[] }
+/** 道の上を進む模型 */ export type Mover = 'ship' | 'boat' | 'horse' | 'steam' | 'train' | 'shin' | 'den' | 'man' | 'ferry' | 'exp' | 'truck';
+/** 道の一区間。から・まで。w は、送りのうち何割で進むか。dock は、港から線をつなぐ。pts は、地図の線にない道（船の入る道筋など） */
+export interface Leg { by: Mover; route: string; from: LngLat; to: LngLat; w?: number; dock?: true; pts?: readonly LngLat[] }
+/** コラムの段で、地図に重ねるもの。go は、本文を送るのに合わせて進む道。was は通った道、thin はうすく残す道、two はくらべる2本の道 */
+export interface Trip { go?: readonly Leg[]; was?: readonly Leg[]; thin?: readonly Leg[]; two?: readonly [readonly Leg[], readonly Leg[]]; names: readonly (readonly [string, LngLat, ('l' | 't' | 'b')?])[]; /** 道につける名前 */ tags?: readonly (readonly [string, LngLat, 'a' | 'b'])[]; /** ともる灯。送りがここまで来たらともる */ fire?: readonly [LngLat, number]; /** 敦賀に着いた米の量を、道の太さで見せる */ thick?: true; /** 7本のコラムの道を、順に重ねる */ seven?: true; /** 道・町・桟橋の形 */ draw?: readonly { k: 'road' | 'land' | 'pier' | 'dike'; pts: readonly LngLat[] }[] }
+/** コラムの、地図の下の図 */ export type StripKind = 'rule' | 'pass' | 'hundred' | 'rice' | 'depth' | 'ports' | 'peaks' | 'slope' | 'under' | 'links' | 'strait' | 'quick' | 'times' | 'opens' | 'roads' | 'seven';
+export interface TaleStep { trip?: Trip; strip?: StripKind; /** 下の図の、どこまで見せるか */ upto?: number; /** 左に開く画面。書かなければ地図 */ tab?: Tab; /** その画面で選んでおくもの */ pick?: Partial<Picks>; /** 地形は年の番号、宿場は宿の番号、技術と制度は箱、速さは2つの組 */ at?: string; /** コラムの1枚。at は年の番号 */ sheet?: string; /** この段に入ったときに出しておく道とレイヤー。書かなければ、前のまま */ on?: readonly TransportMode[]; show?: readonly TaleLayer[]; call?: TaleCall; /** ボタンが2つ以上の段。{{言葉}} の出てくる順に書く */ calls?: readonly TaleCall[]; /** この段だけ寄る範囲 */ box?: [number, number, number, number]; /** 地図に出す地名。l=左、t=上、b=下に名前を置く */ pins?: readonly (readonly [string, number, number, ('l' | 't' | 'b')?])[]; /** 下の図に東海道の高さを出す。hot=名前を出す所、rail=1889年の線路も重ねる、big=右上の数字 */ road?: { hot?: readonly string[]; rail?: boolean; big?: readonly [string, string, string]; ends?: readonly [string, string] }; /** 下の図。ring=輪を1本にほどいた図、rings=環の長さくらべ */ fig?: 'ring' | 'rings'; /** その道の種類を出しているときに、太く見せる線（routes.ts の番号） */ keep?: readonly string[]; /** 下の図で名前を出す駅 */ names?: readonly string[]; /** 地図の輪の上で、この段だけ名前を足す駅 */ more?: readonly string[]; era: EraId; /** 明治からあと。年の目盛りの位置 */ year?: number; when: string; head?: string; text: string[]; line?: TaleLine; /** 両側から掘る場面 */ dig?: { from: number; to: number }; /** 下の図を、丹那の山の断面にする */ sec?: boolean; /** 断層のずれを描く */ crack?: boolean; /** 道を全部、赤で出す */ all?: boolean; ids: SourceId[] }
 export const taleOpen = { title: '箱根を、どう抜けるか', lead: '峠、汽車、トンネル、新幹線', span: '古代〜現代', down: '下へ読み進めると、時代が進む', end: 'この地図を、自由に歩く' };
 /** 丹那トンネルの、年末までに掘れた長さ（m）。いちばん先の細い穴と、壁まで仕上がった分。『丹那隧道工事誌』の進行表（呎）から */
 const Y = [1917, 1918, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1928, 1929, 1930, 1931, 1932, 1933, 1934]; const at = (l: number[]) => l.map((v, i) => [Y[i], v] as const);
@@ -47,6 +58,6 @@ export const taleSteps: readonly TaleStep[] = [
   { era: 6, year: 2025, when: 'いま', head: '山は、まだ掘られている', all: true, text: ['東名のさらに北では、新東名の最後の区間を掘っている。もろい岩とわき水に苦しみ、2026年の秋には、残り三百メートルほどの所まで来ていた。', '古い道も、なくなってはいない。足柄峠も石畳も歩いて越えられるし、御殿場まわりの線路には、いまも御殿場線が走る。', '越えるか、よけるか、くぐるか。日本じゅうの山と海で、人は同じことを考えてきた。時代を選び、年を動かし、線を押す。ここまでと同じ地図で、どこへでも行ける。'], ids: ['SRC-139s', 'SRC-139m'] },
 ];
 
-export type TaleId = 'tokaido' | 'yamanote' | 'hakone';
-export interface TaleDef { id: TaleId; /** いまは出していない話。「さがす」とAIにも出さない */ off?: true; open: { title: string; lead: string; span: string; down: string; end: string }; box: [number, number, number, number]; modes: readonly TransportMode[]; lines: typeof taleLines; steps: readonly TaleStep[]; /** 線路は、年つきの鉄道網だけで描く。時代ごとのまとまった線は出さない */ net?: boolean }
-export const tales: Record<TaleId, TaleDef> = { tokaido, yamanote, hakone: { id: 'hakone', off: true, open: taleOpen, box: taleBox, modes: taleModes, lines: taleLines, steps: taleSteps } };
+export type TaleId = 'tokaido' | 'kome' | 'minato' | 'toge' | 'yamanote' | 'umi' | 'hayasa' | 'hakone';
+export interface TaleDef { id: TaleId; /** いまは出していない話。「さがす」とAIにも出さない */ off?: true; open: { title: string; lead: string; span: string; down: string; end: string }; box: [number, number, number, number]; modes: readonly TransportMode[]; lines: typeof taleLines; steps: readonly TaleStep[]; /** 線路は、年つきの鉄道網だけで描く。時代ごとのまとまった線は出さない */ net?: boolean; /** 道や駅のボタンを使わず、送るだけで読む話。地図には、話の道だけを出す */ own?: boolean }
+export const tales: Record<TaleId, TaleDef> = { tokaido, kome, minato, toge, yamanote, umi, hayasa, hakone: { id: 'hakone', off: true, open: taleOpen, box: taleBox, modes: taleModes, lines: taleLines, steps: taleSteps } };

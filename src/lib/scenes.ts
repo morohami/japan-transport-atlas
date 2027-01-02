@@ -12,7 +12,7 @@ import { speeds } from '../data/speeds';
 import { stories } from '../data/stories';
 import { techTree } from '../data/techTree';
 import { terrainCases } from '../data/terrainCases';
-import { treeSay } from '../data/treeSay';
+import { treeTale } from '../data/treeStory';
 import type { LngLat, Route } from '../types/atlas';
 export interface Scene {
   /** 「terr:oigawa:0」など */ key: string; /** 話ひとつ分の名前。「terr:oigawa」など */ src: string; name: string; year: string; what: string; effect: string;
@@ -48,8 +48,7 @@ export const scenes: readonly Scene[] = [
   ...corridors.flatMap((c) => { const of = (es: readonly number[]) => c.routeIds.filter((id) => { const r = routes.find((x) => x.id === id)!; return r.mode !== 'air' && es.includes(r.eraId); }), go = { k: 'cor' as const, id: c.id, say: `${short(c.name)}の道筋を見る` };
     return [...ages.flatMap(([l, k, es], i): Scene[] => { const t = c[k], lines = of(es); if (t.length < 20 || !lines.length) return []; const [what, effect] = two(t); return [{ key: `cor:${c.id}:${i}`, src: 'cor:' + c.id, name: `${short(c.name)}の道筋`, year: l, what, effect, lines, old: of(ages.slice(0, i).flatMap((a) => [...a[2]])), go }]; }), ...[two(c.terrain)].map(([what, effect]): Scene => ({ key: `cor:${c.id}:4`, src: 'cor:' + c.id, name: `${short(c.name)}の難所`, year: '', what, effect, lines: of([1, 2, 3, 4, 5, 6]), go }))]; }),
   ...facts.filter((f) => f.sourceIds.length).map((f): Scene => ({ key: 'fact:' + f.id, src: 'fact:' + f.id, name: f.name, year: '', what: f.effect, effect: f.fact, lines: factLines[f.id] ?? ids((r) => r.eraId === f.eraId && r.mode === f.mode), go: { k: 'fact', id: f.id, say: '年表で見る' } })),
-  ...techTree.map((t): Scene => ({ key: 'tree:' + t.id, src: 'tree:' + t.id, name: t.name, year: '', what: treeSay[t.id] + '。', effect: `${t.verifiedExamples.join('、')}。`, lines: t.unlockedRouteIds, go: { k: 'tree', id: t.id, say: '技術と制度で見る' } })),
-  ...civicsTree.map((t): Scene => { const [what, effect] = two(t.whatItEnabled); return { key: 'tree:' + t.id, src: 'tree:' + t.id, name: t.name, year: t.year, what, effect, lines: t.unlockedRouteIds.length ? t.unlockedRouteIds : ids((r) => r.mode === 'conventional'), go: { k: 'tree', id: t.id, say: '技術と制度で見る' } }; }),
+  ...[...techTree, ...civicsTree].map((t): Scene => { /* 「技術と制度」の画面と同じ話 */ const k = treeTale[t.id]; return { key: 'tree:' + t.id, src: 'tree:' + t.id, name: t.name, year: k.spark[0], what: k.trouble, effect: `${k.how}${k.left}`, also: `${k.q}${k.spark[0]}、${k.spark[1]}。${k.big[2]}：${k.big[0]}${k.big[1]}`, bars: k.vs, lines: t.unlockedRouteIds.length ? t.unlockedRouteIds : ids((r) => r.mode === 'conventional'), go: { k: 'tree', id: t.id, say: '技術と制度で見る' } }; }),
   ...stories.flatMap((s) => s.beats.map((b, i): Scene => { /* 一手を済ませたあとの時代。答えは、そこで出る */ const y = b.do.flatMap((x) => (x.k === 'year' ? [x.year] : []))[0] ?? b.year, e = b.do.flatMap((x) => (x.k === 'era' ? [x.era] : []))[0] ?? b.era; return { key: `story:${s.id}:${i}`, src: 'story:' + s.id, name: b.ask, year: y ? `${y}年` : e === 1 ? '古代' : '江戸時代', what: b.ans, effect: b.scene + b.hit, lines: b.keep?.length ? b.keep : ids((r) => (b.on === 'all' ? r.mode === 'national_road' : !!b.on?.includes(r.mode)) && (year[r.id] ?? 9999) <= (y ?? 0)), pin: b.pin, box: b.zoom ?? b.box, go: { k: 'story', id: String(s.id), n: i, say: `物語「${s.title}」で見る` } }; })),
   ...speeds.map((v): Scene => ({ key: 'speed:' + v.id, src: 'speed:' + v.id, name: v.name, year: v.year, what: `${v.from}から${v.to}まで、${v.text}。`, effect: v.note, also: v.name.startsWith('トラック') ? '車やトラックで道を走る' : { 書状: '手紙や書状を届ける', 荷物: '荷物を運ぶ', 人: '人が旅をする' }[v.cargo], lines: speedLines[v.id] ?? [], go: { k: 'speed', id: v.id, say: '速さをくらべる' } })),
 ];

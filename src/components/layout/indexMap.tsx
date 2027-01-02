@@ -5,7 +5,7 @@ import { journeys } from '../../data/journeys';
 import { modeById } from '../../data/modes';
 import { routeById, routes } from '../../data/routes';
 import { techTree } from '../../data/techTree';
-import { chapters } from '../../data/zukan';
+import { readable } from '../../data/columns';
 import { routePath, toXY } from '../../lib/geo';
 import type { useStore } from '../../lib/store';
 import { terrainTops } from '../lab/terrainTops';
@@ -41,7 +41,7 @@ function make() {
     spots: terrainTops.flatMap(([top, gs], i) => gs.flatMap(([, xs]) => xs.map((x) => ({ id: x.id, name: short(x.name), sub: top, at: spot(x.id) as XY, i })))),
     cor: corridors.map((c) => ({ id: c.id, name: short(c.name), sub: '', lines: c.routeIds.map((r) => routeById.get(r)!).filter((r) => r.mode !== 'air' && (r.mode !== 'sea_route' || c.id === 'setouchi')).map((r) => lineOf(r.id)) })),
     tech: techTree.map((t) => ({ id: t.id, name: short(t.name), sub: '', lines: t.unlockedRouteIds.map(lineOf) })).filter((t) => t.lines.length > 1),
-    /** コラムの問い。話を足したり替えたりするときは、ここだけ直す。go は押したときに開くもの */ asks: chapters.flatMap(([, l]) => l).map((x) => ({ id: x.id, name: x.q, sub: x.name, at: spot(x.terr ?? x.id) as XY, go: { t: 'read', id: x.id } as Action })),
+    /** コラムの問い。話を足したり替えたりするときは、ここだけ直す。go は押したときに開くもの */ asks: readable.map((c) => ({ id: c.id, name: c.q, sub: c.place, at: toXY(c.spot ?? c.pin) as XY, go: { t: 'tale', step: 0, id: c.id } as Action })),
   };
 }
 let made: ReturnType<typeof make> | undefined; export const stuff = () => (made ??= make());

@@ -105,7 +105,7 @@ src/
 │   ├── civicsTree.ts     # 政府・会社・法律ツリー（Civics Tree）
 │   ├── terrain-cases.json # 地形の画面の全部の場所（terrain-pack.ts が書く）
 │   ├── stats.ts          # 第5部の一次統計テーブルデータ
-│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-142k（全661件））
+│   └── sources.ts        # 第6部の出典マスター（SRC-01〜SRC-160c（全709件））
 ├── components/
 │   ├── layout/           # AppShell, TopTabBar (4タブ), EraSlider
 │   ├── map/              # StrategyMap, LayerControls, ScaleSwitcher, NodeStatusDrawer
@@ -352,9 +352,9 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 | 2 | `tech_kitamae` | **弁才船・遠洋航海＆買い積み商法** | `tech_river_eng` | 陸では運びきれない荷の量と、日本海の荒波 | 西廻り航路（1672年整備）・北前船 | `SRC-10`, `SRC-24` |
 | 3 | `tech_rail_narrow` | **狭軌鉄道・長大煉瓦トンネル** | `tech_ekisei` | 歩きと舟の遅さ、険しい峠越え | 1872年鉄道開業、東海道本線・中央本線等 | `SRC-03b` |
 | 4 | `tech_shinkansen` | **標準軌・連続立体高架・ATC（新幹線技術）** | `tech_rail_narrow` | 在来線の踏切・急なカーブ・運びきれない乗客 | 1964年東海道新幹線（いまの最高速度285km/h、1時間最大15本、死亡事故ゼロ） | `SRC-05`, `SRC-06`, `SRC-07` |
-| 4 | `tech_expressway` | **高速自動車国道・高規格バイパス設計** | `tech_river_eng` | 古い街道の町の狭い道と、信号のある交差点の渋滞 | 名神（1965全通）、東名（1969全通）、新4号国道（設計80km/h）、新東名（最小半径3,000m・最大勾配2.0%） | `SRC-11`, `SRC-13b`, `SRC-14` |
+| 4 | `tech_expressway` | **高速自動車国道・高規格バイパス設計** | — | 古い街道の町の狭い道と、信号のある交差点の渋滞 | 名神（1965全通）、東名（1969全通）、新4号国道（設計80km/h）、新東名（最小半径3,000m・最大勾配2.0%） | `SRC-11`, `SRC-13b`, `SRC-14` |
 | 5 | `tech_subsea_bridge` | **長大海底トンネル＆超長大吊橋** | `tech_shinkansen`, `tech_expressway` | 津軽海峡・明石海峡・東京湾の海 | 青函トンネル（53.85km・1988年）、アクアライン（1997年）、明石海峡大橋（3,911m・中央支間1,991m・1998年） | `SRC-18`, `SRC-18b`, `SRC-23` |
-| 5 | `tech_shield_deep` | **車を通したまま進めるトンネル工事＆大深度地下** | `tech_subsea_bridge` | 建物が密集して土地を買えない都心と、工事による交通の妨げ | 首都高C2山手トンネル（大橋JCTでは、車を通したままトンネルを切り開いた）、東横線渋谷地下化（2013年直通） | `SRC-12`, `SRC-12b`, `SRC-16`, `SRC-17b` |
+| 5 | `tech_shield_deep` | **車を通したまま進めるトンネル工事＆大深度地下** | `tech_expressway` | 建物が密集して土地を買えない都心と、工事による交通の妨げ | 首都高C2山手トンネル（大橋JCTでは、車を通したままトンネルを切り開いた）、東横線渋谷地下化（2013年直通） | `SRC-12`, `SRC-12b`, `SRC-16`, `SRC-17b` |
 | 6 | `tech_container_jet` | **大型船用の深い岸壁＆コンテナを集める航路／ジェット航空** | `tech_kitamae` | 大型コンテナ船が入れない浅い港と、離れた都市のあいだの移動時間 | 名古屋港飛島ふ頭（水深15m岸壁）、地方の港から京浜港・阪神港へコンテナを集める航路（国際フィーダー航路）、羽田の国内線乗降客 約6,500万人（令和6年度・全国1位） | `SRC-14b`, `SRC-26`, `SRC-27b` |
 
 ---
@@ -372,7 +372,7 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 | 4 | `civ_jnr_reform` | **国鉄分割民営化（JR発足）** | 1987年 | `civ_rail_law` | 1985年度末に約23.6兆円の借金が見込まれていた国鉄を、地域ごとのJRへ分けた。品川新駅（2003年）や駅ビルなど、民間としての投資も進んだ。 | `SRC-06b`, `SRC-28` |
 | 5 | `civ_deep_act` | **大深度地下使用法（公共的使用特別措置法）** | 2000年公布 | `civ_meiji_road` | 三大都市圏の決められた区域で、ふだん使われない深い地下に道路や鉄道を通せるようにした。 | `SRC-16`, `SRC-16b` |
 | 5 | `civ_nexco` | **道路関係四公団民営化（NEXCO・保有債務返済機構設立）** | 2005年10月1日 | `civ_meiji_road` | 高速道路の建設と管理を民間の会社に移した。新東名や3環状では、できたあとに長く続く効果（ストック効果）や、物流の効率を重んじるようになった。 | `SRC-25` |
-| 6 | `civ_strategic_port` | **国際コンテナ戦略港湾政策** | 2010年〜現代 | `civ_nexco` | 京浜港と阪神港を拠点に選び、地方の港から船でコンテナを集める仕組みを国が後押しした。 | `SRC-26`, `SRC-26b` |
+| 6 | `civ_strategic_port` | **国際コンテナ戦略港湾政策** | 2010年〜現代 | — | 京浜港と阪神港を拠点に選び、地方の港から船でコンテナを集める仕組みを国が後押しした。 | `SRC-26`, `SRC-26b` |
 
 ---
 
@@ -718,7 +718,7 @@ Civのテクノロジー画面の上段に配置する。各技術は「前提�
 
 ---
 
-## 第6部：出典・一次情報リファレンス一覧（全661件）
+## 第6部：出典・一次情報リファレンス一覧（全709件）
 
 SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアクセスし、関係箇所を確認した公的機関・公式事業者の資料である。SRC-54〜SRC-97 の108件は「地形」を作り直したときに集めたもので、使った箇所だけを読んだ。SRC-98〜SRC-132 の154件は、橋・港・国境を作り直したときに同じやり方で集めた。SRC-133〜SRC-136 の13件は、宿場の絵と『東海道中膝栗毛』の場面のもの（枝番つきの出典は関係箇所だけを確認。図書館の調査回答2件と知事会見1件を含む。`SRC-37b` は大学共同利用機関のデータ、`SRC-37c`・`SRC-38` は Wikipedia で、名称・案内色・宿場の位置だけに使う）（確認日：**2026年12月30日 JST**）。アプリ実装時は `src/data/sources.ts` としてそのまま取り込むこと。
 
@@ -1385,3 +1385,51 @@ SRC-01〜SRC-53 は、SRC-17を除いて本仕様書作成時に実際にアク�
 | `SRC-142i` | 東海道Q&A：街道の並木は、なんのために植えられたの？ | 国土交通省 関東地方整備局 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index3/answer3.htm | — |
 | `SRC-142j` | 東海道の宿場の施設：問屋場 | 国土交通省 関東地方整備局 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/03_sisetu/0601.htm | — |
 | `SRC-142k` | 緒明山通信14：企画展示「鉄道と横須賀」を振り返る | 横須賀市立中央図書館 郷土資料室 | https://www.city.yokosuka.kanagawa.jp/8150/shishi/documents/oakiyama-tsushin_14.pdf | 2024年6月1日 |
+| `SRC-143` | あの日の公文書：7月1日 東海道線全線開通 | 国立公文書館 | https://www.archives.go.jp/naj_news/14/anohi.html | — |
+| `SRC-143b` | 青函トンネルの構造 | 北海道旅客鉄道 | https://www.jrhokkaido.co.jp/network/seikan/02.html | — |
+| `SRC-143c` | 青函トンネルのあらまし | 北海道旅客鉄道 | https://www.jrhokkaido.co.jp/network/seikan/01.html | — |
+| `SRC-143d` | 九州新幹線の全線開業についての資料（所要時間の変化） | 九州旅客鉄道（国土交通省に掲載） | https://www.mlit.go.jp/common/000209458.pdf | — |
+| `SRC-150` | 道の歴史：古代の道（七道駅路の幅員について） | 国土交通省 | https://www.mlit.go.jp/road/michi-re/1-2.htm | — |
+| `SRC-150b` | 『福井県史』通史編1 原始・古代：駅馬の制 | 福井県文書館 | https://www.library-archives.pref.fukui.lg.jp/fukui/07/kenshi/T1/4-01-03-01-02.htm | — |
+| `SRC-150c` | 鬼怒川・小貝川の舟運：江戸時代の輸送力 | 国土交通省 関東地方整備局 下館河川事務所 | https://www.ktr.mlit.go.jp/shimodate/shimodate_know040.html | — |
+| `SRC-150d` | レファレンス事例：千石船の大きさ | 国立国会図書館 レファレンス協同データベース | https://crd.ndl.go.jp/reference/entry/index.php?id=1000098956&page=ref_view | — |
+| `SRC-150e` | 荒波を越えた男たちの夢が紡いだ異空間（展示資料） | 致道博物館・鶴岡市北前船日本遺産推進協議会 | https://www.kitamae-bune.com/__wp/wp-content/uploads/2023/02/8a8138473d9c702e8b2df2a8752a8d13.pdf | — |
+| `SRC-150f` | 瀬戸内の寄港地の企画展資料 | 広島県東広島市 | https://www.city.higashihiroshima.lg.jp/material/files/group/86/20210514.pdf | — |
+| `SRC-151` | 本の万華鏡 第32回 第1章（鉄道の開業まで） | 国立国会図書館 | https://www.ndl.go.jp/kaleido/entry/32/1.html | — |
+| `SRC-151b` | 金融史年表（明治元年〜45年） | 日本銀行金融研究所 | https://www.imes.boj.or.jp/jp/historical/kinyushi/nenpyo1868_1912.pdf | — |
+| `SRC-151c` | 碓氷峠鉄道施設（概要） | 群馬県 | http://worldheritage.pref.gunma.jp/pdf/ks003/usui-t.pdf | — |
+| `SRC-152` | 昭和39年度 運輸白書：東海道新幹線 | 運輸省（国土交通省） | https://www.mlit.go.jp/hakusyo/transport/shouwa39/ind040301/002.html | — |
+| `SRC-152b` | 昭和40年度 運輸白書：東海道新幹線の開業 | 運輸省（国土交通省） | https://www.mlit.go.jp/hakusyo/transport/shouwa40/ind040201/002.html | — |
+| `SRC-152c` | 昭和45年度 運輸白書：新幹線の保安装置 | 運輸省（国土交通省） | https://www.mlit.go.jp/hakusyo/transport/shouwa45/ind020203/001.html | — |
+| `SRC-152d` | 近代日本人の肖像：十河信二 | 国立国会図書館 | https://www.ndl.go.jp/portrait/datas/404 | — |
+| `SRC-153` | 道路行政をめぐる主な経緯について（資料3） | 国土交通省 | https://www.mlit.go.jp/common/000044521.pdf | — |
+| `SRC-153b` | 日本が世界銀行から貸出を受けた31のプロジェクト：名神高速道路（尼崎〜栗東） | 世界銀行 | https://www.worldbank.org/ja/country/japan/brief/31-projects-japan-highway1st | — |
+| `SRC-153c` | 日本が世界銀行から貸出を受けた31のプロジェクト：東名高速道路 | 世界銀行 | https://worldbank.org/ja/country/japan/brief/31-projects-tomei-expressway | — |
+| `SRC-153d` | 名神高速道路の整備効果 | NEXCO中日本 | https://www.c-nexco.co.jp/corporate/operation/stock_effect/pdf/160414_stock_meishin.pdf | — |
+| `SRC-154` | 日本の重大海難：汽船洞爺丸遭難事件 | 海難審判所 | https://www.mlit.go.jp/jmat/monoshiri/judai/20s/20s_toya.htm | — |
+| `SRC-154b` | 瀬戸マーレ vol.45：夢の架け橋ヒストリー | 本州四国連絡高速道路 | https://www.jb-honshi.co.jp/kanko/seto_mare/hashiyasume/vol45.html | — |
+| `SRC-154c` | 青函トンネルのあゆみ（完成前） | JR北海道 | https://www.jrhokkaido.co.jp/network/seikan/03_01.html | — |
+| `SRC-154d` | 数字で見る青函トンネル | JR北海道 | https://www.jrhokkaido.co.jp/network/seikan/05.html | — |
+| `SRC-154e` | よくあるご質問：本州四国連絡橋 | 本州四国連絡高速道路 | https://www.jb-honshi.co.jp/customer_index/guide/faq/qa_bridge.html | — |
+| `SRC-155` | ものしり博士のドボク教室：海の底にトンネルを掘る | 土木学会 | https://www.jsce.or.jp/contents/hakase/tunnel/tunnel06.html | — |
+| `SRC-155b` | 東急100年史 第8章 | 東急 | https://www.tokyu.co.jp/history/chapter08_2_1/ | — |
+| `SRC-155c` | 大深度地下とは | 国土交通省 | https://www.mlit.go.jp/toshi/daisei/crd_daisei_tk_000007.html | — |
+| `SRC-156` | コンテナ船の大型化と最大水深岸壁の推移 | 国土交通省 関東地方整備局 | https://www.pa.ktr.mlit.go.jp/kyoku/work/pdf/01/p05.pdf | — |
+| `SRC-156b` | 品川コンテナ埠頭の概要 | 東京港埠頭 | https://www.tptc.co.jp/guide/shinagawa/about | — |
+| `SRC-156c` | コンテナ船（日本郵船これくしょん） | 日本郵船 | https://www.nyk.com/stories/01/04/20250806.html | — |
+| `SRC-157` | 世界の港湾別コンテナ取扱個数ランキング | 国土交通省 港湾局 | https://www.mlit.go.jp/statistics/details/content/002045536.pdf | — |
+| `SRC-157b` | 国際コンテナ戦略港湾政策（政策レビュー） | 国土交通省 | https://www.mlit.go.jp/common/001125138.pdf | — |
+| `SRC-158` | 水戸市史（古代の駅制の章） | 茨城県水戸市 | https://www.city.mito.lg.jp/uploaded/attachment/10822.pdf | — |
+| `SRC-158b` | 東海道Q&A：宿駅伝馬制度って、なんのこと？ | 国土交通省 関東地方整備局 横浜国道事務所 | https://www.ktr.mlit.go.jp/yokohama/tokaido/02_tokaido/04_qa/index1/a0105.htm | — |
+| `SRC-158c` | 助郷に関する古文書を読む | 埼玉県さいたま市 | https://www.city.saitama.lg.jp/004/005/004/005/008/099/komonjo/komonjokouzaweb_d/fil/kaisetsu4.pdf | — |
+| `SRC-158d` | 天保武鑑 解説（福井藩の参勤交代） | 福井県文書館 | https://www.library-archives.pref.fukui.lg.jp/bunsho/file/614192.pdf | — |
+| `SRC-158e` | 中山道と和宮（企画展「中山道と桶川」関連講座資料） | 埼玉県桶川市 | https://www.city.okegawa.lg.jp/material/files/group/42/R6_tennjikaisetu3.pdf | — |
+| `SRC-158f` | レファレンス事例：明和の大一揆 | 国立国会図書館 レファレンス協同データベース | https://crd.ndl.go.jp/reference/modules/d3ndlcrdentry/index.php?page=ref_view&id=1000328186 | — |
+| `SRC-159` | 第63回国会 衆議院運輸委員会（1970年4月24日）提案理由の説明 | 国会会議録（国立国会図書館） | https://kokkai.ndl.go.jp/txt/106303830X02019700424/5 | — |
+| `SRC-159b` | 国鉄清算事業団の債務等の処理に関する報告（令和6年度） | 国土交通省 | https://www.mlit.go.jp/report/press/content/001980124.pdf | — |
+| `SRC-159c` | 国鉄改革時のバス転換路線の考え方 | 国土交通省 | https://www.mlit.go.jp/tetudo/content/001464075.pdf | — |
+| `SRC-159d` | 大深度地下利用 | 国土交通省 近畿地方整備局 | https://www.kkr.mlit.go.jp/kensei/country/daisindo/01_01.html | — |
+| `SRC-159e` | 地表面陥没事象等について（2021年4月） | NEXCO東日本ほか | https://www.e-nexco.co.jp/news/cms_assets/news/2021/04/02/01.pdf | — |
+| `SRC-160` | 機構債 基本説明書（令和8年版） | 日本高速道路保有・債務返済機構 | https://www.jehdra.go.jp/pdf/irpdf/kihonsetsumeisho.pdf | — |
+| `SRC-160b` | 高速道路の更新事業の経緯等について | 国土交通省 | https://www.mlit.go.jp/policy/shingikai/content/001718020.pdf | — |
+| `SRC-160c` | 道路整備特別措置法等の改正について | 国土交通省 | https://www.mlit.go.jp/policy/shingikai/content/001587622.pdf | — |

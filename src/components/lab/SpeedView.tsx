@@ -18,7 +18,7 @@ export const speedName: Record<string, string> = { walk: '歩く旅人', tsugi: 
 const byId = Object.fromEntries(speeds.map((s) => [s.id, s])) as Record<string, Speed>; const order = [...speeds].sort((a, b) => b.max - a.max || b.min - a.min);
 /** よくできた組み合わせ。押すと2つが入れ替わる */
 export const pairs: { ab: [string, string]; t: string; p: string; ids: SourceId[] }[] = [
-  { ab: ['walk', 'shin2020'], t: '江戸の旅人と、いまの新幹線', p: '新幹線が新大阪に着く2時間21分後、歩く旅人は、まだ江戸を出てまもない。1964年に開業したころの新幹線なら、同じ時間ではまだ名古屋の手前。', ids: ['SRC-06', 'SRC-36'] },
+  { ab: ['walk', 'shin2020'], t: '江戸時代の旅人と、いまの新幹線', p: '新幹線が新大阪に着く2時間21分後、歩く旅人は、まだ江戸を出てまもない。1964年に開業したころの新幹線なら、同じ時間ではまだ名古屋の手前。', ids: ['SRC-06', 'SRC-36'] },
   { ab: ['shin2020', 'linear'], t: 'いまの新幹線と、リニア', p: 'リニアは品川から名古屋まで40分、大阪まで67分の見込み。いまの新幹線の半分ほどの時間になる。大阪まで通じる時期は、まだ決まっていない。', ids: ['SRC-07k', 'SRC-07o', 'SRC-06'] },
   { ab: ['walk', 'tsugi'], t: '同じ道を、人の足だけで', p: 'どちらも人の足。ただし継飛脚は、宿場ごとに、疲れていない人へ荷を渡していく。差をつけたのは足の速さより、交代のしくみだった。', ids: ['SRC-36', 'SRC-36b'] },
   { ab: ['taru', 'machi'], t: '重い荷は船、急ぎは人', p: '町飛脚に3日で大坂まで届けさせると4両2分。酒樽を積んだ船は、ふだんなら10日以上かかる。年に一度、新酒を運ぶ競走のときだけ、3日を切る船が出た。', ids: ['SRC-36c', 'SRC-36d'] },

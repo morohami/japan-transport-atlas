@@ -13,7 +13,7 @@ import { Rich, Sources } from '../Rich';
 import { steps } from '../../lib/seen';
 import { sheetNo, sheets, three } from '../../data/zukan';
 const doors = import.meta.glob('../../assets/read/*-in.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const pics = import.meta.glob('../../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; const details = new Map(Object.entries(boxes as unknown as Record<string, [number, number, number, number]>).map(([id, box]) => [id, { href: pics[`../../assets/terr/${id}.webp`], box }]));
+const pics = import.meta.glob('../../assets/terr/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>; export const details = new Map(Object.entries(boxes as unknown as Record<string, [number, number, number, number]>).map(([id, box]) => [id, { href: pics[`../../assets/terr/${id}.webp`], box }]));
 /** その場所の、上から見た陰影の絵 */ export const reliefOf = (id: string) => pics[`../../assets/terr/${id}.webp`];
 const meter = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 1 : 2)}km` : `${m}m`);
 const mid = (p: readonly LngLat[]): LngLat => { const [a, b] = p.length === 2 ? p : [p[(p.length - 1) >> 1], p[p.length >> 1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
@@ -70,7 +70,7 @@ export const stepOf = (c: TerrCase) => Math.min(steps.get(c.id) ?? 0, c.steps.le
 /** コラムか３Ｄの、同じ年へ行くボタン */
 export function Door({ c, step }: { c: TerrCase; step: number }) {
   const { d } = useStore(); const id = c.id; if (!sheetNo.has(id)) return null; const go = () => d({ t: 'read', id, at: step ? sheets[sheetNo.get(id)!].eras.findLastIndex((x) => x.year <= c.steps[step].from) + 1 : 0 });
-  return three.has(id) ? <button className="swap" onClick={go}><img src={doors[`../../assets/read/${id}-in.webp`]} alt="" /><span>３Ｄ</span></button> : <button className="swap text" onClick={go}>コラム {sheetNo.get(id)! + 1}<ArrowRight size={15} /></button>;
+  return three.has(id) ? <button className="swap" onClick={go}><img src={doors[`../../assets/read/${id}-in.webp`]} alt="" /><span>３Ｄ</span></button> : <button className="swap text" onClick={go}>絵で読む<ArrowRight size={15} /></button>;
 }
 /** その年にできたトンネルがある段だけ、断面を添える */ const dug = (c: TerrCase, i: number) => { const to = c.steps[i + 1]?.from ?? Infinity; return !!c.pass?.prof.length && (c.works ?? []).some((w) => w.x && w.h && w.year >= c.steps[i].from && w.year < to); };
 /** 右の板。縦の年表で、送ると地図の年も進む。年を押しても進む。下に、表と比べる図 */

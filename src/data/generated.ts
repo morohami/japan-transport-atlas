@@ -74,9 +74,7 @@ export const techRaw: ({ id: string; tier: number; name: string; prerequisites: 
   "id": "tech_expressway",
   "tier": 4,
   "name": "高速自動車国道・高規格バイパス設計",
-  "prerequisites": [
-   "tech_river_eng"
-  ],
+  "prerequisites": [],
   "overcameTerrain": "古い街道の町の狭い道と、信号のある交差点の渋滞",
   "example": "名神（1965全通）、東名（1969全通）、新4号国道（設計80km/h）、新東名（最小半径3,000m・最大勾配2.0%）",
   "sourceIds": [
@@ -106,7 +104,7 @@ export const techRaw: ({ id: string; tier: number; name: string; prerequisites: 
   "tier": 5,
   "name": "車を通したまま進めるトンネル工事＆大深度地下",
   "prerequisites": [
-   "tech_subsea_bridge"
+   "tech_expressway"
   ],
   "overcameTerrain": "建物が密集して土地を買えない都心と、工事による交通の妨げ",
   "example": "首都高C2山手トンネル（大橋JCTでは、車を通したままトンネルを切り開いた）、東横線渋谷地下化（2013年直通）",
@@ -248,9 +246,7 @@ export const civicRaw: ({ id: string; tier: number; name: string; year: string; 
   "tier": 6,
   "name": "国際コンテナ戦略港湾政策",
   "year": "2010年〜現代",
-  "prerequisites": [
-   "civ_nexco"
-  ],
+  "prerequisites": [],
   "whatItEnabled": "京浜港と阪神港を拠点に選び、地方の港から船でコンテナを集める仕組みを国が後押しした。",
   "sourceIds": [
    "SRC-26",

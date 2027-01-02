@@ -1,3 +1,4 @@
+import { treeTale } from '../src/data/treeStory';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { columns } from '../src/lib/columns'; import { inked, scenes } from '../src/lib/scenes';
@@ -9,11 +10,12 @@ const err: string[] = []; const T = new Set(techTree.map((t) => t.id)), C = new 
 const S = (ids: readonly string[], w: string) => ids.forEach((i) => sourceById.has(i) || err.push(`${w}: 不明な出典 ${i}`));
 const P = (c: readonly number[], w: string) => { if (!(c[0] > 122 && c[0] < 154 && c[1] > 20 && c[1] < 46)) err.push(`${w}: 座標が日本の外 ${c}`); };
 const uniq = (ids: string[], w: string) => { if (new Set(ids).size !== ids.length) err.push(`${w}: ID重複`); };
-uniq(routes.map((r) => r.id), 'routes'); uniq(nodes.map((r) => r.id), 'nodes'); if (sources.length !== 661) err.push('出典が661件でない');
+uniq(routes.map((r) => r.id), 'routes'); uniq(nodes.map((r) => r.id), 'nodes'); if (sources.length !== 709) err.push('出典が709件でない');
 for (const [k, v] of Object.entries(places)) P(v, k);
 for (const r of routes) { S(r.sourceIds, r.id); r.coordinates.forEach((c) => P(c, r.id)); if (r.coordinates.length < 2) err.push(r.id + ' 点不足'); if (!r.problemSolved || !r.historicalSignificance) err.push(r.id + ' 説明なし'); r.requiredTechIds.forEach((t) => T.has(t) || err.push(`${r.id}: ${t}`)); r.requiredCivicIds.forEach((t) => C.has(t) || err.push(`${r.id}: ${t}`)); }
 for (const n of nodes) { S(n.sourceIds, n.id); P(n.coordinates, n.id); if (!n.what || !n.say || !n.sourceIds.length) err.push(n.id + ' 説明か出典がない'); if (n.terr && !terrainCases.some((b) => b.id === n.terr)) err.push(n.id + ' 地形の飛び先がない'); }
 for (const t of techTree) { S(t.sourceIds, t.id); t.prerequisites.forEach((p) => T.has(p) || err.push(`${t.id}: ${p}`)); if (!t.unlockedRouteIds.length) err.push(t.id + ' 解禁路線なし'); }
+for (const t of [...techTree, ...civicsTree]) { const x = treeTale[t.id]; if (!x) { err.push(t.id + ' の話がない'); continue; } S(x.ids, t.id + ' の話'); Object.keys(x.next ?? {}).forEach((k) => T.has(k) || C.has(k) || err.push(`${t.id}: 次の項目 ${k}`)); }
 for (const t of civicsTree) { S(t.sourceIds, t.id); t.prerequisites.forEach((p) => C.has(p) || err.push(`${t.id}: ${p}`)); t.linkedTechIds.forEach((p) => T.has(p) || err.push(`${t.id}: ${p}`)); }
 for (const e of eras) { S(e.sourceIds, e.code); e.keyTechIds.forEach((p) => T.has(p) || err.push(p)); e.keyCivicIds.forEach((p) => C.has(p) || err.push(p)); }
 uniq(terrainCases.map((b) => b.id), 'terrainCases'); for (const b of terrainCases) { S(b.src, b.id); if (!b.src.length || !b.figures.length || b.steps.length < 2) err.push(b.id + ' 出典・数字・段が足りない'); b.pins.forEach((p) => P(p.at, b.id)); b.steps.forEach((x) => { S(x.src, b.id); if (!x.src.length) err.push(`${b.id} ${x.year} 出典なし`); if (!x.draw.length && !x.routeIds.length) err.push(`${b.id} ${x.year} 地図が変わらない`); x.draw.forEach((q) => q.pts.forEach((p) => P(p, b.id))); x.routeIds.forEach((r) => R.has(r) || err.push(`${b.id}: ${r}`)); }); if (b.type === 'pass' && !b.works?.some((w) => w.m >= 3000)) err.push(b.id + ' 3km以上のトンネルがない'); if (b.type === 'strait' && !b.works?.some((w) => w.m >= 3000)) err.push(b.id + ' 3km以上の橋かトンネルがない'); if (b.type === 'port-box' && !(b.teu! >= 200)) err.push(b.id + ' コンテナが200万TEUに届かない'); if (b.table) { S(b.table.src, b.id); b.table.rows.forEach((r) => r.length === b.table!.head.length || err.push(`${b.id} 表の列 ${r[0]}`)); b.table.go?.forEach((x) => !x || terrainCases.some((y) => y.id === x) || err.push(`${b.id} 表の飛び先 ${x}`)); } }
