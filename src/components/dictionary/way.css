@@ -10,8 +10,15 @@
 /* 板の中身 */
 .way-c>*{position:absolute;inset:0}.way-j>.jn-card,.way-c>.case-card,.way-v{height:100%;overflow:auto;outline:none;scrollbar-width:thin;scrollbar-color:#dcebf566 transparent;position:relative;background:none}
 .way-c>.case-card{position:absolute;padding:18px 22px 0}.way-c .case-lead{font-size:15px;line-height:1.75;margin:0;color:#c9dfed}
-.wy-e{font-size:14px;font-weight:700;color:#9bd2f7;line-height:1.5}.wy-t>li>button b{display:flex;align-items:baseline;gap:9px;font-size:19px;line-height:1.5;font-weight:700}.steps.wy-t .on>button b{font-size:19px}.wy-t>li>button b i{flex:none;width:18px;height:5px;border-radius:3px;transform:translateY(-5px)}.pl-t.wy-t>li:has(>.wy-e)::before{top:35px}.pl-t.wy-t>li>button time{font-size:26px}
-.steps .wy-k{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}.steps .wy-k button{width:auto;margin:0}.steps .wy-m{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;margin-left:-6px!important;font-size:13.5px;color:#9bd2f7;border-radius:5px}.steps .wy-m:hover{background:var(--board-3);color:#fff}
+/* 時代は小さな見出しにして、いま見ている間は板の上に残す。年は、道の名前の左に */
+.wy-g{margin-top:14px}.wy-g>h3{position:sticky;top:-18px;z-index:2;margin:0 -22px;padding:5px 22px;font-size:14px;font-weight:700;line-height:1.5;background:var(--board-2);color:#a9c3d3!important}.wy-g>h3.on{color:#ffc43d!important}
+.steps.pl-t.wy-t{margin:0}.steps.pl-t.wy-t::before{top:0;bottom:0}.pl-t.wy-t>li{padding:12px 0 10px 32px}.pl-t.wy-t>li::before{top:15px}.wy-g:last-child .wy-t>li:last-child{padding-bottom:0}
+.wy-r{display:flex;align-items:flex-start;gap:4px;padding:0!important}.steps .wy-r>button{width:auto;margin:0}.steps .wy-r>button:first-child{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:1px 6px;margin-left:-6px}.steps .wy-r>button:hover{background:var(--board-3)}.wy-r time{font-size:16px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}.on .wy-r time{color:var(--amber)}.steps.wy-t .wy-r b,.steps.wy-t .on .wy-r b{display:flex;align-items:baseline;gap:8px;font-size:17px;line-height:1.5;font-weight:700}.wy-r b i{flex:none;width:16px;height:5px;border-radius:3px;transform:translateY(-4px)}
+.steps .wy-m{flex:none;display:grid;place-items:center;width:32px!important;height:28px;padding:0!important;color:#9bd2f7;border-radius:6px}.pl-t.wy-t>li>p{font-size:14.5px;line-height:1.7;margin-top:2px}.steps .wy-k{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.steps .wy-k button{width:auto;margin:0}
+.wy-s1{margin-top:12px;padding:10px 14px 12px!important;border-radius:8px;background:var(--board-2)}.wy-s1 h4{font-size:15.5px;font-weight:700;line-height:1.5}.wy-s1 p{font-size:14px;line-height:1.75;margin-top:3px}.wy-s1 .bars{margin-top:10px;gap:8px}.wy-s1 .bars b{font-size:16px;color:inherit}
+.steps .wy-c{display:flex;align-items:center;gap:8px;width:auto;margin:10px 0 2px -2px;padding:7px 12px;border-radius:8px;border:1px solid var(--amber);color:#fff;font-size:15px;font-weight:700;line-height:1.45}.steps .wy-c:hover{background:var(--board-3)}.steps .wy-c small{font-size:12.5px;color:var(--amber);white-space:nowrap}.wy-c svg{flex:none;color:var(--amber)}
+/* 山の高さ */
+.rp{height:118px;margin:8px 30px 0 20px}.rp svg{display:block;overflow:visible}.rp text{fill:#dcebf5;font-size:12.5px}.rp .rp-h{fill:#a9c3d3}.rp-m{fill:#35594f}.rp-l{fill:none;stroke:#a9c6a4;stroke-width:1.5}.rp-t{stroke:var(--c,#dcebf5);stroke-width:4;stroke-linecap:round;opacity:.7}.rp-t.on{stroke-width:6;opacity:1}.rp .k-rail{--c:#ff9ec4}.rp .k-shin{--c:#ff7d6a}.rp .k-road{--c:#dfe9f2}.rp .k-expressway{--c:#52dd86}.rp-k{stroke:#a9c3d3;stroke-width:1;stroke-dasharray:2 5;opacity:.45}.rp-p.go{cursor:pointer}.rp-p path{fill:var(--amber)}.rp .rp-p text{fill:#fff;font-weight:700}.rp-p.go:hover text{text-decoration:underline}.rp .rp-s,.rp .rp-p text{paint-order:stroke;stroke:#0c2334;stroke-width:4px;stroke-linejoin:round}.rp+.wf{height:74px}
 .wy-end{padding:14px 0 30px}.way-c .cor-hard{margin-top:18px}.way-c .cor-hard .mini-btn{margin:0}.way-c h3{color:#fff}.way-c .mini-btn{color:#cfe7f7;border-color:#5d8aa8}.way-c .mini-btn:hover{background:var(--board-3);color:#fff}.way-c .lk{text-decoration-color:#9bd2f7}.way-c .lk:hover{background:var(--board-3);color:#fff}.way-c .cite a,.way-c .art-c a{color:#9bd2f7}.way-c .cite summary:hover,.way-c .art-off:hover{color:#fff}.way-c .art-off{color:#a9c3d3}.way-c .cor-tale summary::marker,.way-c .cor-tale summary:hover{color:#9bd2f7}.way-c .bars i{background:#9bd2f7}
 .wy-s{list-style:none;margin:0;padding:0}.way-j>.jn-card{padding:0}.way-j .wy-s>li{padding:14px 18px 30px;border-bottom:1px solid var(--board-line)}.way-j .wy-s>li:last-child{border:0}
 .way-c .ss h3{color:var(--ink)}.way-c .ss{--ink:#14252f;--ink2:#4a5f6b;color:var(--ink);box-shadow:0 2px 0 #9db0b8,0 8px 18px #04101a80}.way .way-j .jn-card .art{width:100%;min-width:0}.way-c .town .town-r{color:#ffd98a}.way-c .hl,.way-c .town dd{color:#fff}
@@ -34,7 +41,7 @@
 @media(max-width:1250px) and (min-width:901px){.wf .ag-track .ag-p{font-size:12px;overflow:hidden;padding-left:4px}}
 /* 道の並びの絵は、よほど低い画面でなければ、どの見方でも出す */
 @media(min-width:768px) and (min-height:681px){.way .cor-strip svg{display:block!important}.way .cor-strip b{margin-top:6px!important}}
-@media(max-height:820px){.wf{height:70px}}
+@media(max-height:820px){.wf,.rp+.wf{height:66px}.rp{height:86px;margin-top:5px}}
 @media(max-width:1150px){.wf .wf-go{width:46px;padding:0}.wf .wf-go span{display:none}.wf{gap:0 16px}}
 
 /* 携帯：地図の下に、板をそのまま続ける */
@@ -44,7 +51,7 @@
 .way-c>.case-card{padding:14px 16px 0}.way-j .wy-s>li{padding:12px 16px 26px}.way-v{padding-top:14px}.way-v .du-say{padding:0 16px;font-size:19px}.way-v .du-note{padding:8px 16px 0}.way-v .du-list{padding:0 6px}
 .way-m .cor-none{left:50%}
 .wf{height:64px;padding:0 16px 0 12px;gap:0 12px}.wf .jn-strip{padding:0 10px}.wf .ag-track .ag-p{font-size:12px;overflow:hidden;padding-left:4px}.wf-du .du-clock{min-width:0}.wf-du .du-clock strong{font-size:19px;white-space:nowrap}.wf-du .du-clock span{display:none}.wf-du .du-track{grid-column:auto;margin:0}
-.way-m .zoomer button:not(:last-child){display:none}.way-m .zoomer{bottom:8px;right:8px}.way .race-n{font-size:13px}.way .race-w{font-size:12px}}
+.wy-g>h3{top:-14px;margin:0 -16px;padding:4px 16px}.rp{height:66px;margin:5px 14px 0}.rp+.wf{height:60px}.told-page .rp{display:none}.way-b:has(.rp){grid-template-rows:minmax(150px,31%) minmax(0,1fr) auto}.way-m .zoomer button:not(:last-child){display:none}.way-m .zoomer{bottom:8px;right:8px}.way .race-n{font-size:13px}.way .race-w{font-size:12px}}
 @media(max-width:900px) and (max-height:560px){.way-b{grid-template:"map side" minmax(0,1fr) "foot foot" auto/minmax(0,1fr) minmax(0,1fr)}}
 
 /* 話の横 */

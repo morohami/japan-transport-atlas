@@ -26,6 +26,7 @@
 - 駅の並びと、快速などが停まる駅は `src/data/stops.json`。鉄道会社の案内との照合は `scripts/data-build/stop-checks.json` に書き、`stops-apply.ts` で重ねる（手順は scripts/data-build/README.md）。`npx tsx scripts/data-build/stops.ts <作業フォルダ>` で Wikipedia の各路線の「駅一覧」から作り直す（1分10回までの制限があるので時間がかかる）。画面の部品は `src/components/map/LineWalk.tsx`
 - あとから加えた鉄道の線形は `npx tsx scripts/data-build/from-net.ts` で `route-geo.json` に足す
 - 「道筋」の画面は `src/components/dictionary/WayView.tsx`。宿場と速さはこの中で開き、どの道に何を並べるかは `src/lib/ways.ts` で決める。宿場を順に進む画面は `src/components/lab/JourneyView.tsx`。関所や渡しをどの宿場の前後に置くかは、`src/data/journeys.ts` の `weave` で決める
+- 道筋の下の帯に出る山の高さは `src/data/road-profile.json`（`scripts/data-build/road-profile.ts` が、昔の道の線に沿って国土地理院の標高タイルから読む）。北海道と四国は線路ぞいの土地の高さ。道にまつわる話は `src/data/corStories.ts` の `at` の道の所に出す。コラムに同じ話があるものは `told` を付け、道筋では入口だけを置く
 - 文章の中の名前（道・峠・宿場・関所・町・制度）は、`src/components/Rich.tsx` が自動でリンクにする。名前と飛び先の対応は `src/lib/links.ts`。飛び先があるかは `npm run check` が調べる
 - 左上の「← 戻る」の履歴は `src/lib/store.tsx`。いま見ている所（`where`）が変わるたびに、前の画面とスクロールの位置を40件まで覚える
 - 時代を替えたときに線が年の順に延びる動きは、時間割が `src/lib/sweep.ts`、絵が `src/components/map/NetSweep.tsx`、街道と航路の線が `AtlasMap.tsx` の `RouteLine`。直す人とAIへの決まりは `AGENTS.md`

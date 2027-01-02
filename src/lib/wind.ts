@@ -15,7 +15,7 @@ export function useWind(box: RefObject<HTMLElement | null>, key: string, step: n
   const set = (force: boolean) => { if (off || !box.current) return; const q = gauge(); if (!q.h) return; const top = force ? q.to(step) : q.at[step] + rel.current; if (force) rel.current = top - q.at[step]; if (Math.abs(top - q.now) > 1) { hold.current = performance.now() + 200; q.e.scrollTop = top; } }; const fresh = useRef(set); fresh.current = set;
   /* 開いたときは、前に見ていた段から。板の大きさが変わったときも、段に合わせ直す */
   useLayoutEffect(() => { fresh.current(true); const t = setTimeout(() => { if (performance.now() > hold.current) fresh.current(false); }, 380); return () => clearTimeout(t); }, [key, off]);
-  useEffect(() => { const e = box.current; if (!e) return; const o = new ResizeObserver(() => { if (performance.now() > hold.current) fresh.current(false); }); o.observe(e); const l = e.querySelector('[data-wd]')?.parentElement; if (l) o.observe(l); return () => o.disconnect(); }, [key, off]); // eslint-disable-line
+  useEffect(() => { const e = box.current; if (!e) return; const o = new ResizeObserver(() => { if (performance.now() > hold.current) fresh.current(false); }); o.observe(e); const l = e.querySelector('[data-wd-all]') ?? e.querySelector('[data-wd]')?.parentElement; if (l) o.observe(l); return () => o.disconnect(); }, [key, off]); // eslint-disable-line
   /* 板にさわったら、すぐ送りに合わせる。地図の上のホイールは、地図の拡大・縮小のまま */
   useEffect(() => { const e = box.current; if (!e) return; const free = () => { hold.current = 0; }; e.addEventListener('wheel', free, { passive: true }); e.addEventListener('touchmove', free, { passive: true }); return () => { e.removeEventListener('wheel', free); e.removeEventListener('touchmove', free); }; }, [key, off]); // eslint-disable-line
   return { wind, go };
