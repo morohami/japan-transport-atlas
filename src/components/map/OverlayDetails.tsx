@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { netData } from '../../lib/net';
 import { byName, kmOf, neighbors } from '../../lib/stations';
 import { stopData } from '../../lib/stops';
@@ -9,24 +9,25 @@ import { routeById } from '../../data/routes';
 import type { SourceId } from '../../data/sources';
 import { colorData, hanShapes, lineOpen, railData } from '../../lib/lazyData';
 import { useStore } from '../../lib/store';
-import { PostPicture } from '../PostArt';
-import { Town } from '../Town';
-import { postArt, second } from '../../data/postArt';
+import { journeys } from '../../data/journeys';
+import { StationSign } from '../stop/StationSign';
+import { StopCard } from '../stop/StopCard';
 import { Rich, Sources } from '../Rich';
 import { useLazy } from './Overlays';
 const Sign = ({ k, h, p, color }: { k: string; h: string; p?: string; color?: string }) => <header className="sign" style={color ? ({ '--sign': color } as React.CSSProperties) : undefined}><p className="sign-k">{k}</p><h2>{h}</h2>{p && <p className="sign-p">{p}</p>}</header>;
+/** 地図から開いた宿場・関所も、道筋と同じ中身で見せる。道筋にない所は、前後をその場で作る */
+function OnRoad({ id, alone }: { id: string; alone: Parameters<typeof StopCard>[0]['r'] }) {
+  const { d } = useStore(); const p = postById.get(id); const r = journeys.find((x) => (!p || x.id === p.road) && x.stops.some((q) => q.id === id)) ?? alone;
+  const go = (j: number) => { const q = r.stops[j]; d(q.post ? { t: 'jumpPost', id: q.post.id } : q.mark ? { t: 'jumpMark', id: q.id } : { t: 'jumpNode', id: q.id === 'from' ? 'nihonbashi' : 'kyoto' }); };
+  return <StopCard r={r} i={r.stops.findIndex((q) => q.id === id)} go={go} />;
+}
 export function MarkDetail({ id }: { id: string }) {
   const l = landmarkById.get(id); if (!l) return null;
-  return <><Sign k={kindLabel[l.kind]} h={l.name} p={l.road} color="#8a3d12" /><section><dl className="metrics"><div><dt>時期</dt><dd>{l.year}</dd></div><div><dt>{l.kind === 'hashi' && l.road === '隅田川' ? '川' : '道'}</dt><dd>{l.road}</dd></div></dl></section><section><p className="lead-p"><Rich text={l.text} era={l.eraId} /></p><Sources ids={l.sourceIds} /></section></>;
+  return <OnRoad id={id} alone={{ id: 'tokaido', name: l.road, stops: [{ id, name: l.name, at: l.at, mark: l, act: kindLabel[l.kind], text: l.text, ids: l.sourceIds }] }} />;
 }
 export function PostDetail({ id }: { id: string }) {
-  const { d } = useStore(); const p = postById.get(id); if (!p) return null; const r = roads[p.road]; const a = p.prev ? postById.get(p.prev) : undefined, b = p.next ? postById.get(p.next) : undefined; const step = (x?: typeof p) => (x && x.dist && p.dist ? Math.abs(x.dist - p.dist) : 0); const other = posts.filter((x) => x.name === p.name && x.id !== p.id && Math.hypot(x.at[0] - p.at[0], x.at[1] - p.at[1]) < 0.05);
-  return <><Sign k={`${r.name} ${p.no}番目の宿場`} h={p.name} p={p.dist ? `日本橋から${p.dist}km` : undefined} color="#8a5b00" />
-    <section><PostPicture key={p.id} id={p.id} />{second(p.id) && <PostPicture key={second(p.id)} id={second(p.id)!} also />}<p className="lead-p"><Rich text={p.note} /></p></section>
-    <section><Town p={p} /></section>
-    <section className="step"><button disabled={!a} onClick={() => a && d({ t: 'jumpPost', id: a.id })}><ArrowLeft size={14} /><span>{a ? a.name : '起点はここまで'}{step(a) > 0 && <small>{step(a).toFixed(1)}km</small>}</span></button><button disabled={!b} onClick={() => b && d({ t: 'jumpPost', id: b.id })}><span>{b ? b.name : 'この先はなし'}{step(b) > 0 && <small>{step(b).toFixed(1)}km</small>}</span><ArrowRight size={14} /></button></section>
-    {other.length > 0 && <section><p>{other.map((o) => roads[o.road].name).join('・')}の宿場も兼ねる。</p></section>}
-    <section><Sources ids={['SRC-38b', 'SRC-38', 'SRC-02', ...(postArt[p.id]?.sourceIds ?? [])]} /></section></>;
+  const p = postById.get(id); if (!p) return null; const near = [p.prev, p.id, p.next].map((x) => (x ? postById.get(x) : undefined)).filter((x) => !!x);
+  return <OnRoad id={id} alone={{ id: p.road, name: roads[p.road].name, stops: near.map((q) => ({ id: q.id, name: q.name, at: q.at, km: q.dist || undefined, post: q, act: '宿場', text: q.note, ids: ['SRC-38b', 'SRC-38', 'SRC-02'] })) }} />;
 }
 const openOf: Record<string, string> = { 東海道: '1964年に東京〜新大阪が一度に開業', 山陽: '1972年に岡山まで、1975年に博多まで開業', 東北: '1982年に大宮〜盛岡が開業し、2010年に新青森へ届いた', 上越: '1982年に大宮〜新潟が開業', 北陸: '1997年に長野、2015年に金沢、2024年に敦賀へ延びた', 九州: '2004年に南半分が先に開き、2011年に博多とつながった', 北海道: '2016年に新函館北斗まで開業', 西九州: '2022年に武雄温泉〜長崎が開業' };
 export function ShinDetail({ id }: { id: string }) {
@@ -34,7 +35,7 @@ export function ShinDetail({ id }: { id: string }) {
   const main = s.lines.split('・')[0]; const first = Math.min(...shinStations.filter((x) => x.lines.includes(main)).map((x) => x.years[x.lines.split('・').indexOf(main)])); const mine = s.years[0]; const late = mine > first;
   const sta = net?.stations.filter((x) => x.name === s.name && kmOf(x.at, s.at) < 1.2).sort((x, y) => x.from - y.from)[0]; const nb = net && sta ? neighbors(net, sta, main + '新幹線', Math.max(st.year, mine)) : []; const old = sta && sta.from < s.from ? sta.from : 0;
   const infill = late && nb.length === 2 && nb.every((n) => (shinStations.find((x) => x.name === n.s.name)?.from ?? 9999) < mine);
-  return <>{net && sta ? <LineWalk net={net} s={sta} year={Math.max(st.year, mine)} shin /> : <Sign k="新幹線の駅" h={s.name + '駅'} color="#b52a17" />}
+  return <>{net && sta ? <LineWalk net={net} s={sta} year={Math.max(st.year, mine)} shin /> : <StationSign kind="shin" name={s.name} sub={s.lines} mid="新幹線の駅" />}
     <section><p className="ss-year in"><strong>{s.from}</strong>年に新幹線の駅になった</p><p>{infill ? `あとから足された駅。${main}新幹線がここを通りはじめてから${mine - Math.min(...nb.map((n) => shinStations.find((x) => x.name === n.s.name)!.from))}年後に開いた。` : `${main}新幹線は、${openOf[main]}。`}{old ? `在来線などの駅としては${old}年からあり、${s.from - old}年後に新幹線が来た。` : sta ? '新幹線のために新しくつくられた駅。' : ''}</p></section>
     {sta && <section><button className="btn wide" onClick={() => d({ t: 'select', sel: { type: 'sta', id: String(sta.id) } })}>この駅に来た全部の路線を見る<ArrowRight size={14} /></button></section>}
     <section><Sources ids={['SRC-39', 'SRC-37', 'SRC-39e']} /></section></>;
