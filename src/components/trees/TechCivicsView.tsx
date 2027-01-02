@@ -60,7 +60,7 @@ function PhoneNet({ sel }: { sel: string | null }) {
       <h2 className="tp-kind t" style={{ left: 14 }}>技術</h2><h2 className="tp-kind c" style={{ left: half + 14 }}>制度</h2>
       {sixEras.map((e) => <p key={e.id} className="tp-era" style={{ top: bandTop(e.id), height: HEAD + deep[e.id - 1] * STEP }}><b>{e.short}</b></p>)}
       {w > 0 && <><svg width={w} height={NET} aria-hidden>{ways.map(({ a, b, k }) => <path key={a + b} d={line(at(a), at(b))} className={`${isCiv(a) ? 'c' : 't'}${k}`} />)}</svg>
-        {order.map((id) => { const p = at(id), edge = isCiv(id) || id === 'tech_ekisei' ? p.x + 16 : 22 + LANE * 2 + 16; return <button key={id} data-tree={id} aria-pressed={sel === id} className={`tnode tp-s ${isCiv(id) ? 'civ' : 'tech'}${look(lit, sel, id)}`} style={{ left: p.x - 15, top: p.y - 22, width: (isCiv(id) ? w - 4 : half) - p.x + 15, paddingLeft: edge - p.x + 15 }} onClick={() => d({ t: 'tree', id })}><i /><strong>{face[id][1].replace(/(?=鉄道整備法|戦略港湾|と大きな|とジェット)/, '\u200b')}</strong></button>; })}</>}
+        {order.map((id) => { const p = at(id), edge = isCiv(id) || id === 'tech_ekisei' ? p.x + 16 : 22 + LANE * 2 + 16; return <button key={id} data-tree={id} aria-pressed={sel === id} className={`tnode tp-s ${isCiv(id) ? 'civ' : 'tech'}${look(lit, sel, id)}`} style={{ left: p.x - 15, top: p.y - 22, width: (isCiv(id) ? w - 4 : half) - p.x + 15, paddingLeft: edge - p.x + 15 }} onClick={() => d({ t: 'tree', id })}><i /><strong>{face[id][1].replace(/(?=鉄道整備法|戦略港湾|地下使用法|替えと築堤|と大きな|とジェット)/, '\u200b')}</strong></button>; })}</>}
     </div></div></div>;
 }
 function PhoneStory({ sel }: { sel: string }) {
