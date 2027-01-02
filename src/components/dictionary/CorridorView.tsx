@@ -1,12 +1,14 @@
 import { ArrowRight, Map as MapIcon, Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { terrainCases } from '../../data/terrainCases';
 import { corridors } from '../../data/corridors';
 import { corStories, type CorStory } from '../../data/corStories';
+import { eras } from '../../data/eras';
 import { modeById } from '../../data/modes';
 import { routeById } from '../../data/routes';
 import { toXY } from '../../lib/geo';
 import { since } from '../../lib/net';
+import { useWind } from '../../lib/wind';
 import { telling, useStore } from '../../lib/store';
 import type { LngLat, Route } from '../../types/atlas';
 import { useView, type MapRoute } from '../map/AtlasMap';
@@ -24,31 +26,43 @@ function Hards({ list, go }: { list: readonly { name: string; at: LngLat; id: st
   const v = useView(), put: number[][] = [];
   return <>{list.map((p) => { const [x, y] = toXY(p.at), a = x * v.k + v.x, b = y * v.k + v.y, w = p.name.length * 7.5; const dy = [-16, 26].find((q) => !put.some((o) => o[0] < a + w && o[2] > a - w && o[1] < b + q + 3 && o[3] > b + q - 14)); put.push([a - 9, b - 9, a + 9, b + 9]); if (dy) put.push([a - w, b + dy - 14, a + w, b + dy + 3]); return <g key={p.name} className="cor-pin" onClick={() => go(p.id)}><g transform={`translate(${x},${y})`} className="pin"><g className="unscale"><circle r={13} className="pin-halo" /><circle r={6} />{dy ? <text y={dy} textAnchor="middle">{p.name}</text> : <title>{p.name}</title>}</g></g></g>; })}</>;
 }
-/** 帯に書く時代の名前。狭い画面では、u の中を省く */
-const short = (l: string) => (l === '明治〜戦前' ? <>明治<u>〜戦前</u></> : l === '高度成長〜現代' ? <><u>高度成長〜</u>現代</> : l);
-/** 選んだ時代は、道筋を替えても残す */
-let kept: number | null = null;
-/** 1枚の地図の上で、時代を重ねていく */
+/** 年表の1段。道が1本ふえる。線が地図にない時代は、文だけ */
+interface Step { age: number; r?: Route; kids: Route[] }
+const yearOf = (r: Route) => since[r.id] ?? (Number(r.openedYear?.match(/\d{4}/)?.[0]) || undefined);
+const stepsOf = (by: Route[][]): Step[] => by.flatMap((l, age): Step[] => {
+  if (!l.length) return [{ age, kids: [] }]; const ids = new Set(l.map((r) => r.id)), kid = (r: Route) => !!r.branch && ids.has(r.branch); let last = 0; /* 年の記録がない道は、並びの前の道につづける */
+  return l.filter((r) => !kid(r)).map((r) => ({ r, y: (last = yearOf(r) ?? last) })).sort((a, b) => a.y - b.y).map(({ r }) => ({ age, r, kids: l.filter((x) => kid(x) && x.branch === r.id) }));
+});
+/** 年表の大きい字。開いた年が分からない道は、時代の名前 */
+const when = (r: Route) => r.openedYear?.match(/^\d{4}(〜\d{4})?年(代)?/)?.[0] ?? r.openedYear?.split(/[（ ]/)[0] ?? eras[r.eraId - 1].short;
+/** 道筋ごとの、見ていた段 */
+const kept = new Map<string, number>();
+/** 1枚の地図の上で、道を古い順に1本ずつ重ねていく。年表を送ると、地図の線もふえる */
 export function CorridorView() {
-  const { s, d } = useStore(); const list: readonly C[] = corridors; const c = list.find((x) => x.id === s.pick.cor) ?? list[0]; const rs = useMemo(() => linesOf(c), [c]);
-  const by = useMemo(() => ages.map(([, ok]) => rs.filter((r) => ok(r.eraId))), [rs]); const [want, setWant] = useState(kept); const first = Math.max(0, by.findIndex((l) => l.length)); const i = want ?? first; const [play, setPlay] = useState(false); const set = (n: number) => { kept = n; setWant(n); };
-  useEffect(() => { setPlay(false); }, [c.id]);
-  /* 横の話が呼んだ時代を重ねる */ const told = telling(s); useEffect(() => { if (told) { setPlay(false); set(+s.taleAt); } }, [told, s.taleAt]);
-  useEffect(() => { if (!play) return; const n = by.findIndex((l, j) => j > i && l.length); if (n < 0) { setPlay(false); return; } const t = setTimeout(() => set(n), 2200); return () => clearTimeout(t); }, [play, i, by]);
-  const routes = useMemo<MapRoute[]>(() => [...by.slice(0, i).flat().map((route) => ({ route, state: 'ghost' as const })), ...[...by[i]].sort((a, b) => (since[a.id] ?? 0) - (since[b.id] ?? 0)).map((route, n) => ({ route, state: 'hl' as const, /* 開いた順に */ wait: n * Math.min(300, 1800 / by[i].length) }))], [by, i]);
+  const { s, d } = useStore(); const list: readonly C[] = corridors; const c = list.find((x) => x.id === s.pick.cor) ?? list[0]; const rs = useMemo(() => linesOf(c), [c]); const box = useRef<HTMLElement>(null), strip = useRef<HTMLDivElement>(null);
+  const by = useMemo(() => ages.map(([, ok]) => rs.filter((r) => ok(r.eraId))), [rs]), steps = useMemo(() => stepsOf(by), [by]); const [st, setSt] = useState({ id: '', n: 0 }); const [play, setPlay] = useState(false);
+  /* 横の話が呼んだときは、その時代まで */ const told = telling(s); const age = told ? Math.min(+s.taleAt || 0, ages.length - 1) : -1; const i = told ? steps.findLastIndex((x) => x.age <= age) : Math.min(st.id === c.id ? st.n : kept.get(c.id) ?? 0, steps.length - 1), now = steps[i];
+  const turn = (n: number) => { kept.set(c.id, n); setSt({ id: c.id, n }); }; const { wind, go } = useWind(box, c.id, i, turn, { off: told }); const pass = useRef(go); pass.current = go;
+  useEffect(() => { setPlay(false); }, [c.id, told]);
+  useEffect(() => { if (!play) return; if (i >= steps.length - 1) { setPlay(false); return; } const t = setTimeout(() => pass.current(i + 1), 2200); return () => clearTimeout(t); }, [play, i, steps]);
+  useEffect(() => { const e = strip.current; if (e && e.scrollWidth > e.clientWidth) e.scrollTo({ left: ((i + 0.5) / steps.length) * e.scrollWidth - e.clientWidth / 2, behavior: 'smooth' }); }, [i, steps]);
+  const routes = useMemo<MapRoute[]>(() => { const on = (x: Step) => (told ? x.age === age : x === now); return steps.slice(0, i + 1).flatMap((x) => [x.r, ...x.kids].flatMap((route) => (route ? [{ route, state: on(x) ? ('hl' as const) : ('ghost' as const) }] : []))); }, [steps, i, told, age]); // eslint-disable-line
   const hard = useMemo(() => { const own = new Set(landOf(rs).filter((r) => r.mode !== 'river_boat').map((r) => r.id)); return terrainCases.filter((b) => ['river', 'pass', 'strait', 'crossing'].includes(b.type) && b.steps.some((x) => x.routeIds.some((r) => own.has(r)))); }, [rs]); const pins = hard.flatMap((b) => (b.pass ? [{ name: b.pass.name, at: b.pass.at }] : b.pins.slice(0, 1)).map((p) => ({ ...p, id: b.id })));
   const tales = corStories.filter((x) => x.cor === c.id);
-  const jump = (r: Route) => d({ t: 'jump', routeIds: [r.id], label: r.name });
-  useWayMap({ label: `${ages[i][0]}の${c.name}の地図`, routes, drawKey: c.id + i, hide: pins.map((p) => p.name).join('、'), onRoute: (id) => jump(routeById.get(id)!) }, [routes]);
+  const jump = (r: Route) => d({ t: 'jump', routeIds: [r.id], label: r.name }); const call = (n: number) => { setPlay(false); go(n); };
+  useWayMap({ label: `${ages[now.age][0]}の${c.name}の地図`, routes, drawKey: c.id + i, hide: pins.map((p) => p.name).join('、'), onRoute: (id) => jump(routeById.get(id)!) }, [routes]);
   return <><Hards list={pins} go={(id) => d({ t: 'pick', key: 'terr', id, tab: 'terr' })} />
-    {!by[i].length && <Over><p className="cor-none">{ages[i][0]}の線は、地図にない</p></Over>}
-    <Side><article className="case-card"><p className="case-lead"><Rich text={c.terrain} /></p>
-      <div className="cor-act"><button className="mini-btn" onClick={() => d({ t: 'jump', routeIds: c.routeIds, label: `${c.name}（古代→現代）` })}><MapIcon size={14} />地図の画面で見る</button></div>
-      <ol className="steps">{ages.map(([l, , key], j) => <li key={key} className={j === i ? 'on' : ''}>{j === i ? <div className="st-open"><span>{l}</span><b><Rich text={c[key]} era={j === 0 ? 1 : undefined} /></b></div> : <button onClick={() => { setPlay(false); set(j); }}><span>{l}</span><b>{c[key]}</b></button>}
-        {j === i && by[j].length > 0 && <div><ul className="legend">{by[j].filter((r) => !r.branch).map((r) => <li key={r.id}><button className="lg" onClick={() => jump(r)}><i style={{ background: modeById[r.mode].ink }} />{r.name}{r.openedYear && <small>{r.openedYear.replace(/（.*/, '')}</small>}<ArrowRight size={13} /></button></li>)}</ul>{by[j].some((r) => r.branch) && <p className="cor-br">{by[j].map((r) => r.branch && <button key={r.id} className="mini-btn" onClick={() => jump(r)}>{r.name.replace(/^.*（|）$/g, '')}</button>)}</p>}</div>}</li>)}</ol>
-      {tales.length > 0 && <section className="cor-tales"><h3>この道の話</h3>{tales.map((x) => <Story key={x.title} x={x} />)}</section>}
-      {hard.length > 0 && <section className="cor-hard"><h3>この道で越えた地形</h3><p>{hard.map((b) => <button key={b.id} className="mini-btn" onClick={() => d({ t: 'pick', key: 'terr', id: b.id, tab: 'terr' })}>{b.name}</button>)}</p></section>}
-      <Sources ids={[...c.sourceIds, ...tales.flatMap((x) => x.sourceIds)]} /></article></Side>
-    <Foot><div className="wf cor-act"><button className="btn wf-go" aria-label={play ? '止める' : '古い順に重ねる'} onClick={() => { if (!play) { set(first); d({ t: 'did', id: 'cor' }); } setPlay(!play); }}>{play ? <Pause size={20} /> : <Play size={20} />}<span>{play ? '止める' : '古い順に重ねる'}</span></button>
-      <ol className="wf-ages" style={{ '--at': i / (ages.length - 1) } as React.CSSProperties}>{ages.map(([l, , key], j) => <li key={key}><button aria-pressed={j === i} className={`${j < i ? 'past' : ''}${by[j].length ? '' : ' none'}`} aria-label={l} onClick={() => { setPlay(false); set(j); }}>{short(l)}</button></li>)}</ol></div></Foot></>;
+    {!now.r && <Over><p className="cor-none">{ages[now.age][0]}の線は、地図にない</p></Over>}
+    <Side><article className="case-card" ref={box} onScroll={wind} tabIndex={-1}><p className="case-lead"><Rich text={c.terrain} /></p>
+      <ol className="steps pl-t wy-t">{steps.map((x, j) => { const r = x.r, t = r ? when(r) : ages[x.age][0], head = steps[j - 1]?.age !== x.age, same = !head && steps[j - 1].r && r && when(steps[j - 1].r!) === t;
+        return <li key={j} data-wd className={j === i ? 'on' : j < i ? 'past' : undefined}>{head && t !== ages[x.age][0] && <p className="wy-e">{ages[x.age][0]}</p>}
+          <button aria-current={j === i ? 'step' : undefined} onClick={() => call(j)}>{!same && <time>{t}</time>}{r && <b><i style={{ background: modeById[r.mode].color }} />{r.name}</b>}</button>
+          <p><Rich text={r ? r.problemSolved + r.historicalSignificance : c[ages[x.age][2]]} /></p>
+          {r && <p className="wy-k">{x.kids.map((k) => <button key={k.id} className="mini-btn" onClick={() => jump(k)}>{k.name.replace(/^.*（|）$/g, '')}</button>)}<button className="wy-m" onClick={() => jump(r)}>地図の画面で見る<ArrowRight size={13} /></button></p>}</li>; })}</ol>
+      <div className="wy-end">{tales.length > 0 && <section className="cor-tales"><h3>この道の話</h3>{tales.map((x) => <Story key={x.title} x={x} />)}</section>}
+        {hard.length > 0 && <section className="cor-hard"><h3>この道で越えた地形</h3><p>{hard.map((b) => <button key={b.id} className="mini-btn" onClick={() => d({ t: 'pick', key: 'terr', id: b.id, tab: 'terr' })}>{b.name}</button>)}</p></section>}
+        <section className="cor-hard"><button className="mini-btn" onClick={() => d({ t: 'jump', routeIds: c.routeIds, label: `${c.name}（古代→現代）` })}><MapIcon size={14} />全部の線を地図の画面で見る</button></section>
+        <Sources ids={[...c.sourceIds, ...rs.flatMap((r) => r.sourceIds), ...tales.flatMap((x) => x.sourceIds)]} /></div><div className="wd-pad" aria-hidden="true" /></article></Side>
+    <Foot><div className="wf cor-act"><button className="btn wf-go" aria-label={play ? '止める' : '古い順に重ねる'} onClick={() => { if (!play) { if (i >= steps.length - 1) go(0); d({ t: 'did', id: 'cor' }); } setPlay(!play); }}>{play ? <Pause size={20} /> : <Play size={20} />}<span>{play ? '止める' : '古い順に重ねる'}</span></button>
+      <div className="jn-strip" ref={strip}><div className="jn-track hz-track">{steps.map((x, j) => <button key={j} tabIndex={-1} style={{ left: ((j + 0.5) / steps.length) * 100 + '%' }} className={j === i ? 'on' : j < i ? 'past' : ''} onClick={() => call(j)} aria-label={x.r?.name ?? ages[x.age][0]} title={x.r?.name} />)}{ages.map(([l], k) => { const f = steps.findIndex((x) => x.age === k), n = steps.filter((x) => x.age === k).length; return <button key={l} tabIndex={-1} className={`hz-p${k === now.age ? ' on' : ''}`} style={{ left: (f / steps.length) * 100 + '%', width: (n / steps.length) * 100 + '%' }} onClick={() => call(f)}>{l}</button>; })}</div></div></div></Foot></>;
 }
