@@ -8,9 +8,9 @@ const roads: Partial<Record<CorridorId, readonly (readonly [string, string])[]>>
 };
 export const roadsOf = (cor: string) => roads[cor as CorridorId] ?? [];
 /** 1本の道の見方。どの道でも、名前と並びは同じ。ないものは出さない */
-export type WayLook = 'cor' | 'sta' | 'hiza' | 'speed';
-export const looksOf = (cor: string): readonly (readonly [WayLook, string])[] => [['cor', '移り変わり'], ...(roadsOf(cor).length ? [['sta', '宿場'] as const] : []), ...(cor === 'tokaido' ? [['hiza', '膝栗毛'] as const] : []), ...(hasSpeed(cor) ? [['speed', '速さ'] as const] : [])];
-export const lookOf = (s: State): WayLook => (s.tab === 'sta' ? (s.pick.trip === 'hiza' ? 'hiza' : 'sta') : s.tab === 'speed' ? 'speed' : 'cor');
+export type WayLook = 'cor' | 'sta' | 'speed';
+export const looksOf = (cor: string): readonly (readonly [WayLook, string])[] => [['cor', '移り変わり'], ...(roadsOf(cor).length ? [['sta', '宿場'] as const] : []), ...(hasSpeed(cor) ? [['speed', '速さ'] as const] : [])];
+export const lookOf = (s: State): WayLook => (s.tab === 'sta' ? 'sta' : s.tab === 'speed' ? 'speed' : 'cor');
 /** 速さの記録があるのは、東海道だけ */
 export const hasSpeed = (cor: string) => cor === 'tokaido';
 /** 宿場と速さは、道筋の中の画面 */

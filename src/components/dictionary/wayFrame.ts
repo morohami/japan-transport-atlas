@@ -2,7 +2,7 @@ import { createContext, useContext, useLayoutEffect, type ComponentProps, type D
 import { createPortal } from 'react-dom';
 import type { Box } from '../../lib/geo';
 import type { AtlasMap } from '../map/AtlasMap';
-/** 道筋の4つの見方が、地図に頼むこと。地図は1枚で、見方を替えても作り直さない。reach は、その道のふだんの範囲に収まらないときだけ */
+/** 道筋の3つの見方が、地図に頼むこと。地図は1枚で、見方を替えても作り直さない。reach は、その道のふだんの範囲に収まらないときだけ */
 export type WayMap = Partial<Pick<ComponentProps<typeof AtlasMap>, 'label' | 'routes' | 'hide' | 'onRoute' | 'drawKey' | 'spot'>> & { reach?: Box };
 export interface Frame { side: HTMLElement; foot: HTMLElement; over: HTMLElement; map: (m: WayMap) => void }
 export const FrameCtx = createContext<Frame | null>(null);

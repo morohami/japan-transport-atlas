@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Map as MapIcon, Pause, Play } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { journeys, type Road, type Stop } from '../../data/journeys';
 import { boxOf, linePath, roadShape, type Box } from '../../lib/geo';
 import { roadsOf, wayOf } from '../../lib/ways';
@@ -13,7 +13,6 @@ import { seen } from './roads';
 import { StopDots } from './StopDots';
 import { Rich, Sources } from '../Rich';
 import { Foot, Side, useWayMap } from '../dictionary/wayFrame';
-const HizaView = lazy(() => import('./HizaView').then((m) => ({ default: m.HizaView })));
 const far = (a: LngLat, b: LngLat) => Math.hypot((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180), a[1] - b[1]) * 111.2;
 /** 帯の上の位置（0〜1）。道のりの記録がない所は、前後のあいだに直線の距離で割りふる */
 const spots = (r: Road) => { const l = r.stops; const c = [0]; for (let i = 1; i < l.length; i++) c.push(c[i - 1] + far(l[i - 1].at, l[i].at)); const k = l.map((s, i) => [i, s.km] as const).filter((x) => x[1] !== undefined) as [number, number][]; if (!k.length || k[0][0]) k.unshift([0, 0]); const v = l.map((_, i) => { const b = k.findIndex((x) => x[0] >= i); if (b < 0) { const q = k.at(-1)!; return q[1] + c[i] - c[q[0]]; } if (k[b][0] === i) return k[b][1]; const p = k[b - 1], q = k[b]; return p[1] + ((c[i] - c[p[0]]) / (c[q[0]] - c[p[0]] || 1)) * (q[1] - p[1]); }); const s = v[0], e = v.at(-1)!; return v.map((x) => (x - s) / (e - s)); };
@@ -21,7 +20,7 @@ const bare = (s: string) => s.replace(/（.*/, '').replace(/宿$/, '');
 /** 帯に書く関所や渡しの名前。幅600pxほどの帯で重ならない分だけ */
 const named = (l: { q: Stop; j: number }[], at: number[]) => { let end = 0.11; return l.filter(({ q, j }) => { const w = (bare(q.name).length * 13) / 600; if (at[j] - w / 2 < end || at[j] + w / 2 > 0.76) return false; end = at[j] + w / 2 + 0.012; return true; }); };
 /** 江戸から、宿場を1つずつ進む */
-export function JourneyView() { return useStore().s.pick.trip === 'hiza' ? <Suspense fallback={null}><HizaView /></Suspense> : <RoadView />; }
+export function JourneyView() { return <RoadView />; }
 function RoadView() {
   const { s: st, d } = useStore(); const r = journeys.find((x) => x.id === st.pick.trip) ?? journeys[0]; const [n, set] = useState(seen.get(r.id) ?? 0); const setN = (x: number) => { seen.set(r.id, x); set(x); d({ t: 'did', id: 'sta:' + r.stops[x].id }); }; const [play, setPlay] = useState(false); const i = Math.min(n, r.stops.length - 1); const s = r.stops[i], a = r.stops[i - 1], b = r.stops[i + 1]; const strip = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null);
   const at = useMemo(() => spots(r), [r]);

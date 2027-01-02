@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fra
 import raw from '../../data/tale-hakone.json';
 import { modeById } from '../../data/modes';
 import { routeById } from '../../data/routes';
-import { columnOf, columns, phrases } from '../../data/columns';
+import { columnOf, phrases, shelf } from '../../data/columns';
 import { callsOf, dig, taleLines, tales, type TaleCall, type TaleId, type TaleLine } from '../../data/tale';
 import { toXY } from '../../lib/geo';
 import { setAt } from '../../lib/scrub';
@@ -12,7 +12,9 @@ import { netData } from '../../lib/net';
 import { useStore } from '../../lib/store';
 import { calm } from '../../lib/sweep';
 import { modes } from '../../data/modes';
+import { PostPicture } from '../PostArt';
 import { Sources } from '../Rich';
+import { Talk } from '../Talk';
 import { ColumnStrip } from './ColumnStrip';
 import { RingBars, RingCut } from './TaleRing';
 import { RoadCut } from './TaleRoad';
@@ -59,7 +61,7 @@ export function Tale({ mobile, onHot, onFind }: { mobile: boolean; onFind: () =>
   const free = () => { hold.current = 0; };
   const year = useGlide(step.dig ? Math.max(step.dig.from, Math.min(step.dig.to, s.year)) : s.year);
   /* 本文を送ると、読んでいる段に合わせて地図が変わる */
-  const onScroll = useCallback(() => { const c = col.current; if (!c) return; const line = c.getBoundingClientRect().top + c.clientHeight * (mobile ? 0.5 : 0.55), rs = [...c.querySelectorAll('section')].map((q) => q.getBoundingClientRect()); let n = Math.max(0, rs.findLastIndex((r) => r.top <= line)); if (c.scrollTop + c.clientHeight >= c.scrollHeight - 4) n = spots.length - 1; setAt(n, Math.max(0, Math.min(1, (line - rs[n].top) / rs[n].height))); if (performance.now() < hold.current) return; if (n !== from.current) { from.current = n; sent.current.push(n); d({ t: 'tale', id: spots[n].id, step: spots[n].k }); } }, [d, mobile, spots]);
+  const onScroll = useCallback(() => { const c = col.current; if (!c) return; const line = c.getBoundingClientRect().top + c.clientHeight * (mobile ? 0.5 : 0.55), rs = [...c.querySelectorAll('section')].map((q) => q.getBoundingClientRect()); let n = Math.max(0, rs.findLastIndex((r) => r.top <= line)); if (c.scrollTop + c.clientHeight >= c.scrollHeight - 4) n = spots.length - 1; /* 最後の段は、下まで送りきったところで終わりになるよう、残りの送りの分で割る */ const gone = line - rs[n].top, left = c.scrollHeight - c.clientHeight - c.scrollTop; setAt(n, Math.max(0, Math.min(1, gone / (n === spots.length - 1 ? Math.max(1, Math.min(rs[n].height, gone + left)) : rs[n].height)))); if (performance.now() < hold.current) return; if (n !== from.current) { from.current = n; sent.current.push(n); d({ t: 'tale', id: spots[n].id, step: spots[n].k }); } }, [d, mobile, spots]);
   /* 時代や年を動かして段が変わったときは、本文をそこへ送る */
   const go = useCallback((n: number, smooth: boolean) => { const c = col.current, q = c?.querySelectorAll('section')[n]; if (!c || !q) return; const ms = smooth ? 900 : 120; hold.current = performance.now() + ms; /* 送り終えたら、止まった所をもう一度見る */ clearTimeout(again.current); again.current = window.setTimeout(onScroll, ms + 60); const h = q.querySelector<HTMLElement>('h1') ?? q, top = h.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - c.clientHeight * (mobile ? 0.16 : 0.2); c.scrollTo({ top: n ? top : 0, behavior: smooth && !calm() ? 'smooth' : 'auto' }); }, [mobile, onScroll]);
   useEffect(() => () => clearTimeout(again.current), []);
@@ -76,10 +78,10 @@ export function Tale({ mobile, onHot, onFind }: { mobile: boolean; onFind: () =>
   return <>
     {!step.tab && <Panel all={!!step.all}>{(w, h) => step.strip ? <ColumnStrip step={step} i={now} w={w} h={h} /> : step.road ? <RoadCut road={step.road} w={w} h={h} /> : step.fig === 'rings' ? <RingBars w={w} h={h} /> : step.fig === 'ring' ? <RingCut year={s.era < 3 ? 0 : s.year} w={w} h={h} names={step.names ?? []} /> : step.sec ? <Section y={year} w={w} h={h} crack={step.crack} /> : <Profile line={step.line} past={lines} w={w} h={h} />}</Panel>}
     <article className={`ta-text${here ? ' chain' : ''}`} ref={col} onScroll={onScroll} onWheel={free} onTouchMove={free} tabIndex={-1} aria-label={`コラム　${def.open.title}`}>
-      {here && <nav className="ta-nav" aria-label="コラムを選ぶ"><ol>{columns.map((c) => <li key={c.n}><button disabled={!c.id} aria-current={c.id === s.taleId ? 'true' : undefined} title={c.id ? c.q : `${c.q}（これから）`} onClick={() => d({ t: 'tale', id: c.id!, step: 0 })}>{c.n}</button></li>)}</ol></nav>}
-      {spots.map((sp, n) => { const t = tales[sp.id], x = t.steps[sp.k], c = columnOf(sp.id), end = sp.k === t.steps.length - 1, move = !!x.trip && (!!x.trip.go || x.strip === 'hundred' || x.strip === 'rice' || x.trip.seven), body = x.text.map((p, j) => <p key={j}>{say(p, sp, before(x.text, j))}</p>);
-        return <section key={sp.id + sp.k} className={`${n === now ? 'on' : ''}${move ? ' go' : ''}${sp.k === 0 ? ' cov' : ''}`}><div className="ta-in">{sp.k === 0 ? <>{n > 0 && c?.from && <p className="ta-from">{c.from}</p>}<h1 className={t.open.title.split('、')[0].length > 7 ? 'long' : undefined}>{phrases(t.open.title).map((q, j, l) => <span key={j}>{q}{j < l.length - 1 ? '、' : ''}</span>)}</h1>{body}<p className="ta-down"><ArrowDown size={18} aria-hidden />{t.open.down}</p></> : <><p className="ta-y">{x.when}</p>{x.head && <h2>{x.head}</h2>}{body}</>}
-        {end && <>{n === spots.length - 1 && <button className="ta-go ta-all" onClick={() => d({ t: 'tale', step: null })}>ほかのコラムを読む<ArrowRight size={18} /></button>}{/* 途中の話の終わりでは、次の問いへそのまま読み進める */ n === spots.length - 1 && <button className="ta-go" onClick={() => { d({ t: 'tale', step: null }); d({ t: 'tab', tab: 'map' }); }}>{t.open.end}<ArrowRight size={18} /></button>}<Sources ids={idsOf(sp.id)} /></>}</div>{move && <i className="ta-sp" />}</section>; })}
+      {here && <nav className="ta-nav" aria-label="コラムを選ぶ"><ol>{shelf.map((c) => <li key={c.n}><button disabled={!c.id} aria-current={c.id === s.taleId ? 'true' : undefined} title={c.id ? c.q : `${c.q}（これから）`} onClick={() => d({ t: 'tale', id: c.id!, step: 0 })}>{c.tag ?? c.n}</button></li>)}</ol></nav>}
+      {spots.map((sp, n) => { const t = tales[sp.id], x = t.steps[sp.k], c = columnOf(sp.id), end = sp.k === t.steps.length - 1, move = !!x.trip && (!!x.trip.go || x.strip === 'hundred' || x.strip === 'rice' || x.trip.seven), body = x.body ? x.body.map((p, j) => (typeof p === 'string' ? <p key={j}>{p}</p> : <Talk key={j} lines={p} />)) : x.text.map((p, j) => <p key={j}>{say(p, sp, before(x.text, j))}</p>);
+        return <section key={sp.id + sp.k} className={`${n === now ? 'on' : ''}${move && !x.body ? ' go' : ''}${x.body ? ' say' : ''}${sp.k === 0 ? ' cov' : ''}`}><div className="ta-in">{sp.k === 0 ? <>{n > 0 && c?.from && <p className="ta-from">{c.from}</p>}<h1 className={t.open.title.split('、')[0].length > 7 ? 'long' : undefined}>{phrases(t.open.title).map((q, j, l) => <span key={j}>{q}{j < l.length - 1 ? '、' : ''}</span>)}</h1>{body}<p className="ta-down"><ArrowDown size={18} aria-hidden />{t.open.down}</p></> : <><p className="ta-y">{x.where ?? x.when}</p>{x.head && <h2>{x.head}</h2>}{x.art && <PostPicture id={x.art} brief />}{body}</>}
+        {end && <>{n === spots.length - 1 && <button className="ta-go ta-all" onClick={() => d({ t: 'tale', step: null })}>ほかのコラムを読む<ArrowRight size={18} /></button>}{/* 途中の話の終わりでは、次の問いへそのまま読み進める */ n === spots.length - 1 && <button className="ta-go" onClick={() => { d({ t: 'tale', step: null }); d({ t: 'tab', tab: 'map' }); }}>{t.open.end}<ArrowRight size={18} /></button>}<Sources ids={idsOf(sp.id)} /></>}</div>{move && !x.body && <i className="ta-sp" />}</section>; })}
     </article>
     <button className="ta-x" onClick={() => d({ t: 'tale', step: null })} aria-label={here ? 'コラムの一覧へ' : '物語を閉じる'} title={here ? 'コラムの一覧へ' : '物語を閉じる'}><X size={20} /></button>
   </>;

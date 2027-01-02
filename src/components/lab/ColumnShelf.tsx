@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { columns, phrases, type Column } from '../../data/columns';
+import { phrases, shelf, type Column } from '../../data/columns';
 import { toXY, useRealGeo, type Box } from '../../lib/geo';
 import { useLoop } from '../../lib/scrub';
 import { useStore } from '../../lib/store';
@@ -26,18 +26,18 @@ function Card({ c, hot, real, onHot, onOpen }: { c: Column; hot: boolean; real: 
   const [ref, z] = useSize<HTMLButtonElement>(); const f = useMemo(() => (z.w ? frame(c.box, z.w, z.h, { t: 26, r: 36, b: z.h > 210 ? 92 : 74, l: z.w > 360 ? 84 : 62 }) : null), [c, z]);
   return <button ref={ref} data-n={c.n} className={`shf-c${hot ? ' hot' : ''}${c.id ? '' : ' soon'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHot(); }} onFocus={onHot} onClick={onOpen} aria-disabled={!c.id}>
     {f && <><Ground f={f} pic={c.pic} /><svg {...view(f)} className="cx" aria-hidden><g key={real ? 'r' : 'a'}>{hot ? <><path className="cx-c" d={c.way.map(legPath).join('')} /><Move legs={c.way} size={z.w > 360 ? 0.95 : 0.8} a={0} b={1} clock={(g) => useLoop(hot, 5200, g)} /></> : <><path className="cx-c" d={c.way.map(legPath).join('')} /><path className="cx-l" d={c.way.map(legPath).join('')} /></>}</g></svg></>}
-    <i>{c.n}</i>{!c.id && <em>これから</em>}<span><small>{c.n === 1 ? 'はじめの1話' : c.place}</small><b>{phrases(c.q).map((q, j, l) => <span key={j}>{q}{j < l.length - 1 ? '、' : ''}</span>)}</b></span></button>;
+    <i className={c.tag ? 'tag' : undefined}>{c.tag ?? c.n}</i>{!c.id && <em>これから</em>}<span><small>{c.n === 1 ? 'はじめの1話' : c.place}</small><b>{phrases(c.q).map((q, j, l) => <span key={j}>{q}{j < l.length - 1 ? '、' : ''}</span>)}</b></span></button>;
 }
 /** どこを通る話か。番号を押しても開く */
 const Japan = ({ hot, real, onHot, onOpen }: { hot: number; real: boolean; onHot: (n: number) => void; onOpen: (c: Column) => void }) => {
-  const [ref, z] = useSize<HTMLDivElement>(), small = z.w < 420 || z.h < 330; const f = useMemo(() => (z.w ? frame([128.7, 30.9, 146.1, 45.6], z.w, z.h, { t: 6, r: 6, b: 6, l: 6 }) : null), [z]); const at = columns.find((c) => c.n === hot)!;
-  return <div className="shf-j" ref={ref}>{f && <><Ground f={f} /><svg {...view(f)} className="cx"><g key={real ? 'r' : 'a'}>{columns.map((c) => c.n !== hot && <path key={c.n} className="shf-w" d={c.way.map(legPath).join('')} />)}<path className="cx-c" d={at.way.map(legPath).join('')} /><Move key={hot} legs={at.way} size={small ? 0.5 : 0.62} a={0} b={1} clock={(g) => useLoop(true, 5200, g)} /></g>
-    {[...columns].sort((a, b) => +(a.n === hot) - +(b.n === hot)).map((c) => { const [x, y] = toXY(c.pin), s = c.spot && toXY(c.spot); return <g key={c.n} className={`shf-p${c.n === hot ? ' on' : ''}${c.id ? '' : ' soon'}`} onPointerEnter={() => onHot(c.n)} onClick={() => onOpen(c)}>{s && <line x1={x} y1={y} x2={s[0]} y2={s[1]} />}<g transform={`translate(${x},${y})`}><g className="unscale"><circle r={small ? 11 : 15} /><text y={small ? 4.5 : 6} textAnchor="middle">{c.n}</text></g></g></g>; })}</svg></>}</div>;
+  const [ref, z] = useSize<HTMLDivElement>(), small = z.w < 420 || z.h < 330; const f = useMemo(() => (z.w ? frame([128.7, 30.9, 146.1, 45.6], z.w, z.h, { t: 6, r: 6, b: 6, l: 6 }) : null), [z]); const at = shelf.find((c) => c.n === hot)!;
+  return <div className="shf-j" ref={ref}>{f && <><Ground f={f} /><svg {...view(f)} className="cx"><g key={real ? 'r' : 'a'}>{shelf.map((c) => c.n !== hot && <path key={c.n} className="shf-w" d={c.way.map(legPath).join('')} />)}<path className="cx-c" d={at.way.map(legPath).join('')} /><Move key={hot} legs={at.way} size={small ? 0.5 : 0.62} a={0} b={1} clock={(g) => useLoop(true, 5200, g)} /></g>
+    {[...shelf].sort((a, b) => +(a.n === hot) - +(b.n === hot)).map((c) => { const [x, y] = toXY(c.pin), s = c.spot && toXY(c.spot); return <g key={c.n} className={`shf-p${c.n === hot ? ' on' : ''}${c.id ? '' : ' soon'}`} onPointerEnter={() => onHot(c.n)} onClick={() => onOpen(c)}>{s && <line x1={x} y1={y} x2={s[0]} y2={s[1]} />}<g transform={`translate(${x},${y})`}><g className="unscale"><circle r={small ? 11 : 15} /><text y={small ? 4.5 : 6} textAnchor="middle" className={c.tag ? 'tag' : undefined}>{c.tag ?? c.n}</text></g></g></g>; })}</svg></>}</div>;
 };
 /** コラムを選ぶ画面。左に日本地図、右に7つの問い。札にさわると、札と地図の同じ道を模型が走る。携帯は地図を上に残し、札を送ると地図の道が替わる */
 export function ColumnShelf() {
-  const { s, d } = useStore(), real = useRealGeo(true); const [hot, set] = useState(() => columns.find((c) => c.id === s.taleId)?.n ?? 1); const box = useRef<HTMLDivElement>(null); const at = columns.find((c) => c.n === hot)!; const open = (c: Column) => { if (c.id) d({ t: 'tale', id: c.id, step: 0 }); else set(c.n); };
+  const { s, d } = useStore(), real = useRealGeo(true); const [hot, set] = useState(() => shelf.find((c) => c.id === s.taleId)?.n ?? 1); const box = useRef<HTMLDivElement>(null); const at = shelf.find((c) => c.n === hot)!; const open = (c: Column) => { if (c.id) d({ t: 'tale', id: c.id, step: 0 }); else set(c.n); };
   useEffect(() => { const e = box.current!; const roll = () => { if (e.clientWidth > 860) return; const t = e.scrollTop / Math.max(1, e.scrollHeight - e.clientHeight), j = e.querySelector('.shf-j')!.getBoundingClientRect().bottom, y = j + 30 + t * (e.getBoundingClientRect().bottom - j - 60), c = [...e.querySelectorAll<HTMLElement>('.shf-c')].filter((q) => q.getBoundingClientRect().top <= y).at(-1); if (c) set(+c.dataset.n!); }; roll(); e.addEventListener('scroll', roll, { passive: true }); return () => e.removeEventListener('scroll', roll); }, []);
-  return <div className="shf" ref={box}><div className="shf-l"><header><h2>コラム</h2><p>道をめぐる、七つの問い。前の話の終わりが、次の問いになる。</p></header><Japan hot={hot} real={real} onHot={set} onOpen={open} /><p className="shf-f" key={hot}>{at.from ?? (at.id ? '道の話は、歩くことから始まる。' : '')}</p></div>
-    <div className="shf-g">{columns.map((c) => <Card key={c.n} c={c} hot={c.n === hot} real={real} onHot={() => set(c.n)} onOpen={() => open(c)} />)}</div></div>;
+  return <div className="shf" ref={box}><div className="shf-l"><header><h2>コラム</h2><p>道をめぐる、七つの問い。前の話の終わりが、次の問いになる。番外は、弥次さん喜多さんの珍道中。</p></header><Japan hot={hot} real={real} onHot={set} onOpen={open} /><p className="shf-f" key={hot}>{at.from ?? (at.id ? '道の話は、歩くことから始まる。' : '')}</p></div>
+    <div className="shf-g">{shelf.map((c) => <Card key={c.n} c={c} hot={c.n === hot} real={real} onHot={() => set(c.n)} onOpen={() => open(c)} />)}</div></div>;
 }

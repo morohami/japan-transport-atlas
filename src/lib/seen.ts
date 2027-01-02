@@ -1,4 +1,4 @@
-/** 戻ってきたときのために、街道ごとに今いる所を覚えておく。膝栗毛は 'hiza' */
+/** 戻ってきたときのために、街道ごとに今いる所を覚えておく */
 export const seen = new Map<string, number>();
 /** 地形の画面で、場所ごとに開いていた段 */
 export const steps = new Map<string, number>();
